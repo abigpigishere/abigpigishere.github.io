@@ -10,9 +10,13 @@ aside{background:#fffef9;padding:26px;overflow:auto;border-left:1px solid #d1ddd
 [hidden]{display:none!important}.wide button{padding-inline:6px}#train button{font-size:13px;font-weight:500}#modeHint{min-height:0}#layerBar{display:flex;gap:4px;align-items:center;margin-bottom:8px}#layerBar button,#jog button{font-size:12px;padding:8px 7px}#layerBar small{margin-left:auto;color:#687b75}#layerBar .on{background:#145a50;color:white}#jog{gap:4px;margin:9px 0 7px}#singleTest,#revisit{width:100%;margin-top:10px;font-size:13px;color:#186058;background:#eef5ef}#singleTest{border-style:dashed}#jog button{touch-action:none}#jog button:active{background:#f8e1c8}
 @media(max-width:800px){nav a:first-child{display:inline}aside{height:40%;min-height:235px}#rigid .line{margin:2px 0}#layerBar{margin:2px 0}#jog{margin:4px 0}#layerBar button,#jog button{padding:7px 5px}#modeHint{line-height:1.35}.toggle{margin-bottom:5px}.line{margin:4px 0}#info span{display:none}#singleTest{margin-top:6px}header strong{font-size:15px}nav{gap:8px;font-size:12px}}
 @media(max-height:700px) and (max-width:800px){aside{height:42%}h2{font-size:14px}.toggle{margin-bottom:2px}#modeHint{display:none}}
-</style>
+header [data-music]{display:inline-flex;align-items:center;justify-content:center;padding:0;width:34px;height:34px;background:#fffef6;border-radius:50%;border:1px solid #2d5b4c23;color:#16473e;cursor:pointer}
+@media(max-width:445px){header{padding-inline:7px}header nav{display:flex;gap:6px;align-items:center;font-size:11px}header .logo svg{display:none}header strong{font-size:14px}}
+[data-music][aria-pressed=true] .slash{display:none}[data-music][aria-pressed=false]{opacity:.68}</style>
 <header><div class="group logo"><svg viewBox="0 0 48 42"><path fill="#ed7547" d="M1 4 24 16 47 4 25 38Z"/><path fill="#bf4729" d="M24 16 25 38 14 22Z"/><path fill="#215953" d="M14 22 17 2 24 16Z"/></svg><strong>折纸工坊</strong><small>FOLD / 03</small></div>
-<nav><a href="outputs/paper-crane.html">千纸鹤 ↗</a><a href="outputs/paper-boat.html">纸船 ↗</a><a href="outputs/paper-plane.html">纸飞机 ↗</a></nav></header>
+<nav><a href="outputs/paper-crane.html">千纸鹤 ↗</a><a href="outputs/paper-boat.html">纸船 ↗</a><a href="outputs/paper-plane.html">纸飞机 ↗</a><button type="button" data-music aria-label="背景音乐" aria-pressed="true" class="iconbtn">
+<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17V6l12-3v11M8 10l12-3"/><ellipse cx="5" cy="17.8" rx="3" ry="2.4"/><ellipse cx="17" cy="14.8" rx="3" ry="2.4"/><path class="slash" d="M3 2l18 20"/></svg>
+</button></nav></header>
 <main><div id="desk"><canvas id="gpu"></canvas><canvas id="cpu"></canvas><canvas id="ink"></canvas>
 <div id="info"><strong id="counter"></strong><span>空白处转动或缩放</span></div><div id="message"></div><div id="engine"></div>
 <div class="group" id="tools"><button id="undo">↶ 撤销</button><button id="redo">↷ 重做</button><span></span><button id="fit">摆正</button><button id="flip">翻面</button><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button></div></div>
@@ -32,7 +36,248 @@ aside{background:#fffef9;padding:26px;overflow:auto;border-left:1px solid #d1ddd
 <div class="stats"><div>纸面分片<strong id="pieces"></strong></div><div>最大边长偏差<strong id="strain"></strong></div></div></section>
 <div id="train" class="group wide" style="margin-top:14px"><button id="demo">试折信封</button><button id="practiceBook">练习我的折法</button></div><button hidden id="leave" style="width:100%;margin-top:14px">退出练习</button><section id="record"><div class="line"><b>折叠记录</b><button id="loadbtn">导入折法</button></div><div id="history"></div><input type="file" id="load" accept=".json,application/json"><button id="export">导出已压实的折法 ↓</button><p>点击记录回到该步。导入后可逐步重做，或从中间改折。</p></section>
 <p id="notice"></p>
-</aside></main><script type="module">function paintTri(a,b,c,light,offset,first,last,edgeInk,cavity,tw=800,th=1200,ink=null){
+</aside></main><script type="module">
+// 折一束月光 · 32 bars in D. Melody entries are [beat, MIDI pitch, touch].
+// The first four bars return at the end with a different resolution.
+const paperMusic=(()=>{
+ const chords={
+  G:[43,50,59,66,69],D:[38,45,54,61,64],D3:[42,50,57,62,66],
+  Asus:[45,52,59,62,64],A:[45,52,57,61,64],A3:[37,45,52,57,64],
+  Bm:[35,42,50,57,61],Bm7:[47,54,57,62,66],Fm:[42,49,57,61,64],
+  Em:[40,47,55,62,66],G3:[47,50,55,62,69],Gm:[43,50,58,62,67],
+  D5:[45,50,54,62,66],Bs:[35,42,51,57,63]
+ };
+ const bars=[
+  ['G',  [.42,69,.8],[.94,74],[1.72,76,.82],[2.02,78],[3.47,76,.68]],
+  ['D3', [0,74],[1.53,69,.86],[3,66,.64],[3.51,69,.71]],
+  ['Em', [.06,71],[1.48,74],[1.94,78,.94],[2.55,76,.72],[3.06,74,.76]],
+  ['Asus',[.02,69,.82],[2.48,64,.61],[3.04,69,.69],[3.54,73,.74]],
+  ['G',  [0,74],[1.03,71,.82],[1.53,74,.8],[2.04,81],[3.55,78,.64]],
+  ['D3', [0,76,.89],[.52,74,.72],[1,73,.77],[2,69,.8]],
+  ['Em', [.04,71,.78],[1,69,.74],[1.46,66,.65],[2,67,.83],[3.02,71,.7]],
+  ['A',  [0,69,.76],[2.99,64,.55],[3.52,69,.66]],
+  ['D',  [0,78],[1.43,76,.65],[1.71,78,.8],[2.04,81],[3.02,78,.73]],
+  ['A3', [0,76],[1.54,73,.78],[2.51,69,.76],[3.5,73,.65]],
+  ['Bm', [0,74],[1,73,.8],[1.57,74,.79],[2.02,78],[3.45,81,.72]],
+  ['Fm', [0,85,.95],[.96,81,.75],[1.5,80,.69],[2.01,78,.8]],
+  ['G',  [.5,79,.87],[1.02,83],[2,81],[2.51,78,.75],[3,74,.79]],
+  ['D3', [0,76],[.48,78,.75],[1.04,76,.7],[1.47,74,.72],[2.02,69,.8]],
+  ['Em', [0,71,.95],[1.47,74,.77],[2.03,76,.9],[3.52,78,.63]],
+  ['Asus',[0,74,.87],[2.08,73,.8]],
+  ['Bm', [.55,66,.69],[1,71,.84],[1.52,73,.7],[2.03,74,.89],[3,78,.75]],
+  ['Fm', [0,76,.92],[.54,73,.68],[1,69,.8],[2.52,66,.71]],
+  ['G',  [0,67,.81],[1.51,71,.72],[2.03,74,.91],[3.49,78,.65]],
+  ['D5', [.02,76,.86],[1.05,74,.79],[2,69,.73],[3.5,74,.8]],
+  ['G3', [0,79],[1.04,78,.8],[1.51,79,.78],[2.02,83],[3.52,81,.72]],
+  ['Bs', [.02,78],[1.04,75,.85],[2.03,71,.73],[2.99,78,.8]],
+  ['Em', [.02,79,.98],[1.51,76,.78],[2,74,.75],[3,71,.71]],
+  ['A',  [0,73,.92],[1.02,76,.8],[2,81,.89],[3.06,76,.58]],
+  ['G',  [.42,69,.72],[.94,74],[1.72,76,.82],[2.02,78],[3.47,76,.68]],
+  ['D3', [0,74],[1.53,69,.82],[3,66,.62],[3.51,69,.65]],
+  ['Em', [.06,71],[1.48,74],[1.94,78,.92],[2.55,76,.74],[3.06,74,.7]],
+  ['Asus',[.02,69,.81],[2.5,73,.71],[3,74,.72],[3.53,76,.66]],
+  ['G',  [0,78,.94],[1.53,76,.7],[2.05,74,.81],[3.46,71,.64]],
+  ['Gm', [.03,70,.85],[1.5,67,.6],[2.03,74,.69]],
+  ['D5', [.05,69,.86],[1,66,.73],[1.55,64,.61],[2.13,62,.72],[3.52,69,.52]],
+  ['D',  [.03,74,.63]]
+ ];
+ const beat=60/78,period=bars.length*4*beat,score=[];
+ // Slightly stretch phrase endings without accumulating drift at the loop.
+ const clock=t=>beat*(t+.052*Math.sin(t*Math.PI/4)-.08*Math.sin(t*Math.PI/16));
+ const patterns=[
+  [[0,0],[.51,1],[1,2],[1.54,3],[2.53,1],[3,2]],
+  [[0,0],[.53,1],[1,2],[2,3],[2.53,2],[3.46,1]],
+  [[0,0],[.52,1],[1,2],[1.54,3],[2,4],[2.55,3],[3,2],[3.5,1]],
+  [[0,0],[.49,1],[1,2],[1.53,4],[2,3],[3,1],[3.53,2]]
+ ];
+ for(const [i,[chord,...line]] of bars.entries()){
+  const base=4*i,notes=chords[chord],full=i>=8&&i<24,soft=i>=28;
+  const swell=soft?.82:full?1.04:.94;
+  function add(at,n,level,hold,voice='key'){
+   score.push([clock(base+at),n,level*swell,beat*hold,voice])
+  }
+  for(const [j,[at,n,v=1]] of line.entries()){
+   const span=(line[j+1]?.[0]??4.18)-at;
+   add(at,n,.043*v,Math.min(4,span+1.24));
+   if(full&&j===0&&n>=74)add(at+.027,n-12,.014,2.45)
+  }
+  const pattern=patterns[(full?2:0)+i%2];
+  for(const [at,k] of pattern){
+   if((i%8===7&&at>2)||(i===31&&at>=1.5))continue;
+   add(at+.012*(1+Math.sin(i+at*3)),notes[k],k===0?.029:k===1?.014:.0155,k===0?4.5:2.35)
+  }
+  // Bowed dyads under the rising phrase; an open, quiet last bar.
+  if(i!==31){
+   add(.02,notes[2],full?.010:.006,5.1,'bow');
+   add(.19,notes[3],full?.007:.0045,4.85,'bow')
+  }
+  if([1,3,7,11,15,19,23,27,31].includes(i)){
+   const pitches=i===31?[78,81,86]:[notes[2]+12,notes[3]+12,notes[4]+12];
+   pitches.forEach((n,j)=>add(2.18+j*.42,n,[.007,.009,.006][j],2.7,'glass'))
+  }
+ }
+ score.sort((a,b)=>a[0]-b[0]);
+ const key='fold-game.music',positionKey=key+'.position';
+ const buttons=[...document.querySelectorAll('[data-music]')];
+ let enabled=true,ctx,mix,timer,origin,cycle,next,offset=0,interacted=false;
+ try{enabled=localStorage.getItem(key)!=='off'}catch{}
+ const readPosition=()=>{try{const s=Number(sessionStorage.getItem(positionKey));if(s>=0&&s<period)offset=s}catch{}};
+ function sync(){
+  for(const b of buttons){
+   b.setAttribute('aria-pressed',String(enabled));
+   b.title=(enabled?'暂停':'播放')+'背景音乐《折一束月光》'
+  }
+ }
+ function context(){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return;
+  ctx??=new Audio();
+  if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
+  return ctx
+ }
+ // Render one felt-piano sample per minor third on demand. Split unisons,
+ // string stiffness and faster damping of the upper modes soften the attack.
+ const keys=new Map();
+ function piano(root){
+  if(keys.has(root))return keys.get(root);
+  const rate=24000,f=440*2**((root-69)/12);
+  const sample=ctx.createBuffer(1,rate*4,rate),data=sample.getChannelData(0);
+  const spectrum=[.58,.22,.118,.06,.047,.042,.022,.016,.011,.008,.004];
+  const stiffness=.00016+.00045*((root-55)/31)**2;
+  for(const [j,level] of spectrum.entries()){
+   const k=j+1;
+   const frequency=f*k*Math.sqrt(1+stiffness*(k*k-1));
+   const decay=(1.38+.005*(root-42))*(1+.56*j+.18*j*j);
+   const length=Math.min(data.length,Math.floor(rate*8/decay));
+   for(const cents of (j<4?[-2.45,2.65]:[0])){
+    const phase=(j*2.61+root*.53)+(cents>0?.21:0);
+    const angle=2*Math.PI*frequency*2**(cents/1200)/rate;
+    const r=Math.exp(-decay/rate),a=2*r*Math.cos(angle),b=r*r;
+    const gain=level*(cents===0?1:.5);
+    let y=gain*Math.sin(phase),prev=gain*Math.sin(phase-angle)/r;
+    for(let n=0;n<length;n++){
+     data[n]+=y;
+     const next=a*y-b*prev;prev=y;y=next
+    }
+   }
+  }
+  let noise=0,seed=root;
+  for(let n=0;n<rate*.09;n++){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   noise=.75*noise+.25*(seed/2147483648-1);
+   data[n]+=noise*.10*Math.exp(-n/(rate*.017));
+   data[n]*=1-Math.exp(-n/(rate*.0035))
+  }
+  keys.set(root,sample);return sample
+ }
+ let input,impulse;
+ function room(){
+  mix=ctx.createGain();mix.gain.value=0;mix.connect(ctx.destination);
+  mix.gain.setTargetAtTime(1,ctx.currentTime,.075);
+  const dry=ctx.createGain();dry.connect(mix);
+  // Stereo early reflections followed by a warmer, diffuse tail.
+  if(!impulse){
+   impulse=ctx.createBuffer(2,Math.round(ctx.sampleRate*2.55),ctx.sampleRate);
+   for(const side of [0,1]){
+    const a=impulse.getChannelData(side);
+    let warm=0;
+    for(let i=Math.floor(.021*ctx.sampleRate);i<a.length;i++){
+     warm=.77*warm+.23*(2*Math.random()-1);
+     a[i]=warm*(1-i/a.length)**4
+    }
+    for(const ms of [32,49,73,106])a[Math.round((ms+side*7)*ctx.sampleRate/1000)]+=1.2
+   }
+  }
+  const room=ctx.createConvolver(),wet=ctx.createGain();
+  room.buffer=impulse;wet.gain.value=.43;dry.connect(room).connect(wet).connect(mix);
+  return dry
+ }
+ function note(at,pitch,level,duration,kind){
+  const hz=440*2**((pitch-69)/12),end=at+duration;
+  const env=ctx.createGain(),pan=ctx.createStereoPanner?.();
+  if(pan){
+   pan.pan.value=kind==='bow'?(pitch%2?.39:-.39):Math.max(-.42,Math.min(.42,(pitch-63)*.016));
+   env.connect(pan).connect(input)
+  }else env.connect(input);
+  const gain=env.gain;
+  if(kind==='key'){
+   const root=Math.round(pitch/3)*3,src=ctx.createBufferSource();
+   src.buffer=piano(root);src.playbackRate.value=2**((pitch-root)/12);
+   gain.setValueAtTime(level,at);
+   gain.setValueAtTime(level,end-Math.min(.52,duration*.55));
+   gain.linearRampToValueAtTime(0,end);
+   src.connect(env);src.start(at);src.stop(end+.005);return
+  }
+  function sine(ratio,volume){
+   const osc=ctx.createOscillator(),part=ctx.createGain();
+   osc.frequency.value=hz*ratio;part.gain.value=volume;
+   osc.connect(part).connect(env);osc.start(at);osc.stop(end+.01)
+  }
+  gain.setValueAtTime(0,at);
+  if(kind==='bow'){
+   sine(.997,.46);sine(1.003,.49);sine(1.999,.17);sine(3.004,.065);
+   gain.linearRampToValueAtTime(level,at+1.08);
+   gain.setValueAtTime(level*.84,end-1.6);
+   gain.linearRampToValueAtTime(0,end)
+  }else{
+   sine(1,.78);sine(2.01,.14);sine(3.98,.065);
+   gain.linearRampToValueAtTime(level,at+.012);
+   gain.exponentialRampToValueAtTime(.00001,end)
+  }
+ }
+ function schedule(){
+  const now=ctx.currentTime;
+  while(origin+cycle*period+score[next][0]<now+.65){
+   const [time,...args]=score[next],at=origin+cycle*period+time;
+   if(at>=now-.03)note(Math.max(now,at),...args);
+   if(++next===score.length){next=0;cycle++}
+  }
+ }
+ function play(){
+  if(!enabled||!interacted||document.hidden||location.hash==='#stats')return;
+  try{
+   if(!context()||timer)return;
+   input=room();origin=ctx.currentTime+.055-offset;cycle=0;next=0;
+   schedule();timer=setInterval(schedule,160)
+  }catch{stop()}
+ }
+ function stop(){
+  if(!timer)return;
+  clearInterval(timer);timer=null;
+  const now=ctx.currentTime;
+  offset=Math.max(0,now-origin)%period;
+  try{sessionStorage.setItem(positionKey,String(offset))}catch{}
+  mix.gain.cancelScheduledValues(now);mix.gain.setTargetAtTime(0,now,.022);
+  const last=mix;setTimeout(()=>last.disconnect(),160)
+ }
+ function toggle(){
+  enabled=!enabled;interacted=true;
+  try{localStorage.setItem(key,enabled?'on':'off')}catch{}
+  sync();if(enabled)play();else stop()
+ }
+ function begin(e){
+  if(e.target.closest?.('[data-music]')||e.type==='keydown'&&e.repeat)return;
+  interacted=true;play()
+ }
+ for(const button of buttons)button.addEventListener('click',toggle);
+ for(const type of ['pointerdown','touchend','keydown','click'])document.addEventListener(type,begin,{capture:true,passive:true});
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():play());
+ window.addEventListener('pagehide',stop);
+ window.addEventListener('pageshow',e=>{
+  if(!e.persisted)return;
+  try{enabled=localStorage.getItem(key)!=='off'}catch{}
+  readPosition();sync();play()
+ });
+ readPosition();sync();
+ return {context,toggle,get enabled(){return enabled},duck(){
+  if(!timer)return;
+  const now=ctx.currentTime;
+  mix.gain.cancelScheduledValues(now);mix.gain.setTargetAtTime(.32,now,.022);
+  mix.gain.setTargetAtTime(1,now+.78,.36)
+ }}
+})();
+
+function paintTri(a,b,c,light,offset,first,last,edgeInk,cavity,tw=800,th=1200,ink=null){
  const bw=cv.width,bh=cv.height;
  let ax=a.x*D,ay=a.y*D,bx=b.x*D,by=b.y*D,cx=c.x*D,cc=c.y*D;
  const minX=Math.max(0,Math.floor(Math.min(ax,bx,cx))),maxX=Math.min(bw-1,Math.ceil(Math.max(ax,bx,cx))),minY=Math.max(0,Math.floor(Math.min(ay,by,cc))),maxY=Math.min(bh-1,Math.ceil(Math.max(ay,by,cc)));
