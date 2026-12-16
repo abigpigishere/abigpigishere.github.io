@@ -1,0 +1,1278 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>纸间邮局 · 一张纸</title>
+<style>body{margin:0;overflow:hidden;background:#d9ebe0;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;width:100vw;height:100dvh;touch-action:none}i{position:absolute;pointer-events:none;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}</style>
+<i></i><canvas aria-label="纸间邮局，拖动纸边还原邮票"></canvas>
+<script type="module">
+// Coordinates (u,v) always refer to the same material on the unfolded sheet.
+// Coordinates (x,y,z) are the current position. Positive z faces the player.
+const Origami=(()=>{
+const pi=Math.PI,cl=t=>Math.max(0,Math.min(1,t)),mix=(a,b,t)=>a+(b-a)*t;
+const uvArea=ps=>ps.reduce((a,p,i)=>{const n=ps[(i+1)%ps.length];return a+p.u*n.v-p.v*n.u},0)*.5;
+
+function rectangle(w,h){
+ if(!(w>0&&h>0))throw RangeError('Invalid paper dimensions');
+ return [{ps:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>{
+ const x=i*w/2,y=j*h/2;return {x,y,z:0,u:x,v:y}
+ }),side:-1,layer:0}]
+}
+function fromDrag(a,b,sign=1){
+ const dx=b.x-a.x,dy=b.y-a.y,distance=Math.hypot(dx,dy);
+ if(distance<1e-10)return null;
+ const n={x:dx/distance,y:dy/distance};
+ return {n,h:n.x*a.x+n.y*a.y+distance*.5,distance,sign}
+}
+function front(a,b,c,screenDet){
+ return ((b.u-a.u)*(c.v-a.v)-(c.u-a.u)*(b.v-a.v))*screenDet<0
+}
+function weld(list,tol=1e-7){
+ const nodes=new Map();let maxGap=0;
+ const faces=list.map(face=>({...face,ps:face.ps.map(p=>{
+ const key=(face.piece?face.piece+':':'')+Math.round(p.u*1e8)+','+Math.round(p.v*1e8);
+ const a=nodes.get(key);
+ if(!a){nodes.set(key,p);return p}
+ const gap=Math.hypot(a.x-p.x,a.y-p.y,a.z-p.z);
+ maxGap=Math.max(maxGap,gap);
+ return gap<=tol?a:p
+ })}));
+ return {faces,maxGap,nodes}
+}
+function inspect(list){
+ // A cut creates distinct copies of a material edge. Weld within each
+ // connected piece, preserving the same strict tolerances on every face.
+ if(list.some(q=>q.piece)){
+  const pieces=new Map();
+  for(const q of list){
+   if(!pieces.has(q.piece))pieces.set(q.piece,[]);
+   pieces.get(q.piece).push(q)
+  }
+  let area=0,surface=0,seam=0,stretch=0;
+  for(const set of pieces.values()){
+   const m=inspectSheet(set);
+   area+=m.area;surface+=m.surface;stretch=Math.max(stretch,m.stretch);seam=Math.max(seam,m.seam)
+  }
+  return {area,surface,seam,stretch}
+ }
+ return inspectSheet(list)
+}
+function inspectSheet(list){
+ const {nodes,maxGap}=weld(list);
+ let area=0,surface=0,seam=maxGap,stretch=0;
+ for(const {ps} of list){
+ area+=Math.abs(uvArea(ps));
+ const a=ps[0];
+ for(let i=2;i<ps.length;i++){
+ const b=ps[i-1],c=ps[i],x=b.x-a.x,y=b.y-a.y,z=b.z-a.z,X=c.x-a.x,Y=c.y-a.y,Z=c.z-a.z;
+ surface+=.5*Math.hypot(y*Z-z*Y,z*X-x*Z,x*Y-y*X);
+ }
+ for(let j=0;j<ps.length;j++){
+ const a=ps[j],b=ps[(j+1)%ps.length],du=b.u-a.u,dv=b.v-a.v,len=Math.hypot(du,dv);
+ if(len<1e-7)continue;
+ stretch=Math.max(stretch,Math.abs(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)/len-1));
+ for(const p of nodes.values()){
+ const u=p.u-a.u,v=p.v-a.v;
+ if(Math.abs(u*dv-v*du)>len*1e-9)continue;
+ const k=(u*du+v*dv)/(len*len);
+ if(k<0||k>1)continue;
+ seam=Math.max(seam,Math.hypot(p.x-mix(a.x,b.x,k),p.y-mix(a.y,b.y,k),p.z-mix(a.z,b.z,k)))
+ }
+ }
+ }
+ return {area,surface,seam,stretch}
+}
+// Solve |(B-A) x (P+t D-A)| = 2 area. The larger root follows the open branch.
+function areaRoot(a,b,p,d,twiceArea){
+ const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z;
+ const cross=(X,Y,Z)=>[y*Z-z*Y,z*X-x*Z,x*Y-y*X];
+ const u=cross(p.x-a.x,p.y-a.y,p.z-a.z),v=cross(d.x,d.y,d.z);
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const A=dot(v,v),B=dot(u,v),C=dot(u,u)-twiceArea**2;
+ if(A<1e-14||B*B-A*C< -1e-9)throw RangeError('Infeasible triangle area');
+ return (Math.sqrt(Math.max(0,B*B-A*C))-B)/A
+}
+function create({eligible=()=>true,onFold=()=>{}}={}){
+function lerpPoint(a,b,t){
+ return {x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),z:mix(a.z,b.z,t),u:mix(a.u,b.u,t),v:mix(a.v,b.v,t),dx:mix(a.dx||0,b.dx||0,t),dy:mix(a.dy||0,b.dy||0,t)}
+}
+function cut(ps,fn){
+ const L=[],U=[];
+ for(let j=0;j<ps.length;j++){
+ const a=ps[j],b=ps[(j+1)%ps.length],f=fn(a),d=fn(b);
+ if(f<=1e-8)L.push(a);if(f>=-1e-8)U.push(a);
+ if((f< -1e-8&&d>1e-8)||(d< -1e-8&&f>1e-8)){
+ let p=lerpPoint(a,b,f/(f-d));L.push(p);U.push(p)
+ }}
+ return [L,U].map(v=>v.length>2?v:null)
+}
+function rank(list){
+ const vals=[...new Set(list.map(q=>q.layer))].sort((x,y)=>x-y);
+ return list.map(q=>{
+ const area=q.ps.reduce((a,p,i)=>{const b=q.ps[(i+1)%q.ps.length];return a+p.x*b.y-p.y*b.x},0);
+ return {...q,ps:area<0?[...q.ps].reverse():q.ps,layer:vals.indexOf(q.layer)-(vals.length-1)/2}
+ })
+}
+function reflect(p,T){
+ const d=2*(T.h-p.x*T.n.x-p.y*T.n.y);
+ return {...p,x:p.x+T.n.x*d,y:p.y+T.n.y*d,z:0}
+}
+// Only free edges can move. Find the actual shared boundaries in the original
+// sheet, including T junctions created by earlier, off-centre creases.
+const seamCache=new WeakMap();
+function seamLimit(list,T,i){
+ if(list.every(q=>eligible(q,i)))return Infinity;
+ let record=seamCache.get(list);
+ if(!record||record.step!==i){
+ const seams=[],loose=[],fixed=[];
+ for(const q of list){
+ const set=eligible(q,i)?loose:fixed;
+ q.ps.forEach((a,j)=>set.push([a,q.ps[(j+1)%q.ps.length],q.piece]))
+ }
+ for(const [a,b,piece] of loose){
+ const dx=b.u-a.u,dy=b.v-a.v,ll=dx*dx+dy*dy;
+ if(ll<1e-12)continue;
+ const axis=p=>((p.u-a.u)*dx+(p.v-a.v)*dy)/ll;
+ const cross=p=>(p.u-a.u)*dy-(p.v-a.v)*dx;
+ for(const [c,d,other] of fixed){
+ if(piece!==other)continue;
+ if(Math.max(Math.abs(cross(c)),Math.abs(cross(d)))>1e-8*Math.sqrt(ll))continue;
+ const lo=Math.max(0,Math.min(axis(c),axis(d))),hi=Math.min(1,Math.max(axis(c),axis(d)));
+ if(hi-lo>1e-7)seams.push(lerpPoint(a,b,lo),lerpPoint(a,b,hi))
+ }}
+ record={step:i,seams};seamCache.set(list,record)
+ }
+ let cap=Infinity;
+ for(let p of record.seams)cap=Math.min(cap,p.x*T.n.x+p.y*T.n.y);
+ return cap
+}
+function applyFold(list,T,i){
+ const baseDepth=Math.max(0,...list.map(q=>Math.abs(q.layer)));
+ T={...T,h:Math.min(T.h,seamLimit(list,T,i))};
+ const out=[];
+ for(const q of list){
+ if(!eligible(q,i)){out.push(q);continue}
+ const [m,b]=cut(q.ps,p=>p.x*T.n.x+p.y*T.n.y-T.h);
+ if(b)out.push({...q,ps:b});
+ if(m){
+ let r={...q,ps:m.map(p=>reflect(p,T)),layer:T.sign*(2*baseDepth+1)-q.layer};
+ onFold(r,i,T);
+ out.push(r)
+ }}
+ return rank(out)
+}
+// A rolling crease tracks the bisector of the two contact points. Adjacent strips share their vertices.
+function bend(T,baseList,stepIdx){
+ const list=[],w=T.w;
+ if(w<.002)return applyFold(baseList,T,stepIdx);
+ const hh=Math.min(T.h,seamLimit(baseList,T,stepIdx)-w);
+ const dist=p=>hh-p.x*T.n.x-p.y*T.n.y;
+ for(const q of baseList){
+ if(!eligible(q,stepIdx)){list.push(q);continue}
+ let remain=q.ps;
+ function mapped(p){
+ let d=dist(p),a=cl((d+w)/(2*w))*pi,r=w/(10*Math.sin(pi/20));
+ let folded=d<=-w?d:d>=w?-d:-w+r*Math.sin(a);
+ return {...p,x:p.x+(d-folded)*T.n.x,y:p.y+(d-folded)*T.n.y,z:T.sign*r*(1-Math.cos(a))}
+ }
+ for(let k=0;k<=10&&remain;k++){
+ let h=w*(k/5-1),[part,rest]=cut(remain,p=>dist(p)-h);
+ if(part)list.push({...q,ps:part.map(mapped),curve:k>0});
+ remain=rest
+ }
+ if(remain)list.push({...q,ps:remain.map(mapped),curve:false})
+ }
+ return list
+}
+
+// Rotate a portion of a flat stack about its crease without changing edge lengths.
+function hinge(list,T,angle,i){
+ const {n,sign=1}=T,h=Math.min(T.h,seamLimit(list,T,i)),c=Math.cos(angle),s=Math.sin(angle)*sign,out=[];
+ const f=p=>n.x*p.x+n.y*p.y-h;
+ for(const q of list){
+ if(!eligible(q,i)){out.push(q);continue}
+ const [moving,still]=cut(q.ps,f);
+ if(still)out.push({...q,ps:still});
+ if(moving)out.push({...q,ps:moving.map(p=>{
+ const d=-f(p),a=d*(1-c)+p.z*s;
+ return {...p,x:p.x+n.x*a,y:p.y+n.y*a,z:d*s+p.z*c}
+ })})
+ }
+ return out
+}
+return {lerpPoint,cut,rank,reflect,seamLimit,applyFold,bend,hinge}
+}
+function locate(list,{u,v,piece}){
+ for(const {ps,piece:id} of list)if(!piece||!id||id===piece)for(let i=2;i<ps.length;i++){
+ const a=ps[0],b=ps[i-1],c=ps[i];
+ const d=(b.u-a.u)*(c.v-a.v)-(b.v-a.v)*(c.u-a.u);
+ if(Math.abs(d)<1e-12)continue;
+ const s=((u-a.u)*(c.v-a.v)-(v-a.v)*(c.u-a.u))/d;
+ const t=((v-a.v)*(b.u-a.u)-(u-a.u)*(b.v-a.v))/d;
+ if(s< -1e-7||t< -1e-7||s+t>1+1e-7)continue;
+ const coord=k=>a[k]+s*(b[k]-a[k])+t*(c[k]-a[k]);
+ return {x:coord('x'),y:coord('y'),z:coord('z'),u,v}
+ }
+ return null
+}
+return {rectangle,create,uvArea,fromDrag,front,weld,inspect,areaRoot,locate}
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=Origami;
+
+
+// A portable, deterministic flat-fold program. No page or renderer dependencies.
+const FoldBook=(()=>{
+ const paper=typeof Origami!=='undefined'?Origami:require('./sheet-core.js');
+ const ops=paper.create(),pi=Math.PI;
+ function normalize(f){
+ if(!f||![f.x,f.y,f.h].every(Number.isFinite)||![1,-1].includes(f.sign))throw Error('折轴参数有误');
+ const m=Math.hypot(f.x,f.y);
+ if(Math.abs(m-1)>1e-5||Math.abs(f.h)>12)throw Error('折轴超出范围');
+ const axis={x:f.x/m,y:f.y/m,h:f.h/m,sign:f.sign};
+ if(f.pick!==undefined){
+ if(!Number.isFinite(f.pick?.u)||!Number.isFinite(f.pick?.v))throw Error('选层坐标无效');
+ axis.pick={u:f.pick.u,v:f.pick.v}
+ }
+ return axis
+ }
+ function axis(f){return {n:{x:f.x,y:f.y},h:f.h,sign:f.sign}}
+ function drag(a,b,sign=1){
+ const f=paper.fromDrag(a,b,sign);
+ if(!f)return null;
+ return {x:f.n.x,y:f.n.y,h:f.h,sign}
+ }
+ // Select by original material, not by volatile draw order or screen coordinates.
+ function stack(list,p,sign=1,tol=1e-6){
+ return list.filter(q=>q.ps.every((a,i)=>{
+ const b=q.ps[(i+1)%q.ps.length],x=b.x-a.x,y=b.y-a.y;
+ return x*(p.y-a.y)-y*(p.x-a.x)>=-tol*Math.hypot(x,y)
+ })).sort((a,b)=>sign*(b.layer-a.layer))
+ }
+ function seed(q){
+ if(!q)throw Error('请从纸面内侧重新抓取');
+ const n=q.ps.length;
+ return q.ps.reduce((s,p)=>({u:s.u+p.u/n,v:s.v+p.v/n}),{u:0,v:0})
+ }
+ const cache=new WeakMap();
+ function panel(list,f){
+ if(!f.pick)return null;
+ const q=list.find(q=>paper.locate([q],f.pick));
+ if(!q)throw Error('选中的纸层已改变，请重新选层');
+ return q
+ }
+ function solver(list,f){
+ const q=panel(list,f);
+ if(!q)return ops;
+ if(!cache.has(q))cache.set(q,paper.create({eligible:r=>r===q}));
+ return cache.get(q)
+ }
+ function active(list,f){return f.pick?[panel(list,f)]:list}
+ function bound(list,f){
+ if(!f.pick)return f;
+ const cap=solver(list,f).seamLimit(list,axis(f),0);
+ return {...f,h:Math.min(cap,f.h)}
+ }
+ // Only an exposed, unblocked flap may be lifted through its outward side.
+ function validate(list,f){
+ if(!f.pick)return;
+ const q=panel(list,f);
+ if(f.h-bound(list,f).h>1e-7)throw Error('这里连着下层，请从开口边向内折');
+ const [moving]=ops.cut(q.ps,p=>p.x*f.x+p.y*f.y-f.h);
+ if(!moving)throw Error('请选择能单独翻起的纸边');
+ for(const r of list){
+ if((r.layer-q.layer)*f.sign<=0)continue;
+ let poly=moving;
+ for(let i=0;i<r.ps.length&&poly;i++){
+ const a=r.ps[i],b=r.ps[(i+1)%r.ps.length];
+ poly=ops.cut(poly,p=>(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x))[1]
+ }
+ if(poly&&Math.abs(paper.uvArea(poly))>1e-7)throw Error('这一片被压住了，试试翻面或整叠折')
+ }
+ }
+ function span(list,f){
+ list=active(list,f);
+ let low=Infinity,high=-Infinity;
+ for(const {ps} of list)for(const p of ps){
+ const v=p.x*f.x+p.y*f.y-f.h;low=Math.min(low,v);high=Math.max(high,v)
+ }
+ return {low,high,valid:low<-.015&&high>.015}
+ }
+ function crease(list,f){
+ list=active(list,f);
+ const points=[];
+ for(const {ps} of list){
+ const [part]=ops.cut(ps,p=>p.x*f.x+p.y*f.y-f.h);
+ if(!part)continue;
+ for(const p of part)if(Math.abs(p.x*f.x+p.y*f.y-f.h)<1e-7)points.push(p)
+ }
+ points.sort((a,b)=>(b.x-a.x)*f.y-(b.y-a.y)*f.x);
+ return points.length?[points[0],points[points.length-1]]:[]
+ }
+ class Book{
+ constructor(){this.steps=[];this.frames=[paper.rectangle(4,6)];this.index=0}
+ get current(){return this.frames[this.index]}
+ seek(i){this.index=Math.min(this.steps.length,Math.max(0,Math.trunc(i)));return this.current}
+ view(f,angle){
+ if(!f||angle===0)return this.current;
+ const T=axis(f),method=solver(this.current,f);
+ return angle>=pi?method.applyFold(this.current,T,this.index):method.hinge(this.current,T,angle,this.index)
+ }
+ add(input){
+ const f=normalize(input);
+ validate(this.current,f);
+ if(!span(this.current,f).valid)throw Error('折线需要穿过纸面');
+ if(this.index>=40)throw Error('已达 40 折，建议导出作品');
+ const next=this.view(f,pi);
+ if(next.length>1500)throw Error('细分过多，请换一条折线');
+ if(Math.abs(next.reduce((v,q)=>v+Math.abs(paper.uvArea(q.ps)),0)-24)>1e-6)throw Error('纸面不完整，已拒绝这次折叠');
+ this.steps.length=this.index;this.frames.length=this.index+1;
+ this.steps.push(f);this.frames.push(next);this.index++;
+ return this
+ }
+ save(){const steps=this.steps.slice(0,this.index);return {format:steps.some(f=>f.pick)?'fold-book/2':'fold-book/1',paper:[4,6],steps}}
+ static load(data){
+ if(!['fold-book/1','fold-book/2'].includes(data?.format)||data.paper?.[0]!==4||data.paper?.[1]!==6||!Array.isArray(data.steps)||data.steps.length>40)throw Error('请选择本工作台导出的折法 JSON');
+ const book=new Book();
+ for(const f of data.steps)book.add(f);
+ return book
+ }
+ }
+ // Compare the actual and expected landing of every vertex, including
+ // vertices not meant to move. A line through a face is inserted first.
+ function match(list,actual,goal){
+ let worst=0;
+ const pos=(p,f)=>p.x*f.x+p.y*f.y-f.h;
+ const ca=panel(list,actual),cg=panel(list,goal);
+ for(const face of list){
+ const {ps}=face;
+ const landing=(p,f)=>((f===actual?ca:cg)||face)===face&&pos(p,f)<0?ops.reflect(p,axis(f)):p;
+ let regions=[ps];
+ for(const f of [actual,goal])regions=regions.flatMap(r=>ops.cut(r,p=>pos(p,f)).filter(Boolean));
+ for(const r of regions)for(const p of r){
+ const a=landing(p,actual),b=landing(p,goal);
+ worst=Math.max(worst,Math.hypot(a.x-b.x,a.y-b.y))
+ }
+ }
+ return {wrongSide:actual.sign!==goal.sign,wrongLayer:ca!==cg&&list.length>1,error:worst}
+ }
+ function grip(list,f){
+ const p=active(list,f).flatMap(q=>q.ps).reduce((a,b)=>a.x*f.x+a.y*f.y<b.x*f.x+b.y*f.y?a:b);
+ return [p,ops.reflect(p,axis(f))]
+ }
+ return {Book,drag,span,axis,crease,match,grip,stack,seed,panel,active,bound,validate}
+})();
+if(typeof module!=='undefined')module.exports=FoldBook;
+
+
+// All inputs in paper coordinates. One gesture edits one immutable pre-fold state.
+const FoldHands=(()=>{
+ const api=typeof FoldBook!=='undefined'?FoldBook:require('./notebook.js');
+ const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}),add=(a,b)=>({x:a.x+b.x,y:a.y+b.y});
+ const mul=(a,s)=>({x:a.x*s,y:a.y*s}),length=a=>Math.hypot(a.x,a.y);
+ const dot=(a,b)=>a.x*b.x+a.y*b.y,mid=(a,b)=>mul(add(a,b),.5);
+ const turn=(v,t)=>({x:v.x*Math.cos(t)-v.y*Math.sin(t),y:v.x*Math.sin(t)+v.y*Math.cos(t)});
+ const delta=(a,b)=>Math.atan2(a.x*b.y-a.y*b.x,dot(a,b));
+ const mirror=(p,f)=>add(p,mul(f,2*(f.h-dot(f,p))));
+ const offset=(f,v)=>({...f,h:f.h+dot(f,v)});
+ function pivot(f,a,b,c){
+ const u=sub(b,a),v=sub(c,a);
+ if(length(v)<.055||length(u)<.055)return f;
+ const n=turn(f,delta(u,v));
+ return {...f,...n,h:dot(n,a)}
+ }
+ // The midpoint translates the crease while the finger span rotates it.
+ // With one finger stationary this becomes a pivot about the stationary finger.
+ function pair(f,a,b,c,d){
+ const u=sub(b,a),v=sub(d,c);
+ const t=Math.min(length(u),length(v))<.08?0:delta(u,v);
+ const n=turn(f,t);
+ return {...f,...n,h:f.h-dot(f,mid(a,b))+dot(n,mid(c,d))}
+ }
+ function twoStart(a,b,c,d,sign){
+ const u=sub(c,a),v=sub(d,b),lu=length(u),lv=length(v);
+ if(Math.max(lu,lv)<.02)return null;
+ const both=Math.min(lu,lv)>.35*Math.max(lu,lv)&&dot(u,v)>.45*lu*lv;
+ if(both){
+ // The two landing locations constrain a single straight crease.
+ const m=mid(a,b),target=mid(c,d),chord=sub(b,a),land=sub(d,c);
+ let n=sub(target,m);
+ if(Math.min(length(chord),length(land))>.1){
+ const tangent=turn(chord,.5*delta(chord,land)),alt={x:-tangent.y,y:tangent.x};
+ if(Math.abs(dot(alt,n))>.65*length(n)*length(alt))n=mul(alt,Math.sign(dot(alt,n)))
+ }
+ if(length(n)<1e-6)return null;
+ n=mul(n,1/length(n));
+ return {f:{...n,h:dot(n,mid(m,target)),sign},anchor:m,both:true}
+ }
+ const pull=lu>=lv?a:b,pin=lu>=lv?d:c;
+ const f=api.drag(pull,lu>=lv?c:d,sign);
+ if(!f)return null;
+ f.h=Math.min(f.h,dot(f,pin));
+ return {f,anchor:pull,both:false}
+ }
+ function choose(list,f,p,single){
+ const next={...f};delete next.pick;
+ if(single&&list.length>1){
+ const q=api.stack(list,p,f.sign,.002)[0];
+ next.pick=api.seed(q)
+ }
+ return next
+ }
+ function valid(list,input){
+ if(!input||![input.x,input.y,input.h].every(Number.isFinite))throw Error('请向纸内拖动');
+ const f=api.bound(list,input);
+ if(!api.span(list,f).valid)throw Error(f.pick?'这一边连着下层，请拉开口边':'折线需要留在纸面内');
+ api.validate(list,f);
+ return f
+ }
+ function anchorFor(list,f,anchor){
+ const plane=api.active(list,f);
+ if(anchor&&dot(anchor,f)<f.h-.04&&api.stack(plane,anchor,f.sign,.002).length)return anchor;
+ return api.grip(list,f)[0]
+ }
+ function nudge(list,f,shift,radians){
+ const edge=api.crease(list,f);
+ if(!edge.length)return f;
+ const p=mid(...edge),n=turn(f,radians);
+ return valid(list,{...f,...n,h:dot(p,n)+shift})
+ }
+ function arms(list,f){
+ const ends=api.crease(list,f);
+ if(!ends.length)return [];
+ const [a,b]=ends,m=mid(a,b);
+ return [a,m,b]
+ }
+ // Infer the flat landing from the projected grip, for arbitrary fold and camera angles.
+ function projected(origin,initial,delta,angle,sign,view){
+ const A=.5*(1-Math.cos(angle)),B=-.5*sign*Math.sin(angle)/view[2];
+ const bx=B*view[0],by=B*view[1],q=A*A-bx*bx-by*by;
+ if(q<=.025)return add(initial,delta);
+ const d=sub(initial,origin),l=length(d);
+ const x=delta.x+A*d.x+bx*l,y=delta.y+A*d.y+by*l;
+ const b=bx*x+by*y,len=(Math.sqrt(b*b+q*(x*x+y*y))-b)/q;
+ return {x:origin.x+(x-bx*len)/A,y:origin.y+(y-by*len)/A}
+ }
+ return {sub,add,dot,length,mid,mirror,offset,pivot,pair,twoStart,choose,valid,anchorFor,nudge,arms,projected}
+})();
+if(typeof module!=='undefined')module.exports=FoldHands;
+
+
+// Stage descriptions use paper-space landmarks. A group can be solved in either order.
+const MailCore=(()=>{
+ const F=typeof FoldBook!=='undefined'?FoldBook:require('./notebook.js');
+ const H=typeof FoldHands!=='undefined'?FoldHands:require('./hands-core.js');
+ const O=typeof Origami!=='undefined'?Origami:require('./sheet-core.js');
+ const at=(x,y)=>({x,y});
+ const line=(x,y,u,v,tip,top=false)=>({a:at(x,y),b:at(u,v),tip,top});
+ const up=line(0,-3,0,-1,'把下边折到虚线圈'),down=line(0,3,0,1,'把上边向下折');
+ const half=line(0,-3,0,3,'下边和上边对齐，叠成两层');
+ const front=line(0,3,0,0,'只掀最上层，把上边拉到底',true);
+ const corners=(y,dy)=>[-1,1].map(s=>line(2*s,y,0,dy,'把'+(s<0?'左':'右')+'角对到中间'));
+ const levels=[
+ {name:'晴海灯塔',place:'风从海上来',groups:[[up,down]]},
+ {name:'林间小狐',place:'树叶下藏着谁',groups:[[half],[front]]},
+ {name:'月亮来信',place:'寄给晚睡的小兔',groups:[[line(0,-3,0,1,'把下摆往上折')],corners(3,1)]},
+ {name:'鲸游星河',place:'听见深蓝的歌',groups:[[line(0,3,0,-1,'把上沿向下折')],corners(-3,-1)]},
+ {name:'末班电车',place:'穿过橘色黄昏',groups:[[line(0,-3,0,3,'上下两边对齐')],[line(0,3,0,1,'只翻上层，露出车窗',true)],[line(-2,3,-1,2,'左上角往里收'),line(2,3,1,2,'右上角往里收')]]},
+ {name:'雪山之巅',place:'收集一片极光',groups:[[up,down],corners(2,0),corners(-2,0)]}
+ ];
+ function daily(date=new Date()){
+ const day=[date.getFullYear(),date.getMonth()+1,date.getDate()].join('-');
+ let r=0;
+ for(const ch of day)r=(r*31+ch.charCodeAt(0))>>>0;
+ const rnd=()=>((r=Math.imul(1664525,r)+1013904223>>>0)/4294967296);
+ const inset=Math.round(6*rnd())*.1+.66;
+ const corners=[-1,1].map(k=>{
+ const d=1+rnd()*.87;
+ return line(2*k,3, k*(2-d),3-d,'沿斜边收角，留住车票')
+ });
+ return {name:'今日加投',place:day+' · 限定邮戳',day,groups:[[half],[line(0,3,0,inset,'只翻上层，露出插画',true)],corners]}
+ }
+ function candidates(level,done,list){
+ for(const group of level.groups){
+ const options=group.filter(k=>!done.includes(k));
+ if(options.length)return options.map(k=>({step:k,f:H.choose(list,F.drag(k.a,k.b),k.a,k.top)}))
+ }
+ return []
+ }
+ function atlas(level){
+ const plan=new F.Book(),done=[];
+ while(true){
+ const next=candidates(level,done,plan.current)[0];if(!next)break;
+ plan.add(next.f);done.push(next.step)
+ }
+ const pts=plan.current.flatMap(q=>q.ps);
+ const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+ return {list:plan.current,total:done.length,left:Math.min(...xs),right:Math.max(...xs),top:Math.max(...ys),bottom:Math.min(...ys)}
+ }
+ const stars=n=>n>=96?3:n>=86?2:n>0?1:0;
+ class Round{
+ constructor(index){
+ this.index=index;this.level=index===6?daily():levels[index];this.book=new F.Book();this.art=atlas(this.level);
+ this.done=[];this.scores=[];this.single=false;this.draft=null;this.anchor=null
+ }
+ get list(){return this.book.current}
+ get choices(){return candidates(this.level,this.done,this.list)}
+ get finished(){return this.done.length===this.art.total}
+ get score(){return this.scores.length?Math.round(this.scores.reduce((a,b)=>a+b)/this.scores.length):0}
+ set(f,a){
+ // Choose the paper edge and layer. Hand placement does not affect the crease.
+ const intent=g=>f.x*g.f.x+f.y*g.f.y;
+ const goal=this.choices.sort((a,b)=>intent(b)-intent(a))[0];
+ if(!goal||intent(goal)<.28)throw Error('换一条纸边试试');
+ const clean=H.valid(this.list,H.choose(this.list,goal.f,goal.step.a,!!f.pick));
+ this.draft=clean;this.anchor=H.anchorFor(this.list,clean,a)
+ }
+ select(one){
+ if(this.draft)this.set(H.choose(this.list,this.draft,this.anchor,one),this.anchor);
+ this.single=one
+ }
+ clear(){this.draft=null;this.anchor=null}
+ undo(){
+ if(this.draft){this.clear();return}
+ if(!this.done.length)return;
+ const step=this.done.pop();this.scores.pop();this.book.seek(this.done.length);
+ this.single=step.top;this.set(this.book.steps[this.done.length],step.a)
+ }
+ feedback(){
+ if(!this.draft||this.finished)return null;
+ const choices=this.choices.map(g=>{
+ const layer=!!g.f.pick!==!!this.draft.pick;
+ const probe={...this.draft};if(g.f.pick)probe.pick=g.f.pick;else delete probe.pick;
+ const err=F.match(this.list,probe,g.f).error;
+ const wrong=layer&&F.match(this.list,this.draft,g.f).error>1e-6;
+ return {...g,error:err,wrong,points:wrong?0:100}
+ });
+ return choices.sort((a,b)=>a.error-b.error)[0]
+ }
+ commit(){
+ const best=this.feedback();
+ if(!best)throw Error('先从纸边向里折');
+ if(best.wrong)throw Error(best.f.pick?'下层也跟着动了，切换「只折表层」':'这里需要两层一起折');
+ this.book.add(best.f);this.done.push(best.step);this.scores.push(best.points);
+ this.single=false;this.clear();
+ return best.points
+ }
+ }
+ return {levels,Round,atlas,stars,daily}
+})();
+if(typeof module!=='undefined')module.exports=MailCore;
+
+
+// Original vector illustrations. Each drawing uses a 400 by 400 local artboard.
+function MailArt(canvas){
+ const {PI}=Math,turn=PI*2;
+ function brush(c){
+ const fill=(color)=>{c.fillStyle=color;c.fill()};
+ const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+ const dot=(x,y,r,color,ry=r)=>{if(r<=0||ry<=0)return;c.save();c.translate(x,y);c.scale(r,ry);c.beginPath();c.arc(0,0,1,0,turn);fill(color);c.restore()};
+ const poly=(a,color)=>{c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);c.closePath();fill(color)};
+ const line=(a,color,w=2)=>{c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.stroke()};
+ const curve=(x,y,points,color)=>{c.beginPath();c.moveTo(x,y);for(const v of points)c.bezierCurveTo(...v);fill(color)};
+ const grad=(h,...stops)=>{const a=c.createLinearGradient(0,0,0,h);stops.forEach((s,j)=>a.addColorStop(j/(stops.length-1),s));return a};
+ const star=(x,y,r,color)=>poly([x,y-r,x+r*.23,y-r*.21,x+r*.85,y,x+r*.21,y+r*.24,x,y+r,x-r*.21,y+r*.24,x-r*.85,y,x-r*.23,y-r*.21],color);
+ const bird=(x,y,r,ink)=>{c.beginPath();c.moveTo(x-r,y-r*.35);c.quadraticCurveTo(x-r*.4,y-r*.4,x,y);c.quadraticCurveTo(x+r*.36,y-r*.6,x+r,y-r*.54);c.strokeStyle=ink;c.lineWidth=r*.16;c.stroke()};
+ const pine=(x,y,h,color)=>{rect(x-h*.024,y-h*.6,h*.048,h*.6,color);for(let i=0;i<3;i++){let w=h*(.14+i*.046),j=y-h+i*h*.19;poly([x-w,j+h*.48,x,j,x+w,j+h*.48],color)}};
+ return {rect,dot,poly,line,curve,grad,star,bird,pine}
+ }
+ const palettes=[['#2a8286','#e66b40'],['#50735b','#d45a2e'],['#655491','#e37764'],['#16567d','#5cb7af'],['#954d43','#a63620'],['#184e60','#316c77']];
+ function postcard(i){
+ const art=canvas(800,800),c=art.getContext('2d');c.scale(2,2);
+ const {rect,dot,poly,line,curve,grad,star,bird,pine}=brush(c);
+ const white='#fff4d6',teal='#133f45',sun='#ffbb61',ink='#242f40',orange='#d54827';
+ let seed=341,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ function stars(n){for(let j=0;j<n;j++){let x=rand()*400,y=rand()*250;star(x,y,.8+rand()*3,white)}}
+ function clouds(x,y,s){
+ c.save();c.translate(x,y);c.scale(s,s);
+ curve(0,0,[[10,-11,32,-6,39,-13],[45,-31,65,-30,73,-15],[89,-17,92,-7,98,-7],[122,-5,119,1,128,1]],'#fff9e6db');
+ c.restore()
+ }
+ function hills(){poly([0,256,61,187,86,202,140,165,204,238,270,198,308,216,400,159,400,400,0,400],'#628b83')}
+ function water(top,color){
+ rect(0,top,400,400-top,color);
+ for(let j=0;j<90;j++){const x=rand()*420-10,y=top+rand()*(400-top);rect(x,y,rand()*36,.8+rand()*1.7,j%2?'#ffffff65':'#133f4538')}
+ }
+ switch(i){
+ case 0:{
+ rect(0,0,400,400,grad(245,'#4ab6c1','#95d8ce','#ffe8b5'));
+ dot(118,130,53,'#ffb749');clouds(-35,87,1.1);clouds(267,89,1.05);clouds(20,163,.8);
+ for(const [x,y,r] of [[169,75,14],[212,100,10],[149,92,7],[297,166,12],[318,151,8]])bird(x,y,r,teal);
+ poly([0,228,48,193,78,217,119,201,187,233,400,190,400,277,0,277],'#75a69a');
+ water(226,'#258797');
+ for(let j=0;j<16;j++)rect(71+rand()*67,229+j*7,rand()*36+7,2,'#ffdb8d');
+ poly([40,315,112,280,148,283,199,238,262,220,336,242,400,219,400,376,0,380],teal);
+ poly([110,281,165,260,197,231,237,219,313,233,381,280,258,245,162,291],'#83ad64');
+ poly([205,243,224,132,258,132,275,243],white);
+ for(const y of [146,193])poly([224-(y-132)*.17,y,258+(y-132)*.15,y,261+(y-132)*.15,y+22,220-(y-132)*.17,y+22],orange);
+ poly([248,132,258,132,275,243,251,243],'#342f432f');
+ rect(215,127,53,8,teal);rect(223,102,36,25,teal);rect(228,105,26,17,'#ffd57b');rect(239,104,4,19,teal);
+ for(let x=215;x<270;x+=9)rect(x,116,2,14,teal);rect(215,115,55,2,teal);
+ poly([216,103,241,84,266,103],orange);rect(240,75,2,13,teal);dot(241,74,3,teal);
+ for(let y of [159,202])rect(234,y,9,13,teal);
+ rect(269,212,51,31,white);poly([259,213,284,190,315,190,331,213],orange);rect(284,221,11,22,teal);
+ for(const [x,y,s] of [[53,274,.7],[89,301,.36]]){
+ poly([x,y,x+15*s,y-35*s,x+15*s,y],white);poly([x+17*s,y,x+17*s,y-25*s,x+29*s,y],sun);poly([x-3,y+2,x+35*s,y+2,x+26*s,y+8*s,x+4*s,y+8*s],teal)
+ }
+ for(let j=0;j<3;j++){
+ let y=320+j*36;curve(-10,y,[[62,y-62,139,y+21,207,y-5],[266,y-26,305,y-49,414,y-25],[414,440,0,440,-10,420]],['#faf1ce','#429d9d','#17606e'][j])
+ }
+ break}
+ case 1:{
+ rect(0,0,400,400,grad(400,'#a6d4bb','#f8eab9'));dot(261,89,55,white);hills();
+ for(let j=0;j<14;j++)pine(j*32,300,65+rand()*215,j%2?'#255852':'#427969');
+ dot(200,414,127,orange,173);dot(204,405,72,white,120);
+ for(let k of [-1,1]){
+ const x=200+k*83;poly([x-56,163,x+k*40,52,x+56,163],'#b54a27');
+ poly([x-34,161,x+k*35,87,x+29,161],'#532f32')
+ }
+ poly([52,223,105,128,200,101,295,128,348,223,268,292,200,319,132,292],'#ed772f');
+ poly([52,223,200,285,348,223,268,292,200,319,132,292],white);
+ for(let k of [-1,1]){
+ const x=200+k*60;dot(x,204,9,ink,14);dot(x-2,200,3,white);
+ dot(200+k*74,231,19,'#ffad82',9);line([x-11,179,x+2,175],white,4)
+ }
+ poly([183,262,217,262,200,277],ink);line([183,282,194,284,200,276,207,284,218,282],ink,3);
+ for(let j=0;j<17;j++){const x=j*27;dot(x,395,32,j%3?'#1e5952':'#508264',28+rand()*38);dot(x,363+rand()*20,4,sun)}
+ break}
+ case 2:{
+ rect(0,0,400,400,grad(400,'#262958','#885c91','#fbb391'));stars(73);
+ dot(200,163,91,'#ffdd94');dot(172,144,11,'#fac37c');dot(244,114,15,'#fac37c');
+ clouds(48,193,.87);clouds(229,161,.95);star(109,147,10,white);
+ for(let j=0;j<3;j++)dot(80+j*150,416-j*5,180,['#725689','#4e4b7f','#36395f'][j],130);
+ for(const k of [-1,1]){c.save();c.translate(200+k*29,206);c.rotate(k*.21);dot(0,0,19,white,75);dot(0,-5,9,'#efaa93',55);c.restore()}
+ dot(200,355,67,white,77);dot(200,266,75,white,66);
+ for(const k of [-1,1]){dot(200+k*30,266,5,ink,8);dot(200+k*43,279,12,'#ffb195',6)}
+ poly([194,277,206,277,200,283],orange);line([200,283,194,289],orange);line([200,283,206,289],orange);
+ for(let i=0;i<20;i++)star(rand()*400,325+rand()*85,rand()*9+2,sun);
+ break}
+ case 3:{
+ rect(0,0,400,400,grad(400,'#13274d','#286789','#6accba'));stars(65);
+ dot(82,73,30,white);dot(96,64,28,'#1b385f');star(250,84,10,sun);
+ for(let j=0;j<4;j++)line([155+j*51,10,86+j*51,65],j%2?'#fff5ce80':'#a3ece788',2);
+ curve(46,195,[[53,130,166,114,258,189],[313,221,308,130,343,148],[357,185,334,220,301,232],[201,329,46,289,46,195]],'#83dcce');
+ curve(312,176,[[275,139,303,116,265,90],[308,90,322,118,323,133],[337,103,361,98,387,109],[347,131,369,183,312,176]],'#98e6cd');
+ curve(48,211,[[118,251,177,200,269,248],[211,313,71,297,48,211]],white);
+ curve(205,208,[[185,235,184,268,244,298],[238,251,252,238,205,208]],'#31799a');
+ dot(103,201,7,ink);dot(105,199,2,white);dot(121,215,13,'#ec9892',6);
+ for(let j=0;j<3;j++){dot(150-16*j,122-14*j,4+j,'#fff2c8');dot(272+j*14,183+8*j,4,white)}
+ for(let j=0;j<4;j++){let y=338+j*22;curve(-10,y,[[100,y-72,197,y+18,240,y-14],[315,y-37,345,y-23,416,y-24],[413,420,0,420,0,420]],j%2?'#1a627a':'#459eab')}
+ break}
+ case 4:{
+ rect(0,0,400,400,grad(380,'#e78d69','#ffd897','#ffe3ad'));dot(241,112,69,white);clouds(27,98,.9);clouds(242,136,.86);
+ hills();water(225,'#69a0a0');rect(0,305,400,110,'#435159');
+ for(let j=0;j<6;j++)rect(0,308+j*17,400,3,'#e3ac74');
+ for(let j of [36,365]){rect(j,83,6,232,teal);rect(j-23,109,52,5,teal)}
+ line([0,94,199,128,400,75],teal,3);line([153,177,212,129,257,174],teal,5);
+ rect(66,166,268,150,orange);rect(64,160,272,18,'#763e38');rect(66,191,268,74,white);
+ for(let j=0;j<6;j++){rect(78+42*j,198,34,49,'#1c4d59');poly([78+42*j,198,104+42*j,198,78+42*j,235],'#53747a')}
+ for(let j of [113,287]){dot(j,315,19,ink);dot(j,315,9,'#989688')}
+ rect(166,266,68,31,white);dot(201,281,12,orange);bird(166,75,11,teal);bird(132,61,7,teal);
+ break}
+ case 6:{
+ rect(0,0,400,400,grad(400,'#628baf','#f9b68e','#ffd891'));
+ dot(90,133,57,'#fff3bb');clouds(19,177,.8);clouds(270,105,1.3);
+ for(let i=0;i<4;i++){const y=245+i*35;curve(-4,y,[[86,y-100,215,y+30,402,y-50],[407,420,-4,420,-4,420]],['#9687a0','#736780','#335c63','#16444a'][i])}
+ for(const [x,y,s] of [[292,205,.57],[121,249,.42],[182,132,1]]){
+ c.save();c.translate(x,y);c.scale(s,s);
+ line([-24,86,-12,118,12,118,24,86],ink,3);rect(-14,117,28,21,'#783523');
+ curve(0,94,[[-120,5,-72,-66,0,-66],[72,-66,120,5,0,94]],'#d44531');
+ curve(0,94,[[-69,5,-46,-66,0,-66],[46,-66,69,5,0,94]],white);
+ curve(0,94,[[-25,12,-20,-66,0,-66],[20,-66,25,12,0,94]],'#e35e30');
+ c.restore()
+ }
+ for(let i=0;i<18;i++)pine(i*25,422,56+rand()*65,teal);
+ break}
+ default:{
+ rect(0,0,400,400,grad(360,'#111f4b','#277691','#ffc997'));
+ for(let j=0;j<55;j++){const x=j*7,y=111+Math.cos(j*.15)*33;let grad=c.createLinearGradient(x,0,x,y+34);grad.addColorStop(0,'#4fffee00');grad.addColorStop(1,'#85ffd591');poly([x,y,x-30,0,x-45,0,x+8,y+5],grad)}
+ stars(85);star(200,81,12,white);
+ poly([0,263,112,151,144,181,209,111,294,195,324,169,400,268,400,400,0,400],'#284e6e');
+ poly([103,225,209,111,272,174,230,151,241,180,200,149,188,183,177,164],white);
+ poly([65,244,112,151,144,181,111,171],'#a2e8e4');
+ water(255,'#3d929c');
+ for(let i=0;i<28;i++){const x=i*15;pine(x,302+rand()*140,65+Math.abs(200-x)*.43,teal)}
+ }
+ }
+ // Printed inner border and flecks of paper.
+ c.strokeStyle='#fff4d5bb';c.lineWidth=2;c.strokeRect(12,12,376,376);
+ for(let j=0;j<4800;j++)rect(rand()*400,rand()*400,.4+rand(),.5+rand(),j%2?'#fff9db2b':'#061c301c');
+ return art
+ }
+ return {postcard,brush,palettes}
+}
+if(typeof module!=='undefined')module.exports=MailArt;
+
+
+// Bake the final picture onto the original sheet, inverting each visible material triangle.
+// Only exposed fragments receive ink. The other side remains patterned stationery.
+function MailPaper(canvas,art,O){
+ const op=O.create();
+ const qty=140,px=p=>(p.u+2)*qty,py=p=>(3-p.v)*qty;
+ function prepare(stage,picture,theme){
+ const bounds=stage.art,{list,left,right,top,bottom}=bounds;
+ const tx=[canvas(qty*4,qty*6),canvas(qty*4,qty*6)];
+ const ink=theme?'#615485':'#4c908a';
+ tx.forEach((plane,j)=>{
+ const c=plane.getContext('2d'),{rect,line,dot,poly}=art.brush(c);
+ rect(0,0,560,840,j?'#f8eaca':'#fff6df');
+ c.save();c.globalAlpha=.16;
+ for(let y=-15;y<860;y+=28)for(let x=-28;x<600;x+=55){
+ const a=x+(y%56>0?27:0);
+ c.beginPath();c.arc(a,y,25,Math.PI,2*Math.PI);c.strokeStyle=ink;c.lineWidth=1.6;c.stroke();
+ c.beginPath();c.arc(a,y,18,Math.PI,2*Math.PI);c.stroke()
+ }
+ c.restore();c.lineWidth=1.5;c.strokeStyle='#d5b993';c.strokeRect(12,12,536,816);
+ for(let y of [65,775]){
+ for(let x=45;x<530;x+=19)rect(x,y,10,1.8,ink);
+ dot(280,y,38,'#fdf2d6');c.lineWidth=2;c.strokeStyle=ink;c.stroke();
+ poly([254,y-4,306,y-17,286,y+18,279,y+5],ink);poly([279,y+5,306,y-17,274,y+13],'#e79150')
+ }
+ });
+ const layers=list.slice().sort((a,b)=>a.layer-b.layer);
+ for(let i=0;i<layers.length;i++){
+ const face=layers[i];
+ let exposed=[face.ps];
+ for(let k=i+1;k<layers.length;k++){
+ const occluder=layers[k].ps;
+ const out=[];
+ for(const poly of exposed){
+ let rest=poly;
+ for(let m=0;m<occluder.length&&rest;m++){
+ const a=occluder[m],b=occluder[(m+1)%occluder.length];
+ const [outside,inside]=op.cut(rest,p=>(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x));
+ if(outside)out.push(outside);
+ rest=inside
+ }
+ }
+ exposed=out
+ }
+ const ctx=tx[O.uvArea(face.ps)>0?0:1].getContext('2d');
+ for(const poly of exposed){
+ ctx.save();ctx.beginPath();
+ for(const p of poly)ctx.lineTo(px(p),py(p));
+ ctx.closePath();ctx.clip();
+ const p=face.ps[0],q=face.ps[1],dx=q.x-p.x,dy=q.y-p.y,du=q.u-p.u,dv=q.v-p.v,s=dx*dx+dy*dy;
+ const sign=Math.sign(O.uvArea(face.ps));
+ const ux=(du*dx+sign*dv*dy)/s,uy=(du*dy-sign*dv*dx)/s;
+ const vx=(dv*dx-sign*du*dy)/s,vy=(dv*dy+sign*du*dx)/s;
+ ctx.transform(ux*qty,-vx*qty,-uy*qty,vy*qty,px(p),py(p));
+ ctx.drawImage(picture,left-p.x,p.y-top,right-left,top-bottom);ctx.restore()
+ }
+ }
+ return tx
+ }
+ // Project each flat piece by its local orthographic map. Every triangle of
+ // the same polygon shares the same map, including the raised flap.
+ function face(c,q,sheet,project,shade){
+ const ps=q.ps,pp=ps.map(project);
+ const a=ps[0],t=pp[0];let det=0,b,d,j;
+ for(let i=2;i<ps.length;i++){
+ b=ps[i-1];d=ps[i];det=(px(b)-px(a))*(py(d)-py(a))-(py(b)-py(a))*(px(d)-px(a));
+ if(Math.abs(det)>.00001){j=i;break}
+ }
+ if(!j)return;
+ const x=pp[j-1].x-t.x,y=pp[j-1].y-t.y,X=pp[j].x-t.x,Y=pp[j].y-t.y;
+ if(Math.abs(x*Y-X*y)<.00001)return;
+ const u=px(b)-px(a),v=py(b)-py(a),U=px(d)-px(a),V=py(d)-py(a);
+ const A=(x*V-X*v)/det,B=(y*V-Y*v)/det,C=(X*u-x*U)/det,D=(Y*u-y*U)/det;
+ c.save();c.beginPath();for(const p of pp)c.lineTo(p.x,p.y);c.closePath();
+ c.save();c.clip();c.transform(A,B,C,D,t.x-A*px(a)-C*py(a),t.y-B*px(a)-D*py(a));c.drawImage(sheet[A*D-B*C>0?0:1],0,0);c.restore();
+ if(shade){c.fillStyle='rgba(33,34,40,'+shade+')';c.fill()}
+ c.strokeStyle='rgba(75,55,26,.17)';c.lineWidth=.85;c.stroke();c.restore()
+ }
+ return {prepare,face}
+}
+if(typeof module!=='undefined')module.exports=MailPaper;
+
+
+// Portrait game runtime shared by the browser and the WeChat entry.
+function createPost(host,Core,F,H,O,Art,Paper){
+ const c=host.screen.getContext('2d'),art=Art(host.canvas),paper=Paper(host.canvas,art,O);
+ const {rect,poly,grad,line,dot,star,bird,pine,curve}=art.brush(c);
+ const T='#164d49',cream='#fff9e9',warm='#df6237',gold='#faad37',gray='#5c7770',tau=2*Math.PI;
+ const progress={best:[0,0,0,0,0,0],night:false,sound:true,daily:{},stats:{},solo:{}};
+ try{
+ const saved=JSON.parse(host.load()||'{}');
+ if(Array.isArray(saved.best)&&saved.best.length===6&&saved.best.every(v=>Number.isInteger(v)&&v>=0&&v<=100))Object.assign(progress,{best:saved.best,night:!!saved.night,sound:saved.sound!==false})
+ if(saved.daily&&typeof saved.daily==='object')progress.daily=saved.daily;
+ if(saved.stats&&typeof saved.stats==='object')progress.stats=saved.stats;
+ if(saved.solo&&typeof saved.solo==='object')progress.solo=saved.solo;
+ }catch(e){}
+ function count(tag){
+ const log=progress.stats;
+ if(!log[station])log[station]={};
+ const row=log[station];row[tag]=(Number(row[tag])||0)+1;
+ save()
+ }
+ function bestScore(){return station===6?progress.daily[round.level.day]||0:progress.best[station]}
+ let w,h,scale,origin,top,bottom,unit,center,buttons=[],round,texture,picture,mode='play',anim=null,turnAt=0;
+ let guide=true,solo=false,hint='',hintEnd=0,lastBuzz=false,pts=new Map(),gesture=null,queued=false,station=0;
+ let notice=0,repeat=null,sleep=false,oldFit=null,viewStart=0,selected=0;
+ const cards=[],dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const scoreTotal=()=>progress.best.reduce((n,x)=>n+Core.stars(x),0);
+ const lastLevel=()=>{const i=progress.best.findIndex(s=>!s);return i===-1?5:i};
+ const save=()=>{try{host.save(JSON.stringify(progress))}catch(e){tell('本次未能保存，仍可继续试玩')}};
+ const sound=i=>{if(progress.sound)host.fx(i)};
+ const defer=()=>{if(!queued&&!sleep){queued=true;host.frame(draw)}};
+ function tell(s,ms=2000){hint=s;hintEnd=host.now()+ms;clearTimeout(notice);notice=setTimeout(defer,ms+30);defer()}
+ function resize(){
+ const box=host.size();w=box.width;h=box.height;
+ scale=Math.min(w/390,(h-box.top-box.bottom)/678,1.35);
+ origin=(w-390*scale)/2;top=box.top/scale;
+ bottom=(h-box.bottom)/scale;
+ host.screen.width=Math.round(w*box.dpr);host.screen.height=Math.round(h*box.dpr);
+ oldFit=null;gesture=null;pts.clear();clearTimeout(repeat);clearInterval(repeat);defer()
+ }
+ function local(x,y){return {x:(x-origin)/scale,y:y/scale}}
+ const point=p=>({x:195+p.x*unit,y:center-p.y*unit});
+ const world=p=>({x:(p.x-195)/unit,y:(center-p.y)/unit});
+ function fit(now){
+ const all=round.list.flatMap(q=>q.ps),low=Math.min(...all.map(p=>p.y)),high=Math.max(...all.map(p=>p.y));
+ const start=top+136,end=bottom-202;
+ const size=Math.max(16,Math.min(76,(end-start)/(high-low+.3)));
+ const y=(start+end)/2+size*(low+high)*.5;
+ const t=Math.max(0,Math.min(1,(now-viewStart)/275)),u=t*t*(3-2*t);
+ unit=oldFit?oldFit.size+(size-oldFit.size)*u:size;
+ center=oldFit?oldFit.y+(y-oldFit.y)*u:y;
+ if(oldFit&&t<1)defer();else oldFit=null
+ }
+ function refit(){oldFit={size:unit,y:center};viewStart=host.now()}
+ function label(s,x,y,size,color=T,weight=500,align='center',style='sans-serif'){
+ c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.font=weight+' '+size+'px '+style;c.fillText(s,x,y)
+ }
+ function box(x,y,a,b,r,color,border){
+ c.beginPath();c.moveTo(x+r,y);c.arcTo(x+a,y,x+a,y+b,r);c.arcTo(x+a,y+b,x,y+b,r);
+ c.arcTo(x,y+b,x,y,r);c.arcTo(x,y,x+a,y,r);c.closePath();
+ if(color){c.fillStyle=color;c.fill()}
+ if(border){c.lineWidth=1;c.strokeStyle=border;c.stroke()}
+ }
+ function btn(name,x,y,width,height,caption,action,style='paper',size=14){
+ const primary=style==='go',solid=style==='solid',off=style==='off';
+ if(primary||solid)box(x,y+3,width,height,Math.min(height/2,15),primary?'#ae4726':'#103734');
+ box(x,y,width,height,Math.min(height/2,15),primary?warm:solid?T:off?'#edece1':'#fffdf4',solid||primary?null:'#d7dfd2');
+ label(caption,x+width/2,y+height/2+.5,size,off?'#98a49b':primary||solid?cream:T,650);
+ if(action&&!off)buttons.push({name,x,y,width,height,action})
+ }
+ function medal(x,y,r,on){
+ const points=[];
+ for(let i=0;i<10;i++){
+ const a=i*tau/10-Math.PI*.5,k=i%2?.54*r:r;
+ points.push(x+Math.cos(a)*k,y+Math.sin(a)*k)
+ }
+ poly(points,on?gold:'#d5ded2')
+ }
+ function landscape(){
+ const x=-origin/scale,ext=w/scale,y=h/scale;
+ const shade=progress.night;
+ rect(x,0,ext,y,grad(y,...(shade?['#6f8bab','#d7d6df','#f7deb6','#3c6b7a']:['#c5e1dc','#edf0d6','#f6dfb4','#73afae'])));
+ c.save();c.globalAlpha=.68;
+ dot(195+ext*.32,y*.32,Math.min(79,ext*.119),shade?'#fffadf':'#ffc184');
+ for(let i=-1;i<=1;i+=2){
+ c.save();c.translate(195+i*ext*.5,y*.7);c.scale(-i,1);
+ poly([0,-66,ext*.13,-y*.29,ext*.25,-y*.13,ext*.41,-y*.2,ext*.65,0,ext*.8,160,0,175],shade?'#68849a':'#9bc7b9');
+ poly([0,-y*.18,ext*.19,-y*.02,ext*.28,-y*.08,ext*.56,26,ext*.66,160,0,160],shade?'#466378':'#6aa79a');
+ for(let j=0;j<20;j++){const h=38+((j*91+5)%81);pine(ext*j*.018,60+j*3,h,shade?'#31556a':'#438679')}
+ c.restore()
+ }
+ rect(x,y*.74,ext,y*.27,shade?'#346073':'#6ba69d');
+ for(let j=0;j<93;j++)rect(x+ext*((j*13.39)%1),y*(.746+.251*((j*.233)%1)),(j*13%54)+10,1.3,'#f8f2d879');
+ for(let j=0;j<6;j++){
+ const ox=x+((j*.42)%1)*ext,oy=y*(.25+.22*((j*.28)%1));
+ curve(ox-68,oy,[[ox-50,oy-9,ox-33,oy-2,ox-20,oy-13],[ox-4,oy-29,ox+6,oy-8,ox+21,oy-8],[ox+27,oy-7,ox+45,oy-8,ox+60,oy]],'#fffbe4b8')
+ }
+ bird(195-ext*.402,y*.31,11,T);bird(195-ext*.372,y*.28,7,T);
+ c.restore()
+ }
+ function card(i){
+ if(!cards[i]){
+ const thumb=host.canvas(172,172);
+ thumb.getContext('2d').drawImage(i===station?picture:art.postcard(i),0,0,172,172);
+ cards[i]=thumb
+ }
+ return cards[i]
+ }
+ function stamp(pic,x,y,size,tilt=0){
+ c.save();c.translate(x,y);c.rotate(tilt);
+ c.shadowColor='#10363338';c.shadowOffsetY=4;c.shadowBlur=10;
+ box(-size/2,-size/2,size,size,4,cream);c.shadowColor='transparent';
+ const n=Math.max(8,Math.round(size/14));
+ for(let k=0;k<4;k++){
+ for(let j=0;j<n;j++)dot(-size*.5+(j+.5)*size/n,-size*.5,size/n*.32,cream);
+ c.rotate(Math.PI/2)
+ }
+ c.drawImage(pic,-size*.45,-size*.45,size*.9,size*.9);c.restore()
+ }
+ function start(i,challenge=false){
+ station=i;round=new Core.Round(i);
+ picture=art.postcard(i);texture=paper.prepare(round,picture,progress.night);
+ solo=challenge;guide=!solo&&(i<3||i===6||!progress.best[i]);mode='play';anim=null;oldFit=null;hint='';gesture=null;pts.clear();lastBuzz=false;count('start');if(solo)count('soloStart');defer()
+ }
+ function icon(x,y){
+ poly([x-15,y-4,x+14,y-11,x+1,y+12,x-4,y+3],warm);
+ poly([x-4,y+3,x+14,y-11,x-7,y+10],T)
+ }
+ function head(){
+ const y=top+26;
+ icon(32,y);label('纸间邮局',54,y,20,T,800,'left','serif');
+ btn('sound',155,y-17,60,34,(host.feedback||'声效')+(progress.sound?' 开':' 关'),()=>{progress.sound=!progress.sound;save();sound(1)},'paper',11);
+ btn('album',279,y-18,94,36,'图鉴  '+scoreTotal()+'/18',()=>{mode='album';hint='';defer()},'paper',13);
+ }
+ function drawArt(){
+ const a=round.draft;
+ const lift=a&&gesture&&gesture.type!=='ui'?.34:0;
+ const list=round.book.view(a,Math.PI-lift).slice();
+ // A single crease partitions the paper into two planar stacks.
+ // Draw the far stack first, with layer order reversed on the raised flap.
+ const moving=q=>q.ps.some(v=>v.z>1e-8);
+ list.sort((p,q)=>{
+ const m=moving(p),n=moving(q);
+ return m!==n?m?1:-1:m?q.layer-p.layer:p.layer-q.layer
+ });
+ const project=p=>{const v=point(p);return {x:v.x+.055*p.z*unit,y:v.y-.13*p.z*unit}};
+ c.save();c.shadowColor='#1c453c42';c.shadowBlur=13;c.shadowOffsetY=7;c.fillStyle='#fffbec';
+ c.beginPath();
+ for(const q of list){
+ const ps=q.ps.map(project);c.moveTo(ps[0].x,ps[0].y);for(const v of ps)c.lineTo(v.x,v.y);c.closePath()
+ }
+ c.fill();c.restore();
+ let cast=false;
+ for(const q of list){
+ if(moving(q)&&!cast){
+ cast=true;c.save();c.shadowColor='#44301d5e';c.shadowBlur=15;c.shadowOffsetY=6;c.fillStyle='#f8edd8';
+ for(const u of list.filter(moving)){
+ const pp=u.ps.map(project);c.beginPath();for(const p of pp)c.lineTo(p.x,p.y);c.closePath();c.fill()
+ }
+ c.restore()
+ }
+ paper.face(c,q,texture,project,moving(q)?.055:0)
+ }
+ if(a&&lift){
+ const ends=F.crease(round.list,a);
+ if(ends.length){
+ const [u,v]=ends.map(point),dx=a.x*16,dy=-a.y*16;
+ const g=c.createLinearGradient(u.x,u.y,u.x+dx,u.y+dy);
+ g.addColorStop(0,'#80542455');g.addColorStop(.28,'#fff9db59');g.addColorStop(1,'#fff9db00');
+ poly([u.x,u.y,v.x,v.y,v.x+dx,v.y+dy,u.x+dx,u.y+dy],g)
+ }
+ }
+ }
+ function circle(p,r,bg,stroke){
+ dot(p.x,p.y,r,bg);c.strokeStyle=stroke;c.lineWidth=2;c.stroke()
+ }
+ function dashed(a,b,color,pattern=[5,5]){
+ c.save();line([a.x,a.y,b.x,b.y],'#fff9e5bf',3.3);c.setLineDash(pattern);line([a.x,a.y,b.x,b.y],color,1.9);c.restore()
+ }
+ function guides(feedback){
+ const cur=round.draft,step=feedback||round.choices[0];
+ if(!step)return;
+ if(guide){
+ const a=point(step.step.a),b=point(step.step.b);
+ const ends=F.crease(round.list,step.f).map(point);
+ if(ends.length)dashed(...ends,T,[7,4]);
+ if(!cur){
+ dashed(a,b,warm,[3,5]);
+ const u=Math.atan2(b.y-a.y,b.x-a.x);
+ const p=H.add(a,{x:Math.cos(u)*Math.min(42,dist(a,b)*.45),y:Math.sin(u)*Math.min(42,dist(a,b)*.45)});
+ c.save();c.translate(p.x,p.y);c.rotate(u);line([-8,-7,0,0,-8,7],cream,6);line([-8,-7,0,0,-8,7],warm,3);c.restore();
+ circle(a,15,'#ed6b3d',cream);dot(a.x,a.y,4,cream)
+ }
+ circle(b,12,'#fff9e7ad',T)
+ }
+ if(!cur)return;
+ const [a,m,b]=H.arms(round.list,cur).map(point);
+ if(!a)return;
+ const aligned=solo||!feedback.wrong;
+ dashed(a,b,aligned?T:warm);
+ const p=point(H.mirror(round.anchor,cur));circle(p,11,aligned?T:warm,cream);dot(p.x,p.y,3,cream);
+ if(gesture?.type==='two')for(const v of pts.values())circle(v,13,'#fff6',T)
+ }
+ function drawPlay(){
+ const y=top+83;
+ label(solo?'无提示挑战':station===6?'每日限定':'第 '+(station+1)+' 站',22,y-15,12,gray,600,'left');
+ label(round.level.name,21,y+12,24,T,800,'left','serif');
+ const n=round.art.total;
+ for(let j=0;j<n;j++)box(164+j*18,y-5,14,7,3,j<round.done.length?T:j===round.done.length?warm:'#96b7a8');
+ label('第 '+(round.done.length+1)+' / '+n+' 折',164,y+15,12,T,550,'left');
+ stamp(picture,333,y+1,60,.08);buttons.push({name:'ref',x:296,y:y-35,width:77,height:74,action:()=>{mode='ref'}});
+ drawArt();
+ const f=round.feedback();
+ guides(f);
+ const b=bottom-180;
+ box(10,b,370,172,23,'#fffdf3f7','#fff6');
+ const msg=f?(f.wrong?f.f.pick?'只要上面一层，别带上底下那张':'试试把两层一起翻过去':'折线已对齐，可以压实'):guide?round.choices[0].step.tip:'看右上角邮票，试着拼回画面';
+ label(solo?(f?'想好了吗？压实后揭晓':'点右上角看成品，独立折完得金戳'):msg,195,b+23,15,!solo&&f&&!f.wrong?T:'#76462d',700);
+ const need=round.list.length>1;
+ btn('ply',22,b+43,95,37,round.single?'只折表层':'整叠折 ▾',()=>select(!round.single),need?(round.single?'solid':'paper'):'off',13);
+ label(need?'点左侧切换纸层 · 自动对齐':'从纸边往里拖动，折线自动对齐',239,b+62,13,gray,500);
+ btn('undo',22,b+91,78,43,f?'展开':'撤销',()=>{count('undo');const draft=round.draft;round.undo();if(!draft)refit();hint=''},!f&&!round.done.length?'off':'paper');
+ btn('guide',108,b+91,78,43,solo?'转普通':guide?'藏提示':'看提示',()=>{
+ if(solo){solo=false;tell('已切回普通模式，保留这次进度');count('soloExit')}
+ guide=!guide;if(guide)count('hint')
+ },'paper',13);
+ btn('press',194,b+91,179,43,'压实这一折',press,f?'go':'off',16);
+ label(solo?'转普通可看提示，本局将不再获得金戳':f?'点展开可以重新选择纸边':'拼好图案，收集邮票',195,b+154,11,gray);
+ }
+ function curtain(){rect(-origin/scale,0,w/scale,h/scale,'#123b39a8')}
+ function album(){
+ const y=(bottom+top-615)*.5;
+ box(12,y,366,615,25,cream);
+ label('旅行邮册',195,y+36,24,T,800,'center','serif');
+ const seals=progress.best.filter((v,i)=>progress.solo[i]).length;
+ label(scoreTotal()>=6?'收集 '+scoreTotal()+'/18 星  ·  无提示金戳 '+seals+'/6':'集得 '+scoreTotal()+' 颗星  ·  6 颗星解锁暮色桌面',195,y+66,13,gray);
+ progress.best.forEach((v,i)=>{
+ const x=88+i%3*109,b=y+139+Math.floor(i/3)*165;
+ if(v||i<=lastLevel()){
+ stamp(card(i),x,b,83,.045*(i%3-1));
+ if(progress.solo[i]){
+ dot(x+33,b+32,15,cream);dot(x+33,b+32,13,'#c78118');star(x+33,b+32,9,cream)
+ }
+ buttons.push({name:'station'+i,x:x-50,y:b-50,width:100,height:150,action:()=>{
+ if(!v)start(i);else{selected=i;mode='choose'}
+ }})
+ }else{
+ box(x-40,b-40,80,80,8,'#e1e9d8','#a8bcb0');label('?',x,b,31,'#91a794',700)
+ }
+ label(i<=lastLevel()?Core.levels[i].name:'未抵达',x,b+65,14,T,650);
+ for(let j=0;j<3;j++)medal(x+18*(j-1),b+86,8,j<Core.stars(v));
+ if(v)label('已收集',x,b+106,11,gray)
+ });
+ const dailyBest=progress.daily[Core.daily().day];
+ btn('daily',42,y+432,306,41,!progress.best[0]?'今日加投 · 收集首枚邮票解锁':dailyBest?'今日加投 · 已收集':'今日加投 · 领取限定邮戳',()=>start(6),progress.best[0]?'go':'off');
+ btn('night',42,y+488,306,39,progress.night?'换回晨光桌面':'换成暮色桌面',()=>{progress.night=!progress.night;save();texture=paper.prepare(round,picture,progress.night)},scoreTotal()>=6?'solid':'off');
+ btn('close',42,y+543,306,46,'返回',()=>{mode=round.finished?'finish':'play'},'paper',16)
+ }
+ function chooseReplay(){
+ const y=(bottom+top-404)/2;
+ box(25,y,340,404,24,cream);
+ stamp(card(selected),195,y+89,112,-.055);
+ label(Core.levels[selected].name,195,y+176,22,T,750,'center','serif');
+ label(progress.solo[selected]?'已获得金戳':'不看折法独立完成可获得金戳',195,y+206,13,gray);
+ btn('solo',50,y+233,290,44,'无提示挑战',()=>start(selected,true),'solid',15);
+ btn('practice',50,y+288,290,44,'普通练习',()=>{start(selected);guide=true},'paper',15);
+ btn('back',125,y+346,140,36,'返回邮册',()=>{mode='album'},'paper',13)
+ }
+ function completed(now){
+ const t=Math.min(1,(now-turnAt)/600),y=(top+bottom-514)*.5;
+ box(22,y,346,514,26,cream);
+ label(round.level.name+(solo?' · 获得金戳':' · 已盖戳'),195,y+37,23,T,800,'center','serif');
+ label(round.level.place,195,y+65,13,gray);
+ stamp(picture,195,y+187,192*(.85+.15*t),-.055);
+ c.save();c.translate(271,y+251);c.rotate(.27);
+ if(t>.4){
+ const ink=solo?'#ae6809':'#b54229';
+ for(let r of [37,31]){c.beginPath();c.arc(0,0,r,0,tau);c.strokeStyle=ink;c.lineWidth=2;c.stroke()}
+ rect(-42,-13,84,26,solo?'#ffeb9f':'#fff6dafa');line([-42,-12,42,-12],ink);line([-42,12,42,12],ink);
+ label(solo?'独立完成':station===6?round.level.day.slice(5).replace('-',' / '):'POST · 0'+(station+1),0,1,13,ink,800);star(0,22,6,ink);star(0,-22,6,ink)
+ }
+ c.restore();
+ const n=Core.stars(round.score);
+ for(let j=0;j<3;j++)medal(195+(j-1)*43,y+326,19,j<n&&t>.13+j*.2);
+ label('邮票已收入旅行邮册',195,y+365,16,T,700);
+ btn('retry',41,y+418,112,48,'再折一次',()=>{count('retry');start(station)});
+ btn('next',161,y+418,188,48,station>=5?'查看邮册':'前往下一站 →',()=>{if(station>=5)mode='album';else{count('next');start(station+1)}},'go',15);
+ if(station!==6)btn('solo',41,y+472,143,33,progress.solo[station]?'再战无提示':'无提示挑战 · 赢金戳',()=>start(station,true),'solid',12);
+ btn('album',station===6?114:195,y+472,154,33,'打开邮册  '+scoreTotal()+'/18',()=>{mode='album'},'paper',12);
+ if(t<1){
+ for(let j=0;j<26;j++)star(195+Math.sin(j*4)*t*174,y+257+Math.cos(j*4)*t*213,6*(1-t),j%2?warm:gold);
+ defer()
+ }
+ }
+ function draw(){
+ queued=false;if(sleep)return;
+ buttons=[];const now=host.now();
+ const d=host.screen.width/w;
+ c.setTransform(d*scale,0,0,d*scale,d*origin,0);
+ landscape();fit(now);
+ if(mode==='play'||mode==='ref'){head();drawPlay()}
+ if(mode==='ref'){curtain();stamp(picture,195,(top+bottom)/2,300);label('点任意处返回',195,(top+bottom)/2+190,15,cream,600)}
+ if(mode==='album'){curtain();album()}
+ if(mode==='choose'){curtain();chooseReplay()}
+ if(mode==='finish'){curtain();completed(now)}
+ if(hint&&now<hintEnd){
+ const y=bottom-230;box(25,y,340,36,16,'#123f3dee');label(hint,195,y+18,13,cream,550)
+ }
+ }
+
+ function fail(e){if(hint!==e.message||hintEnd<host.now())tell(e.message,1500)}
+ function select(one){
+ try{round.select(one);hint='';sound(0);count('layer')}
+ catch(e){fail(e)}
+ }
+ function adjust(j){
+ try{
+ const f=H.nudge(round.list,round.draft,j===0?-.014:j===1?.014:0,(j===2?1:j===3?-1:0)*Math.PI/360);
+ round.set(f,round.anchor);update()
+ }catch(e){fail(e)}
+ }
+ function update(){
+ hint='';const b=round.feedback();
+ const lock=!solo&&!!b&&!b.wrong&&b.error<.06;
+ if(lock&&!lastBuzz)sound(1);
+ lastBuzz=lock;defer()
+ }
+ function press(){
+ try{
+ const value=round.commit();count('fold'+round.book.index);lastBuzz=false;hint='';refit();
+ if(round.finished){
+ if(station===6)progress.daily[round.level.day]=Math.max(bestScore(),round.score);
+ else progress.best[station]=Math.max(progress.best[station],round.score);
+ if(solo){progress.solo[station]=true;count('soloFinish')}
+ count('finish');
+ mode='finish';turnAt=host.now();sound(3)
+ }else{tell('这一折完成了',690);sound(2)}
+ }catch(e){count('miss'+(round.book.index+1));if(solo)tell('图案还没对上，试试调整折线或层数');else fail(e)}
+ }
+ function snap(p){
+ let best=16,out=p;
+ for(const {ps} of round.list)for(const v of ps){
+ const d=dist(point(v),point(p));if(d<best){best=d;out=v}
+ }
+ return out
+ }
+ function prepare(p,id,continuation=false){
+ const v=world(p),f=round.draft,grab=round.anchor;
+ const common={start:v,id,old:f,oldAnchor:grab};
+ if(!f){
+ const guided=guide&&dist(point(round.choices[0].step.a),p)<26;
+ let origin=guided?round.choices[0].step.a:snap(v);
+ if(!F.stack(round.list,origin,1,.002).length){
+ const points=round.list.flatMap(q=>q.ps);
+ const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+ const nearest={x:Math.min(Math.max(...xs),Math.max(Math.min(...xs),v.x)),y:Math.min(Math.max(...ys),Math.max(Math.min(...ys),v.y))};
+ if(dist(v,nearest)*unit>20||!F.stack(round.list,nearest).length)return null;
+ origin=nearest
+ }
+ return {...common,type:'new',origin}
+ }
+ const end=H.mirror(grab,f),arms=H.arms(round.list,f);
+ if(dist(end,v)*unit<18)return {...common,type:'land',origin:grab,landing:end};
+ if(!continuation&&arms.length)for(const i of [1,0,2])if(dist(point(arms[i]),p)<Math.min(20,dist(arms[0],arms[2])*unit*.24)){
+ return {...common,type:i===1?'shift':'pivot',tip:arms[i],pin:arms[2-i]}
+ }
+ const source=H.mirror(v,f);
+ if(H.dot(source,f)<f.h-.04&&F.stack(F.active(round.list,f),source,1,.006).length){
+ return {...common,type:'land',origin:source,landing:v}
+ }
+ if(continuation||F.stack(round.list,v,1,18/unit).length)return {...common,type:'shift'};
+ return null
+ }
+ function down(id,x,y){
+ if(sleep||pts.size>=2||pts.has(id))return;
+ const p=local(x,y);
+ if(gesture?.type==='ui')return;
+ if(!pts.size){
+ const el=buttons.find(b=>p.x>=b.x&&p.x<=b.x+b.width&&p.y>=b.y&&p.y<=b.y+b.height);
+ if(mode==='ref'){mode='play';defer();return}
+ if(el){
+ pts.set(id,p);gesture={type:'ui',el,p,id,held:false};
+ if(el.name.startsWith('jog')){
+ el.action();gesture.held=true;
+ repeat=setTimeout(()=>{repeat=setInterval(()=>{if(gesture?.held)el.action()},80)},380)
+ }
+ return
+ }
+ if(mode!=='play'||oldFit)return;
+ gesture=prepare(p,id);if(!gesture)return;
+ pts.set(id,p)
+ }else if(gesture){
+ pts.set(id,p);
+ const [a,b]=Array.from(pts.values(),world);
+ gesture={type:'two',a,b,old:round.draft,oldAnchor:round.anchor}
+ }
+ defer()
+ }
+ function move(id,x,y){
+ if(!pts.has(id)||!gesture)return;
+ const p=local(x,y),g=gesture;
+ pts.set(id,p);if(g.type==='ui')return;
+ try{
+ if(g.type==='two'){
+ const [u,v]=Array.from(pts.values(),world);
+ if(g.old)round.set(H.pair(g.old,g.a,g.b,u,v),g.oldAnchor);
+ else{
+ const step=H.twoStart(g.a,g.b,u,v,1);if(!step)return;
+ round.set(H.choose(round.list,step.f,step.anchor,round.single),step.anchor)
+ }
+ }else{
+ const d=H.sub(world(p),g.start);
+ if(H.length(d)*unit<2&&!g.moved)return;
+ g.moved=true;
+ if(g.type==='new'||g.type==='land'){
+ const end=H.add(g.landing||g.origin,d);
+ const f=F.drag(g.origin,end);if(!f)return;
+ if(g.old?.pick)f.pick=g.old.pick;
+ round.set(g.old?f:H.choose(round.list,f,g.origin,round.single),g.origin)
+ }else if(g.type==='shift')round.set(H.offset(g.old,d),g.oldAnchor);
+ else if(g.type==='pivot')round.set(H.pivot(g.old,g.pin,g.tip,H.add(g.tip,d)),g.oldAnchor)
+ }
+ update()
+ }catch(e){if(round.single)fail(e)}
+ }
+ function up(id,x,y,cancel=false){
+ if(!pts.has(id))return;
+ const g=gesture;
+ if(g&&!cancel&&g.type!=='ui')move(id,x,y);
+ pts.delete(id);gesture=null;clearTimeout(repeat);clearInterval(repeat);
+ if(g?.type==='ui'){
+ if(!cancel&&!g.held&&dist(g.p,local(x,y))<21)g.el.action()
+ }else if(g&&cancel){
+ round.draft=g.old;round.anchor=g.oldAnchor;pts.clear()
+ }else if(g?.type==='two'&&pts.size){
+ const [[n,p]]=pts;gesture=prepare(p,n,true)
+ }
+ defer()
+ }
+ function pause(){
+ sleep=true;gesture=null;pts.clear();clearTimeout(repeat);clearInterval(repeat)
+ }
+ function resume(){sleep=false;queued=false;resize()}
+ resize();start(lastLevel());
+ return {down,move,up,pause,resume,resize,report:()=>JSON.parse(JSON.stringify(progress.stats)),
+ inspect:()=>({station,mode,book:round.book.index,step:round.choices[0]?.step,guide,solo,seals:progress.solo,single:round.single,
+ hits:buttons.map(({name,x,y,width,height})=>({name,x:origin+scale*(x+width/2),y:scale*(y+height/2)})),
+ marks:round.choices.map(g=>[g.step.a,g.step.b].map(p=>{const v=point(p);return {x:origin+scale*v.x,y:scale*v.y}})),
+ feedback:round.feedback(),draft:round.draft,best:progress.best,stars:scoreTotal(),ready:!oldFit})}
+}
+if(typeof module!=='undefined')module.exports=createPost;
+
+
+
+const surface=document.querySelector('canvas'),insets=getComputedStyle(document.querySelector('i'));
+let audio;
+function unlock(){
+ try{audio??=new AudioContext();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch(e){}
+}
+window.addEventListener('hashchange',()=>location.reload());
+if(location.hash==='#stats'){
+ let stats={};
+ try{stats=JSON.parse(localStorage.getItem('paper-post-1')||'{}').stats||{}}catch(e){}
+ const rows=[...MailCore.levels,MailCore.daily()].map(({name},i)=>{
+ const r=stats[i]||{},miss=Object.keys(r).filter(k=>/^miss\d+$/.test(k)).map(k=>'第'+k.slice(4)+'折 × '+Number(r[k])).join('，');
+ return '<tr>'+[name,...['start','finish','retry','next','undo','layer','hint','soloStart','soloFinish','soloExit'].map(k=>Number(r[k]||0)),miss||'—'].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+ }).join('');
+ document.body.style='padding:24px;color:#143f3c;font:14px/1.7 sans-serif;overflow:auto;touch-action:auto;user-select:text';
+ document.body.innerHTML='<h1>纸间邮局 · 本机试玩记录</h1><p>仅统计当前浏览器的操作次数。总开局含重试、无提示挑战和重新进入。不会上传数据，也无法据此计算独立用户留存。</p><div style="overflow:auto"><table style="background:#fffaf0;border-radius:12px;padding:12px;white-space:nowrap" cellpadding="8"><tr><th>邮票</th><th>开局</th><th>盖戳</th><th>再折一次</th><th>前往下一站</th><th>展开或撤销</th><th>选层</th><th>打开提示</th><th>挑战开局</th><th>获金戳</th><th>转普通</th><th>压实未通过</th></tr>'+rows+'</table></div><p><a href="post.html">回到游戏</a></p>';
+}else{
+const post=createPost({
+ screen:surface,
+ canvas:(w,h)=>{const a=document.createElement('canvas');a.width=w;a.height=h;return a},
+ size:()=>({width:surface.clientWidth,height:surface.clientHeight,top:parseFloat(insets.paddingTop)||0,bottom:parseFloat(insets.paddingBottom)||0,dpr:Math.min(devicePixelRatio,2)}),
+ frame:f=>requestAnimationFrame(f),now:()=>performance.now(),
+ save:v=>localStorage.setItem('paper-post-1',v),load:()=>localStorage.getItem('paper-post-1'),
+ fx:n=>{
+ try{
+ if(!audio)return;
+ const t=audio.currentTime;
+ (n===3?[523,659,784,1047]:[[360],[690],[523,784]][n]).forEach((hz,i)=>{
+ const osc=audio.createOscillator(),gain=audio.createGain(),start=t+i*.085;
+ osc.frequency.value=hz;osc.type='sine';gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(.065,start+.012);gain.gain.exponentialRampToValueAtTime(.0001,start+.25);
+ osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+.28)
+ })
+ }catch(e){}
+ }
+},MailCore,FoldBook,FoldHands,Origami,MailArt,MailPaper);
+surface.onpointerdown=e=>{if(e.button)return;unlock();surface.setPointerCapture(e.pointerId);post.down(e.pointerId,e.clientX,e.clientY)};
+surface.onpointermove=e=>post.move(e.pointerId,e.clientX,e.clientY);
+surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>post.up(e.pointerId,e.clientX,e.clientY,e.type!=='pointerup');
+surface.oncontextmenu=e=>e.preventDefault();
+document.onvisibilitychange=()=>document.hidden?post.pause():post.resume();
+window.addEventListener('resize',()=>post.resize());
+}
+</script></html>

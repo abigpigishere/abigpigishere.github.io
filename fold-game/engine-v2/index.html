@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>折纸工坊 · 一张纸</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163936;background:#f8f7f1;font:14px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;user-select:none;-webkit-user-select:none;overflow:hidden}button,a,select{font:inherit;color:inherit;cursor:pointer;text-decoration:none;touch-action:manipulation}button,select{border:1px solid #d5dad3;background:#fffefa;border-radius:9px;padding:9px 13px;font-weight:600;white-space:nowrap}button:hover,a:hover{color:#cb4a29}button:disabled{opacity:.42;cursor:default}button:focus-visible,a:focus-visible{outline:2px solid #ff8761}header,nav,.line,.group,.stats{display:flex;align-items:center;gap:10px}header,.line{justify-content:space-between}header{height:74px;padding:0 3vw;background:#fffef9;border-bottom:1px solid #d9e3dc}header strong{font-size:21px;letter-spacing:2px}header small{font:600 10px monospace;letter-spacing:2px;color:#718780}nav{gap:26px;font-weight:600}nav a{border-bottom:2px solid transparent;padding:8px 0}nav a:first-child{border-color:#e5663e}.logo{gap:14px}.logo svg{width:42px}
+main{height:calc(100dvh - 74px);display:grid;grid-template-columns:1fr clamp(314px,25vw,390px)}#desk{position:relative;overflow:hidden;background:radial-gradient(ellipse at 42% 42%,#faf9ef88,transparent 70%),radial-gradient(#91aaa87a .8px,transparent 1px) 0 0/19px 19px,#dfebe6;touch-action:none;cursor:grab}#desk:active{cursor:grabbing}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#gpu,#cpu{filter:drop-shadow(6px 15px 13px #153d3f38)}#info{position:absolute;left:25px;top:24px;color:#37625b;font-size:12px;pointer-events:none}#info strong{display:block;font:600 12px monospace;letter-spacing:1px;margin-bottom:6px}#tools,#message{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;border-radius:14px;background:#fffef9ee;box-shadow:0 6px 20px #25453612}#tools{bottom:22px;padding:6px;gap:2px}#tools button{background:transparent;border:0;padding:8px 13px}#tools span{height:20px;border-right:1px solid #d9e2dd}#message{top:26px;background:#143d39;color:white;padding:10px 20px;pointer-events:none;max-width:92%;white-space:normal;z-index:4}#message:empty{display:none}
+aside{background:#fffef9;padding:26px;overflow:auto;border-left:1px solid #d1ddd5}h2{font-size:20px;margin:0}p{color:#5d716b;margin:8px 0 18px;font-size:13px;line-height:1.75}section{border-top:1px solid #e1e5de;margin-top:22px;padding-top:20px}.toggle{display:flex;border-radius:11px;background:#eaf0eb;padding:4px;gap:3px;margin:0 0 22px}.toggle button{flex:1;background:none;border:0;padding:8px}.toggle .on,button.primary{background:#145a50;color:white;box-shadow:0 2px 6px #21454015}.primary{border:0}.line{margin:12px 0}.line b{font-size:13px}output{color:#bd4d2e;font:600 16px monospace}input[type=range]{width:100%;margin:3px 0 10px;accent-color:#c95632;cursor:ew-resize}.wide>*{flex:1;min-width:0}.swatch{width:27px;height:27px;padding:0;border-radius:50%;border:3px solid #fffef9;box-shadow:0 0 0 1px #bccac4}.swatch.on{box-shadow:0 0 0 2px #173935}.stats{gap:24px;margin-top:17px;font-size:12px;color:#667e78}.stats strong{display:block;font:600 17px/1.5 monospace;color:#16483f}#history{max-height:160px;overflow:auto}#history button{display:flex;justify-content:space-between;align-items:center;background:transparent;border:0;border-bottom:1px solid #edf0e9;border-radius:0;width:100%;font-size:12px;font-weight:500}#history button.on{background:#e8f2ed;border-radius:8px}#history i{font:12px monospace;color:#578274}#history button.future{opacity:.5}#notice{font-size:12px;margin:0}#clear{border:0;background:transparent;font-size:12px;padding:3px;color:#a34126}#export{width:100%;margin-top:14px}#load{display:none}#engine{position:absolute;bottom:15px;left:18px;color:#3f665e;font:11px monospace}#modeHint{min-height:44px}
+@media(max-width:800px){header{height:54px;padding:0 14px}header strong{font-size:17px}.logo{gap:6px}.logo svg{width:30px}header small,nav a:first-child,#engine{display:none}nav{gap:14px;font-size:13px}main{height:calc(100dvh - 54px);display:flex;flex-direction:column}#desk{flex:1;min-height:0}aside{height:36%;min-height:205px;padding:12px 18px 30px;border:0}.toggle{margin-bottom:10px}.toggle button{padding:5px}h2{font-size:16px}#modeHint{min-height:0;margin:3px 0;font-size:12px}.line{margin:7px 0}button,select{padding:7px 9px;font-size:13px}#tools{bottom:10px;padding:3px}#tools button{padding:6px 9px}#info{top:10px;left:12px;font-size:10px}#info strong{font-size:10px}#message{top:10px;font-size:12px}section{margin-top:14px;padding-top:12px}input[type=range]{margin:0 0 5px}}
+[hidden]{display:none!important}.wide button{padding-inline:6px}#train button{font-size:13px;font-weight:500}#modeHint{min-height:0}#layerBar{display:flex;gap:4px;align-items:center;margin-bottom:8px}#layerBar button,#jog button{font-size:12px;padding:8px 7px}#layerBar small{margin-left:auto;color:#687b75}#layerBar .on{background:#145a50;color:white}#jog{gap:4px;margin:9px 0 7px}#singleTest,#revisit{width:100%;margin-top:10px;font-size:13px;color:#186058;background:#eef5ef}#singleTest{border-style:dashed}#jog button{touch-action:none}#jog button:active{background:#f8e1c8}
+@media(max-width:800px){nav a:first-child{display:inline}aside{height:40%;min-height:235px}#rigid .line{margin:2px 0}#layerBar{margin:2px 0}#jog{margin:4px 0}#layerBar button,#jog button{padding:7px 5px}#modeHint{line-height:1.35}.toggle{margin-bottom:5px}.line{margin:4px 0}#info span{display:none}#singleTest{margin-top:6px}header strong{font-size:15px}nav{gap:8px;font-size:12px}}
+@media(max-height:700px) and (max-width:800px){aside{height:42%}h2{font-size:14px}.toggle{margin-bottom:2px}#modeHint{display:none}}
+</style>
+<header><div class="group logo"><svg viewBox="0 0 48 42"><path fill="#ed7547" d="M1 4 24 16 47 4 25 38Z"/><path fill="#bf4729" d="M24 16 25 38 14 22Z"/><path fill="#215953" d="M14 22 17 2 24 16Z"/></svg><strong>折纸工坊</strong><small>FOLD / 03</small></div>
+<nav><a href="outputs/paper-crane.html">千纸鹤 ↗</a><a href="outputs/paper-boat.html">纸船 ↗</a><a href="outputs/paper-plane.html">纸飞机 ↗</a></nav></header>
+<main><div id="desk"><canvas id="gpu"></canvas><canvas id="cpu"></canvas><canvas id="ink"></canvas>
+<div id="info"><strong id="counter"></strong><span>空白处转动或缩放</span></div><div id="message"></div><div id="engine"></div>
+<div class="group" id="tools"><button id="undo">↶ 撤销</button><button id="redo">↷ 重做</button><span></span><button id="fit">摆正</button><button id="flip">翻面</button><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button></div></div>
+<aside>
+<div class="toggle"><button id="fold" class="on">自由折叠</button><button id="soft">软纸实验</button></div>
+<div class="line"><h2 id="heading">试折一个角</h2><button id="clear">换张新纸</button></div>
+<p id="modeHint"></p>
+<div id="rigid">
+<div id="layerBar"><button id="allPly">整叠折</button><button id="topOnly">只折表层</button><small id="plyLabel"></small></div>
+<div class="group wide" id="jog">
+<button data-d="-.016" title="收回一点">往回</button><button data-d=".016" title="多折一点">往前</button>
+<button data-r=".5" title="逆时针半度">↶ 0.5°</button><button data-r="-.5" title="顺时针半度">↷ 0.5°</button></div>
+<button id="revisit">重新微调上一折</button><div class="line"><b>折叠角度</b><output id="deg"></output></div><input id="angle" aria-label="折叠角度" type="range" min="0" max="180" value="142">
+<div class="group wide"><button id="reverse">换方向</button><button id="cancel">展开</button><button class="primary" id="apply">压实这折</button></div></div>
+<div id="elastic" hidden><div class="line"><b>提起高度</b><output id="liftVal">1.6</output></div><input id="lift" aria-label="提起高度" type="range" min="0.2" max="3.8" step=".1" value="1.6"><div class="group wide"><button id="stiff">硬纸</button><button id="freeze">暂停模拟</button></div></div>
+<button id="singleTest">双层试折 · 只掀上面一张</button><section><div class="line"><b>双面纸</b><div class="group" id="swatches"></div></div>
+<div class="stats"><div>纸面分片<strong id="pieces"></strong></div><div>最大边长偏差<strong id="strain"></strong></div></div></section>
+<div id="train" class="group wide" style="margin-top:14px"><button id="demo">试折信封</button><button id="practiceBook">练习我的折法</button></div><button hidden id="leave" style="width:100%;margin-top:14px">退出练习</button><section id="record"><div class="line"><b>折叠记录</b><button id="loadbtn">导入折法</button></div><div id="history"></div><input type="file" id="load" accept=".json,application/json"><button id="export">导出已压实的折法 ↓</button><p>点击记录回到该步。导入后可逐步重做，或从中间改折。</p></section>
+<p id="notice"></p>
+</aside></main><script type="module">function paintTri(a,b,c,light,offset,first,last,edgeInk,cavity,tw=800,th=1200,ink=null){
+ const bw=cv.width,bh=cv.height;
+ let ax=a.x*D,ay=a.y*D,bx=b.x*D,by=b.y*D,cx=c.x*D,cc=c.y*D;
+ const minX=Math.max(0,Math.floor(Math.min(ax,bx,cx))),maxX=Math.min(bw-1,Math.ceil(Math.max(ax,bx,cx))),minY=Math.max(0,Math.floor(Math.min(ay,by,cc))),maxY=Math.min(bh-1,Math.ceil(Math.max(ay,by,cc)));
+ const det=(bx-ax)*(cc-ay)-(cx-ax)*(by-ay);
+ if(Math.abs(det)<.01)return;
+ const isFront=ink||Origami.front(a,b,c,det);
+ const tex=ink||(isFront?stock:stockBack);
+ const isDark=themeMode==='bw'&&!isFront;
+ const dx1=(cc-ay)/det,dx2=(ay-by)/det,dy1=(ax-cx)/det,dy2=(bx-ax)/det;
+ const x0=minX+.5-ax,data=buffer.data;
+ const gU=Math.hypot(dx1+dx2,dy1+dy2)||1e-6,gV=Math.hypot(dx1,dy1)||1e-6,gW=Math.hypot(dx2,dy2)||1e-6;
+ const epsInt=1e-7;
+ const epsU=epsInt,epsV=epsInt,epsW=epsInt;
+ const bevelPx=1.45*D;
+ for(let y=minY;y<=maxY;y++){
+ let v=x0*dx1+(y+.5-ay)*dy1,w=x0*dx2+(y+.5-ay)*dy2,id=y*bw+minX;
+ for(let x=minX;x<=maxX;x++,id++,v+=dx1,w+=dx2){
+ let u=1-v-w;
+ if(u< -epsU||v< -epsV||w< -epsW)continue;
+ let z=u*a.z+v*b.z+w*c.z+offset;if(z<=depth[id])continue;
+ const pxU=u/gU,pxV=last?v/gV:99,pxW=first?w/gW:99;
+ const extPx=Math.min(pxU,pxV,pxW);
+ let j=0;
+ if(!ink){
+ const sx=((u*a.u+v*b.u+w*c.u+2)*(tw/4))|0,sy=((3-u*a.v-v*b.v-w*c.v)*(th/6))|0;
+ j=(Math.min(tw-1,Math.max(0,sx))+Math.min(th-1,Math.max(0,sy))*tw)*4
+ }
+ let edgeFade=edgeInk<1?mix(isDark?1.35:edgeInk,1,cl(Math.max(0,extPx)/bevelPx)):1;
+ let l=light*edgeFade,q=id*4;
+ if(cavity)l*=1-.63*cl(u*a.recess+v*b.recess+w*c.recess);
+ const cr=Math.min(255,tex[j]*l),cg=Math.min(255,tex[j+1]*l),cb=Math.min(255,tex[j+2]*l);
+ if(pickBuffer&&!ink)pickBuffer[id]=(j>>2)+1;
+ depth[id]=z;data[q]=cr;data[q+1]=cg;data[q+2]=cb;data[q+3]=255
+ }}
+}
+
+// Coordinates (u,v) always refer to the same material on the unfolded sheet.
+// Coordinates (x,y,z) are the current position. Positive z faces the player.
+const Origami=(()=>{
+const pi=Math.PI,cl=t=>Math.max(0,Math.min(1,t)),mix=(a,b,t)=>a+(b-a)*t;
+const uvArea=ps=>ps.reduce((a,p,i)=>{const n=ps[(i+1)%ps.length];return a+p.u*n.v-p.v*n.u},0)*.5;
+
+function rectangle(w,h){
+ if(!(w>0&&h>0))throw RangeError('Invalid paper dimensions');
+ return [{ps:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>{
+ const x=i*w/2,y=j*h/2;return {x,y,z:0,u:x,v:y}
+ }),side:-1,layer:0}]
+}
+function fromDrag(a,b,sign=1){
+ const dx=b.x-a.x,dy=b.y-a.y,distance=Math.hypot(dx,dy);
+ if(distance<1e-10)return null;
+ const n={x:dx/distance,y:dy/distance};
+ return {n,h:n.x*a.x+n.y*a.y+distance*.5,distance,sign}
+}
+function front(a,b,c,screenDet){
+ return ((b.u-a.u)*(c.v-a.v)-(c.u-a.u)*(b.v-a.v))*screenDet<0
+}
+function weld(list,tol=1e-7){
+ const nodes=new Map();let maxGap=0;
+ const faces=list.map(face=>({...face,ps:face.ps.map(p=>{
+ const key=(face.piece?face.piece+':':'')+Math.round(p.u*1e8)+','+Math.round(p.v*1e8);
+ const a=nodes.get(key);
+ if(!a){nodes.set(key,p);return p}
+ const gap=Math.hypot(a.x-p.x,a.y-p.y,a.z-p.z);
+ maxGap=Math.max(maxGap,gap);
+ return gap<=tol?a:p
+ })}));
+ return {faces,maxGap,nodes}
+}
+function inspect(list){
+ // A cut creates distinct copies of a material edge. Weld within each
+ // connected piece, preserving the same strict tolerances on every face.
+ if(list.some(q=>q.piece)){
+  const pieces=new Map();
+  for(const q of list){
+   if(!pieces.has(q.piece))pieces.set(q.piece,[]);
+   pieces.get(q.piece).push(q)
+  }
+  let area=0,surface=0,seam=0,stretch=0;
+  for(const set of pieces.values()){
+   const m=inspectSheet(set);
+   area+=m.area;surface+=m.surface;stretch=Math.max(stretch,m.stretch);seam=Math.max(seam,m.seam)
+  }
+  return {area,surface,seam,stretch}
+ }
+ return inspectSheet(list)
+}
+function inspectSheet(list){
+ const {nodes,maxGap}=weld(list);
+ let area=0,surface=0,seam=maxGap,stretch=0;
+ for(const {ps} of list){
+ area+=Math.abs(uvArea(ps));
+ const a=ps[0];
+ for(let i=2;i<ps.length;i++){
+ const b=ps[i-1],c=ps[i],x=b.x-a.x,y=b.y-a.y,z=b.z-a.z,X=c.x-a.x,Y=c.y-a.y,Z=c.z-a.z;
+ surface+=.5*Math.hypot(y*Z-z*Y,z*X-x*Z,x*Y-y*X);
+ }
+ for(let j=0;j<ps.length;j++){
+ const a=ps[j],b=ps[(j+1)%ps.length],du=b.u-a.u,dv=b.v-a.v,len=Math.hypot(du,dv);
+ if(len<1e-7)continue;
+ stretch=Math.max(stretch,Math.abs(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)/len-1));
+ for(const p of nodes.values()){
+ const u=p.u-a.u,v=p.v-a.v;
+ if(Math.abs(u*dv-v*du)>len*1e-9)continue;
+ const k=(u*du+v*dv)/(len*len);
+ if(k<0||k>1)continue;
+ seam=Math.max(seam,Math.hypot(p.x-mix(a.x,b.x,k),p.y-mix(a.y,b.y,k),p.z-mix(a.z,b.z,k)))
+ }
+ }
+ }
+ return {area,surface,seam,stretch}
+}
+// Solve |(B-A) x (P+t D-A)| = 2 area. The larger root follows the open branch.
+function areaRoot(a,b,p,d,twiceArea){
+ const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z;
+ const cross=(X,Y,Z)=>[y*Z-z*Y,z*X-x*Z,x*Y-y*X];
+ const u=cross(p.x-a.x,p.y-a.y,p.z-a.z),v=cross(d.x,d.y,d.z);
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const A=dot(v,v),B=dot(u,v),C=dot(u,u)-twiceArea**2;
+ if(A<1e-14||B*B-A*C< -1e-9)throw RangeError('Infeasible triangle area');
+ return (Math.sqrt(Math.max(0,B*B-A*C))-B)/A
+}
+function create({eligible=()=>true,onFold=()=>{}}={}){
+function lerpPoint(a,b,t){
+ return {x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),z:mix(a.z,b.z,t),u:mix(a.u,b.u,t),v:mix(a.v,b.v,t),dx:mix(a.dx||0,b.dx||0,t),dy:mix(a.dy||0,b.dy||0,t)}
+}
+function cut(ps,fn){
+ const L=[],U=[];
+ for(let j=0;j<ps.length;j++){
+ const a=ps[j],b=ps[(j+1)%ps.length],f=fn(a),d=fn(b);
+ if(f<=1e-8)L.push(a);if(f>=-1e-8)U.push(a);
+ if((f< -1e-8&&d>1e-8)||(d< -1e-8&&f>1e-8)){
+ let p=lerpPoint(a,b,f/(f-d));L.push(p);U.push(p)
+ }}
+ return [L,U].map(v=>v.length>2?v:null)
+}
+function rank(list){
+ const vals=[...new Set(list.map(q=>q.layer))].sort((x,y)=>x-y);
+ return list.map(q=>{
+ const area=q.ps.reduce((a,p,i)=>{const b=q.ps[(i+1)%q.ps.length];return a+p.x*b.y-p.y*b.x},0);
+ return {...q,ps:area<0?[...q.ps].reverse():q.ps,layer:vals.indexOf(q.layer)-(vals.length-1)/2}
+ })
+}
+function reflect(p,T){
+ const d=2*(T.h-p.x*T.n.x-p.y*T.n.y);
+ return {...p,x:p.x+T.n.x*d,y:p.y+T.n.y*d,z:0}
+}
+// Only free edges can move. Find the actual shared boundaries in the original
+// sheet, including T junctions created by earlier, off-centre creases.
+const seamCache=new WeakMap();
+function seamLimit(list,T,i){
+ if(list.every(q=>eligible(q,i)))return Infinity;
+ let record=seamCache.get(list);
+ if(!record||record.step!==i){
+ const seams=[],loose=[],fixed=[];
+ for(const q of list){
+ const set=eligible(q,i)?loose:fixed;
+ q.ps.forEach((a,j)=>set.push([a,q.ps[(j+1)%q.ps.length],q.piece]))
+ }
+ for(const [a,b,piece] of loose){
+ const dx=b.u-a.u,dy=b.v-a.v,ll=dx*dx+dy*dy;
+ if(ll<1e-12)continue;
+ const axis=p=>((p.u-a.u)*dx+(p.v-a.v)*dy)/ll;
+ const cross=p=>(p.u-a.u)*dy-(p.v-a.v)*dx;
+ for(const [c,d,other] of fixed){
+ if(piece!==other)continue;
+ if(Math.max(Math.abs(cross(c)),Math.abs(cross(d)))>1e-8*Math.sqrt(ll))continue;
+ const lo=Math.max(0,Math.min(axis(c),axis(d))),hi=Math.min(1,Math.max(axis(c),axis(d)));
+ if(hi-lo>1e-7)seams.push(lerpPoint(a,b,lo),lerpPoint(a,b,hi))
+ }}
+ record={step:i,seams};seamCache.set(list,record)
+ }
+ let cap=Infinity;
+ for(let p of record.seams)cap=Math.min(cap,p.x*T.n.x+p.y*T.n.y);
+ return cap
+}
+function applyFold(list,T,i){
+ const baseDepth=Math.max(0,...list.map(q=>Math.abs(q.layer)));
+ T={...T,h:Math.min(T.h,seamLimit(list,T,i))};
+ const out=[];
+ for(const q of list){
+ if(!eligible(q,i)){out.push(q);continue}
+ const [m,b]=cut(q.ps,p=>p.x*T.n.x+p.y*T.n.y-T.h);
+ if(b)out.push({...q,ps:b});
+ if(m){
+ let r={...q,ps:m.map(p=>reflect(p,T)),layer:T.sign*(2*baseDepth+1)-q.layer};
+ onFold(r,i,T);
+ out.push(r)
+ }}
+ return rank(out)
+}
+// A rolling crease tracks the bisector of the two contact points. Adjacent strips share their vertices.
+function bend(T,baseList,stepIdx){
+ const list=[],w=T.w;
+ if(w<.002)return applyFold(baseList,T,stepIdx);
+ const hh=Math.min(T.h,seamLimit(baseList,T,stepIdx)-w);
+ const dist=p=>hh-p.x*T.n.x-p.y*T.n.y;
+ for(const q of baseList){
+ if(!eligible(q,stepIdx)){list.push(q);continue}
+ let remain=q.ps;
+ function mapped(p){
+ let d=dist(p),a=cl((d+w)/(2*w))*pi,r=w/(10*Math.sin(pi/20));
+ let folded=d<=-w?d:d>=w?-d:-w+r*Math.sin(a);
+ return {...p,x:p.x+(d-folded)*T.n.x,y:p.y+(d-folded)*T.n.y,z:T.sign*r*(1-Math.cos(a))}
+ }
+ for(let k=0;k<=10&&remain;k++){
+ let h=w*(k/5-1),[part,rest]=cut(remain,p=>dist(p)-h);
+ if(part)list.push({...q,ps:part.map(mapped),curve:k>0});
+ remain=rest
+ }
+ if(remain)list.push({...q,ps:remain.map(mapped),curve:false})
+ }
+ return list
+}
+
+// Rotate a portion of a flat stack about its crease without changing edge lengths.
+function hinge(list,T,angle,i){
+ const {n,sign=1}=T,h=Math.min(T.h,seamLimit(list,T,i)),c=Math.cos(angle),s=Math.sin(angle)*sign,out=[];
+ const f=p=>n.x*p.x+n.y*p.y-h;
+ for(const q of list){
+ if(!eligible(q,i)){out.push(q);continue}
+ const [moving,still]=cut(q.ps,f);
+ if(still)out.push({...q,ps:still});
+ if(moving)out.push({...q,ps:moving.map(p=>{
+ const d=-f(p),a=d*(1-c)+p.z*s;
+ return {...p,x:p.x+n.x*a,y:p.y+n.y*a,z:d*s+p.z*c}
+ })})
+ }
+ return out
+}
+return {lerpPoint,cut,rank,reflect,seamLimit,applyFold,bend,hinge}
+}
+function locate(list,{u,v,piece}){
+ for(const {ps,piece:id} of list)if(!piece||!id||id===piece)for(let i=2;i<ps.length;i++){
+ const a=ps[0],b=ps[i-1],c=ps[i];
+ const d=(b.u-a.u)*(c.v-a.v)-(b.v-a.v)*(c.u-a.u);
+ if(Math.abs(d)<1e-12)continue;
+ const s=((u-a.u)*(c.v-a.v)-(v-a.v)*(c.u-a.u))/d;
+ const t=((v-a.v)*(b.u-a.u)-(u-a.u)*(b.v-a.v))/d;
+ if(s< -1e-7||t< -1e-7||s+t>1+1e-7)continue;
+ const coord=k=>a[k]+s*(b[k]-a[k])+t*(c[k]-a[k]);
+ return {x:coord('x'),y:coord('y'),z:coord('z'),u,v}
+ }
+ return null
+}
+return {rectangle,create,uvArea,fromDrag,front,weld,inspect,areaRoot,locate}
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=Origami;
+
+
+// Small WebGL renderer. Screen-space positions are shared with the CPU picker.
+function sheetGPU(canvas){
+ const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:true});
+ if(!gl)return null;
+ const program=gl.createProgram();
+ function compile(type,src){
+ const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);
+ if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+ gl.attachShader(program,shader)
+ }
+ compile(gl.VERTEX_SHADER,`
+ attribute vec3 position;
+ attribute vec2 uv;
+ attribute vec2 shade;
+ attribute vec3 edges;
+ varying vec2 vUV;
+ varying vec2 vTone;
+ varying vec3 vEdges;
+ void main(){gl_Position=vec4(position,1.);vUV=uv;vTone=shade;vEdges=edges;}
+ `);
+ compile(gl.FRAGMENT_SHADER,`
+ precision mediump float;
+ varying vec2 vUV;
+ varying vec2 vTone;
+ varying vec3 vEdges;
+ uniform sampler2D face;
+ uniform sampler2D back;
+ void main(){
+ // Solid trim uses the edge triplet for RGB and a negative side flag.
+ if(vTone.y<0.){gl_FragColor=vec4(vEdges*vTone.x,1.);return;}
+ vec3 a=texture2D(face,vUV).rgb,b=texture2D(back,vUV).rgb;
+ float border=min(vEdges.x,min(vEdges.y,vEdges.z));
+ float bevel=.70+.30*smoothstep(0.,1.45,border);
+ gl_FragColor=vec4(mix(a,b,vTone.y)*vTone.x*bevel,1.);
+ }`);
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ gl.clearColor(0,0,0,0);
+ const tex=[gl.createTexture(),gl.createTexture()];
+ for(let i=0;i<2;i++){
+ gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex[i]);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+ gl.uniform1i(gl.getUniformLocation(program,i?'back':'face'),i)
+ }
+ const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ for(const [name,n,offset] of [['position',3,0],['uv',2,3],['shade',2,5],['edges',3,7]]){
+ const k=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(k);
+ gl.vertexAttribPointer(k,n,gl.FLOAT,false,40,offset*4)
+ }
+ let verts=new Float32Array(4096),prev=[];
+ return function draw(faces,w,h,front,back,tw=800,th=1200,depthRange=8){
+ if(gl.isContextLost())return false;
+ gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ [front,back].forEach((data,i)=>{
+ if(prev[i]===data)return;
+ gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex[i]);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,tw,th,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(data.buffer,data.byteOffset,data.byteLength));prev[i]=data;
+ });
+ if(verts.length<faces.length*30)verts=new Float32Array(faces.length*60);
+ let j=0;
+ for(const f of faces){
+ const {a,b,c,light,offset,cavity,ink}=f;
+ const det=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+ const side=ink?-1:Origami.front(a,b,c,det)?0:1;
+ const edge=(u,v)=>Math.abs(det)/(Math.hypot(u.x-v.x,u.y-v.y)||1);
+ const h0=ink?ink[0]/255:edge(b,c),h1=ink?ink[1]/255:edge(a,c),h2=ink?ink[2]/255:edge(a,b);
+ for(const p of [a,b,c]){
+ verts[j++]=2*p.x/w-1;verts[j++]=1-2*p.y/h;verts[j++]=-(p.z+offset)/depthRange;
+ verts[j++]=p.u*.25+.5;verts[j++]=.5-p.v/6;
+ verts[j++]=light*(cavity?1-.63*p.recess:1);verts[j++]=side;
+ if(ink){verts[j++]=h0;verts[j++]=h1;verts[j++]=h2;continue}
+ verts[j++]=f.smooth?10:p===a?h0:0;verts[j++]=f.smooth||!f.last?10:p===b?h1:0;verts[j++]=f.smooth||!f.first?10:p===c?h2:0
+ }}
+ gl.bufferData(gl.ARRAY_BUFFER,verts.subarray(0,j),gl.DYNAMIC_DRAW);
+ gl.drawArrays(gl.TRIANGLES,0,j/10);
+ return true
+ }
+}
+function sampleFace(faces,x,y,margin=0){
+ let best=-Infinity,hit=null;
+ for(const {a,b,c,offset,ink} of faces){
+ if(ink)continue;
+ const d=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+ if(Math.abs(d)<.00001)continue;
+ const s=((x-a.x)*(c.y-a.y)-(y-a.y)*(c.x-a.x))/d,t=((y-a.y)*(b.x-a.x)-(x-a.x)*(b.y-a.y))/d,r=1-s-t;
+ if(Math.min(r,s,t)<-margin)continue;
+ const z=a.z*r+b.z*s+c.z*t+offset;
+ if(z>best){best=z;hit={u:a.u*r+b.u*s+c.u*t,v:a.v*r+b.v*s+c.v*t,z}}
+ }
+ return hit
+}
+
+
+// Dynamic sheet. Units match the 4 x 6 material. Each node is one mass.
+// Distance multipliers are reset per substep, accumulated within the XPBD iterations.
+class ElasticSheet{
+ constructor(n=10){
+ this.nodes=[];this.faces=[];this.links=[];this.grips=new Map();
+ this.n=n;this.m=Math.round(n*1.5);this.gap=.048;this.bend=.0003;
+ const at=(i,j)=>this.nodes[j*(n+1)+i];
+ for(let j=0;j<=this.m;j++)for(let i=0;i<=n;i++){
+ const x=i*4/n-2,y=j*6/this.m-3;
+ const pinned=j===0&&(i===1||i===n-1);
+ const p={x,y,z:0,u:x,v:y,w:pinned?0:1,dx:0,dy:0,dz:0};
+ this.nodes.push(p);
+ const link=(q,kind)=>this.links.push({a:p,b:q,rest:Math.hypot(p.u-q.u,p.v-q.v),kind,lambda:0});
+ if(i)link(at(i-1,j),0);
+ if(j)link(at(i,j-1),0);
+ if(i&&j){
+ const a=at(i-1,j-1),b=at(i,j-1),c=at(i-1,j);
+ link(a,1);
+ this.links.push({a:b,b:c,rest:Math.hypot(b.u-c.u,b.v-c.v),kind:1,lambda:0});
+ this.faces.push({ps:[a,b,p],layer:0},{ps:[a,p,c],layer:0})
+ }
+ if(i>1)link(at(i-2,j),2);
+ if(j>1)link(at(i,j-2),2)
+ }
+ }
+ grab(id,u,v){
+ let best=Infinity,point;
+ for(const p of this.nodes){
+ if(!p.w)continue;
+ const d=(p.u-u)**2+(p.v-v)**2;
+ if(d<best){point=p;best=d}
+ }
+ this.grips.set(id,{point,x:point.x,y:point.y,z:point.z});
+ return point
+ }
+ drag(id,x,y,z){
+ const g=this.grips.get(id);if(!g)return;
+ Object.assign(g,{x:Math.min(4,Math.max(-4,x)),y:Math.min(4,Math.max(-4,y)),z:Math.min(4,Math.max(.02,z))})
+ }
+ release(id){this.grips.delete(id)}
+ // Detect vertex/triangle proximity. Exclude incident and immediate material neighbors.
+ contacts(){
+ const d=this.gap,contacts=[];
+ for(const face of this.faces){
+ const [a,b,c]=face.ps;
+ const minX=Math.min(a.x,b.x,c.x)-d,maxX=Math.max(a.x,b.x,c.x)+d;
+ const minY=Math.min(a.y,b.y,c.y)-d,maxY=Math.max(a.y,b.y,c.y)+d;
+ const minZ=Math.min(a.z,b.z,c.z)-d,maxZ=Math.max(a.z,b.z,c.z)+d;
+ const ex=b.x-a.x,ey=b.y-a.y,ez=b.z-a.z,fx=c.x-a.x,fy=c.y-a.y,fz=c.z-a.z;
+ const X=ey*fz-ez*fy,Y=ez*fx-ex*fz,Z=ex*fy-ey*fx,nn=X*X+Y*Y+Z*Z;
+ if(nn<1e-12)continue;
+ for(const p of this.nodes){
+ if(p===a||p===b||p===c||p.x<minX||p.x>maxX||p.y<minY||p.y>maxY||p.z<minZ||p.z>maxZ)continue;
+ const x=p.x-a.x,y=p.y-a.y,z=p.z-a.z;
+ const dot=X*x+Y*y+Z*z;if(dot*dot>=d*d*nn)continue;
+ const s=((y*fz-z*fy)*X+(z*fx-x*fz)*Y+(x*fy-y*fx)*Z)/nn;
+ const t=((ey*z-ez*y)*X+(ez*x-ex*z)*Y+(ex*y-ey*x)*Z)/nn;
+ const r=1-s-t;if(Math.min(r,s,t)<-1e-7)continue;
+ if((p.u-a.u*r-b.u*s-c.u*t)**2+(p.v-a.v*r-b.v*s-c.v*t)**2<.25)continue;
+ const k=(dot>=0?1:-1)/Math.sqrt(nn);
+ contacts.push({a,b,c,p,r,s,t,x:X*k,y:Y*k,z:Z*k})
+ }
+ }
+ return contacts
+ }
+ separate({a,b,c,p,r,s,t,x,y,z}){
+ const dist=x*(p.x-a.x*r-b.x*s-c.x*t)+y*(p.y-a.y*r-b.y*s-c.y*t)+z*(p.z-a.z*r-b.z*s-c.z*t);
+ if(dist>=this.gap)return;
+ const m=p.w+r*r*a.w+s*s*b.w+t*t*c.w;if(m<1e-9)return;
+ const push=(v,f)=>{const k=(this.gap-dist)*f*v.w/m;v.x+=k*x;v.y+=k*y;v.z+=k*z};
+ push(p,1);push(a,-r);push(b,-s);push(c,-t)
+ }
+ step(dt=1/120,iterations=14){
+ for(const p of this.nodes){
+ p.ox=p.x;p.oy=p.y;p.oz=p.z;
+ if(!p.w)continue;
+ p.x+=p.dx*.95;p.y+=p.dy*.95;p.z+=p.dz*.95-13*dt*dt;
+ }
+ const alpha=[.0000001,.0000004,this.bend].map(k=>k/(dt*dt));
+ for(const e of this.links)e.lambda=0;
+ const contacts=this.contacts();this.contactCount=contacts.length;
+ for(let j=0;j<iterations;j++){
+ for(const g of this.grips.values()){
+ const p=g.point,x=g.x-p.x,y=g.y-p.y,z=g.z-p.z;
+ const k=Math.min(.09,.016/(Math.sqrt(x*x+y*y+z*z)||1));
+ p.x+=x*k;p.y+=y*k;p.z+=z*k
+ }
+ for(let i=0;i<this.links.length;i++){
+ const e=this.links[j%2?i:this.links.length-1-i],{a,b,rest,kind}=e;
+ const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z,len=Math.sqrt(x*x+y*y+z*z);
+ if(len<1e-9||!(a.w+b.w))continue;
+ const dl=(rest-len-alpha[kind]*e.lambda)/(a.w+b.w+alpha[kind]);e.lambda+=dl;
+ const A=dl*a.w/len,B=dl*b.w/len;
+ a.x+=x*A;a.y+=y*A;a.z+=z*A;b.x-=x*B;b.y-=y*B;b.z-=z*B
+ }
+ for(const pair of contacts)this.separate(pair);
+ for(const p of this.nodes)if(p.z<0)p.z=0;
+ }
+ let energy=0;
+ for(const p of this.nodes){
+ const friction=p.z<.001?.53:1;
+ p.dx=(p.x-p.ox)*friction;p.dy=(p.y-p.oy)*friction;p.dz=p.z===0?0:p.z-p.oz;
+ energy+=p.dx*p.dx+p.dy*p.dy+p.dz*p.dz
+ }
+ return energy
+ }
+}
+if(typeof module!=='undefined')module.exports=ElasticSheet;
+
+
+// A portable, deterministic flat-fold program. No page or renderer dependencies.
+const FoldBook=(()=>{
+ const paper=typeof Origami!=='undefined'?Origami:require('./sheet-core.js');
+ const ops=paper.create(),pi=Math.PI;
+ function normalize(f){
+ if(!f||![f.x,f.y,f.h].every(Number.isFinite)||![1,-1].includes(f.sign))throw Error('折轴参数有误');
+ const m=Math.hypot(f.x,f.y);
+ if(Math.abs(m-1)>1e-5||Math.abs(f.h)>12)throw Error('折轴超出范围');
+ const axis={x:f.x/m,y:f.y/m,h:f.h/m,sign:f.sign};
+ if(f.pick!==undefined){
+ if(!Number.isFinite(f.pick?.u)||!Number.isFinite(f.pick?.v))throw Error('选层坐标无效');
+ axis.pick={u:f.pick.u,v:f.pick.v}
+ }
+ return axis
+ }
+ function axis(f){return {n:{x:f.x,y:f.y},h:f.h,sign:f.sign}}
+ function drag(a,b,sign=1){
+ const f=paper.fromDrag(a,b,sign);
+ if(!f)return null;
+ return {x:f.n.x,y:f.n.y,h:f.h,sign}
+ }
+ // Select by original material, not by volatile draw order or screen coordinates.
+ function stack(list,p,sign=1,tol=1e-6){
+ return list.filter(q=>q.ps.every((a,i)=>{
+ const b=q.ps[(i+1)%q.ps.length],x=b.x-a.x,y=b.y-a.y;
+ return x*(p.y-a.y)-y*(p.x-a.x)>=-tol*Math.hypot(x,y)
+ })).sort((a,b)=>sign*(b.layer-a.layer))
+ }
+ function seed(q){
+ if(!q)throw Error('请从纸面内侧重新抓取');
+ const n=q.ps.length;
+ return q.ps.reduce((s,p)=>({u:s.u+p.u/n,v:s.v+p.v/n}),{u:0,v:0})
+ }
+ const cache=new WeakMap();
+ function panel(list,f){
+ if(!f.pick)return null;
+ const q=list.find(q=>paper.locate([q],f.pick));
+ if(!q)throw Error('选中的纸层已改变，请重新选层');
+ return q
+ }
+ function solver(list,f){
+ const q=panel(list,f);
+ if(!q)return ops;
+ if(!cache.has(q))cache.set(q,paper.create({eligible:r=>r===q}));
+ return cache.get(q)
+ }
+ function active(list,f){return f.pick?[panel(list,f)]:list}
+ function bound(list,f){
+ if(!f.pick)return f;
+ const cap=solver(list,f).seamLimit(list,axis(f),0);
+ return {...f,h:Math.min(cap,f.h)}
+ }
+ // Only an exposed, unblocked flap may be lifted through its outward side.
+ function validate(list,f){
+ if(!f.pick)return;
+ const q=panel(list,f);
+ if(f.h-bound(list,f).h>1e-7)throw Error('这里连着下层，请从开口边向内折');
+ const [moving]=ops.cut(q.ps,p=>p.x*f.x+p.y*f.y-f.h);
+ if(!moving)throw Error('请选择能单独翻起的纸边');
+ for(const r of list){
+ if((r.layer-q.layer)*f.sign<=0)continue;
+ let poly=moving;
+ for(let i=0;i<r.ps.length&&poly;i++){
+ const a=r.ps[i],b=r.ps[(i+1)%r.ps.length];
+ poly=ops.cut(poly,p=>(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x))[1]
+ }
+ if(poly&&Math.abs(paper.uvArea(poly))>1e-7)throw Error('这一片被压住了，试试翻面或整叠折')
+ }
+ }
+ function span(list,f){
+ list=active(list,f);
+ let low=Infinity,high=-Infinity;
+ for(const {ps} of list)for(const p of ps){
+ const v=p.x*f.x+p.y*f.y-f.h;low=Math.min(low,v);high=Math.max(high,v)
+ }
+ return {low,high,valid:low<-.015&&high>.015}
+ }
+ function crease(list,f){
+ list=active(list,f);
+ const points=[];
+ for(const {ps} of list){
+ const [part]=ops.cut(ps,p=>p.x*f.x+p.y*f.y-f.h);
+ if(!part)continue;
+ for(const p of part)if(Math.abs(p.x*f.x+p.y*f.y-f.h)<1e-7)points.push(p)
+ }
+ points.sort((a,b)=>(b.x-a.x)*f.y-(b.y-a.y)*f.x);
+ return points.length?[points[0],points[points.length-1]]:[]
+ }
+ class Book{
+ constructor(){this.steps=[];this.frames=[paper.rectangle(4,6)];this.index=0}
+ get current(){return this.frames[this.index]}
+ seek(i){this.index=Math.min(this.steps.length,Math.max(0,Math.trunc(i)));return this.current}
+ view(f,angle){
+ if(!f||angle===0)return this.current;
+ const T=axis(f),method=solver(this.current,f);
+ return angle>=pi?method.applyFold(this.current,T,this.index):method.hinge(this.current,T,angle,this.index)
+ }
+ add(input){
+ const f=normalize(input);
+ validate(this.current,f);
+ if(!span(this.current,f).valid)throw Error('折线需要穿过纸面');
+ if(this.index>=40)throw Error('已达 40 折，建议导出作品');
+ const next=this.view(f,pi);
+ if(next.length>1500)throw Error('细分过多，请换一条折线');
+ if(Math.abs(next.reduce((v,q)=>v+Math.abs(paper.uvArea(q.ps)),0)-24)>1e-6)throw Error('纸面不完整，已拒绝这次折叠');
+ this.steps.length=this.index;this.frames.length=this.index+1;
+ this.steps.push(f);this.frames.push(next);this.index++;
+ return this
+ }
+ save(){const steps=this.steps.slice(0,this.index);return {format:steps.some(f=>f.pick)?'fold-book/2':'fold-book/1',paper:[4,6],steps}}
+ static load(data){
+ if(!['fold-book/1','fold-book/2'].includes(data?.format)||data.paper?.[0]!==4||data.paper?.[1]!==6||!Array.isArray(data.steps)||data.steps.length>40)throw Error('请选择本工作台导出的折法 JSON');
+ const book=new Book();
+ for(const f of data.steps)book.add(f);
+ return book
+ }
+ }
+ // Compare the actual and expected landing of every vertex, including
+ // vertices not meant to move. A line through a face is inserted first.
+ function match(list,actual,goal){
+ let worst=0;
+ const pos=(p,f)=>p.x*f.x+p.y*f.y-f.h;
+ const ca=panel(list,actual),cg=panel(list,goal);
+ for(const face of list){
+ const {ps}=face;
+ const landing=(p,f)=>((f===actual?ca:cg)||face)===face&&pos(p,f)<0?ops.reflect(p,axis(f)):p;
+ let regions=[ps];
+ for(const f of [actual,goal])regions=regions.flatMap(r=>ops.cut(r,p=>pos(p,f)).filter(Boolean));
+ for(const r of regions)for(const p of r){
+ const a=landing(p,actual),b=landing(p,goal);
+ worst=Math.max(worst,Math.hypot(a.x-b.x,a.y-b.y))
+ }
+ }
+ return {wrongSide:actual.sign!==goal.sign,wrongLayer:ca!==cg&&list.length>1,error:worst}
+ }
+ function grip(list,f){
+ const p=active(list,f).flatMap(q=>q.ps).reduce((a,b)=>a.x*f.x+a.y*f.y<b.x*f.x+b.y*f.y?a:b);
+ return [p,ops.reflect(p,axis(f))]
+ }
+ return {Book,drag,span,axis,crease,match,grip,stack,seed,panel,active,bound,validate}
+})();
+if(typeof module!=='undefined')module.exports=FoldBook;
+
+
+// All inputs in paper coordinates. One gesture edits one immutable pre-fold state.
+const FoldHands=(()=>{
+ const api=typeof FoldBook!=='undefined'?FoldBook:require('./notebook.js');
+ const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}),add=(a,b)=>({x:a.x+b.x,y:a.y+b.y});
+ const mul=(a,s)=>({x:a.x*s,y:a.y*s}),length=a=>Math.hypot(a.x,a.y);
+ const dot=(a,b)=>a.x*b.x+a.y*b.y,mid=(a,b)=>mul(add(a,b),.5);
+ const turn=(v,t)=>({x:v.x*Math.cos(t)-v.y*Math.sin(t),y:v.x*Math.sin(t)+v.y*Math.cos(t)});
+ const delta=(a,b)=>Math.atan2(a.x*b.y-a.y*b.x,dot(a,b));
+ const mirror=(p,f)=>add(p,mul(f,2*(f.h-dot(f,p))));
+ const offset=(f,v)=>({...f,h:f.h+dot(f,v)});
+ function pivot(f,a,b,c){
+ const u=sub(b,a),v=sub(c,a);
+ if(length(v)<.055||length(u)<.055)return f;
+ const n=turn(f,delta(u,v));
+ return {...f,...n,h:dot(n,a)}
+ }
+ // The midpoint translates the crease while the finger span rotates it.
+ // With one finger stationary this becomes a pivot about the stationary finger.
+ function pair(f,a,b,c,d){
+ const u=sub(b,a),v=sub(d,c);
+ const t=Math.min(length(u),length(v))<.08?0:delta(u,v);
+ const n=turn(f,t);
+ return {...f,...n,h:f.h-dot(f,mid(a,b))+dot(n,mid(c,d))}
+ }
+ function twoStart(a,b,c,d,sign){
+ const u=sub(c,a),v=sub(d,b),lu=length(u),lv=length(v);
+ if(Math.max(lu,lv)<.02)return null;
+ const both=Math.min(lu,lv)>.35*Math.max(lu,lv)&&dot(u,v)>.45*lu*lv;
+ if(both){
+ // The two landing locations constrain a single straight crease.
+ const m=mid(a,b),target=mid(c,d),chord=sub(b,a),land=sub(d,c);
+ let n=sub(target,m);
+ if(Math.min(length(chord),length(land))>.1){
+ const tangent=turn(chord,.5*delta(chord,land)),alt={x:-tangent.y,y:tangent.x};
+ if(Math.abs(dot(alt,n))>.65*length(n)*length(alt))n=mul(alt,Math.sign(dot(alt,n)))
+ }
+ if(length(n)<1e-6)return null;
+ n=mul(n,1/length(n));
+ return {f:{...n,h:dot(n,mid(m,target)),sign},anchor:m,both:true}
+ }
+ const pull=lu>=lv?a:b,pin=lu>=lv?d:c;
+ const f=api.drag(pull,lu>=lv?c:d,sign);
+ if(!f)return null;
+ f.h=Math.min(f.h,dot(f,pin));
+ return {f,anchor:pull,both:false}
+ }
+ function choose(list,f,p,single){
+ const next={...f};delete next.pick;
+ if(single&&list.length>1){
+ const q=api.stack(list,p,f.sign,.002)[0];
+ next.pick=api.seed(q)
+ }
+ return next
+ }
+ function valid(list,input){
+ if(!input||![input.x,input.y,input.h].every(Number.isFinite))throw Error('请向纸内拖动');
+ const f=api.bound(list,input);
+ if(!api.span(list,f).valid)throw Error(f.pick?'这一边连着下层，请拉开口边':'折线需要留在纸面内');
+ api.validate(list,f);
+ return f
+ }
+ function anchorFor(list,f,anchor){
+ const plane=api.active(list,f);
+ if(anchor&&dot(anchor,f)<f.h-.04&&api.stack(plane,anchor,f.sign,.002).length)return anchor;
+ return api.grip(list,f)[0]
+ }
+ function nudge(list,f,shift,radians){
+ const edge=api.crease(list,f);
+ if(!edge.length)return f;
+ const p=mid(...edge),n=turn(f,radians);
+ return valid(list,{...f,...n,h:dot(p,n)+shift})
+ }
+ function arms(list,f){
+ const ends=api.crease(list,f);
+ if(!ends.length)return [];
+ const [a,b]=ends,m=mid(a,b);
+ return [a,m,b]
+ }
+ // Infer the flat landing from the projected grip, for arbitrary fold and camera angles.
+ function projected(origin,initial,delta,angle,sign,view){
+ const A=.5*(1-Math.cos(angle)),B=-.5*sign*Math.sin(angle)/view[2];
+ const bx=B*view[0],by=B*view[1],q=A*A-bx*bx-by*by;
+ if(q<=.025)return add(initial,delta);
+ const d=sub(initial,origin),l=length(d);
+ const x=delta.x+A*d.x+bx*l,y=delta.y+A*d.y+by*l;
+ const b=bx*x+by*y,len=(Math.sqrt(b*b+q*(x*x+y*y))-b)/q;
+ return {x:origin.x+(x-bx*len)/A,y:origin.y+(y-by*len)/A}
+ }
+ return {sub,add,dot,length,mid,mirror,offset,pivot,pair,twoStart,choose,valid,anchorFor,nudge,arms,projected}
+})();
+if(typeof module!=='undefined')module.exports=FoldHands;
+
+
+const $=s=>document.getElementById(s),desk=$('desk'),cv=$('cpu'),gc=$('gpu'),ink=$('ink'),ctx=ink.getContext('2d'),g=cv.getContext('2d');
+const pi=Math.PI,cl=x=>Math.min(1,Math.max(0,x)),mix=(a,b,t)=>a+(b-a)*t;
+const colors=[['丹霞','#c54f2e','#fff0d3','#ffbd6b'],['青山','#135d5e','#f2e5bf','#f8b86a'],['暮蓝','#294477','#fae8db','#f2998a'],['素纸','#eee8d8','#a6c1bd','#e7ad6e'],['黑白','#f4f3ec','#263232','#bbb']];
+let stock,stockBack,themeMode='paper',D,depth,buffer,pickBuffer=null;
+let book=new FoldBook.Book(),anchor={x:-2,y:3},draft=FoldBook.drag(anchor,{x:.23,y:.73});
+let elastic=null,stop=false,hard=false,angle=148,sign=1,selected=0;
+let W,H,S,cx,cy,az=-.19,el=.32,zoom=1,axes,faces=[],pointer=null,frame=0,last=0,clock=0,anim=null,noticeTimer,energy=1;
+let gpu=null,showGPU=false;
+const fingers=new Map(),ops=Origami.create();
+function initGPU(){
+ try{gpu=location.hash==='#cpu'?null:sheetGPU(gc)}catch(e){gpu=null}
+}
+initGPU();
+gc.onwebglcontextlost=e=>{e.preventDefault();gpu=null;request()};
+gc.onwebglcontextrestored=()=>{initGPU();request()};
+function message(msg){clearTimeout(noticeTimer);$('message').textContent=msg;noticeTimer=setTimeout(()=>$('message').textContent='',2400)}
+function paperTexture(i,back){
+ const [,a,b,sun]=colors[i];
+ const c=document.createElement('canvas');c.width=800;c.height=1200;
+ const pen=c.getContext('2d');
+ pen.fillStyle=back?b:a;pen.fillRect(0,0,800,1200);
+ if(i<3){
+ pen.fillStyle=back?a:sun;
+ if(!back){
+ pen.beginPath();pen.arc(543,541,116,0,2*pi);pen.fill();
+ const hills=['M0 763 155 653 240 703 378 562 443 615 498 581 800 806 V1200 H0Z','M0 742 101 804 284 699 398 784 468 746 577 813 800 662 V1200 H0Z','M0 964 208 835 332 878 483 804 600 896 800 847 V1200 H0Z'];
+ hills.forEach((v,j)=>{pen.globalAlpha=[.87,.94,.96][j];pen.fillStyle=[b,a,'#1f393e'][j];pen.fill(new Path2D(v))});
+ pen.strokeStyle=b;pen.lineWidth=2;pen.globalAlpha=.55;
+ for(let j=0;j<20;j++){const y=920+j*14;pen.beginPath();pen.moveTo(-50,y);pen.bezierCurveTo(340,y-130,390,y+180,870,y-57);pen.stroke()}
+ pen.globalAlpha=1;pen.strokeStyle=b;pen.lineWidth=4;
+ for(const [x,y,t] of [[225,487,1],[293,430,.68],[176,410,.48]]){
+ pen.save();pen.translate(x,y);pen.scale(t,t);pen.stroke(new Path2D('M-34 -11 Q-10 -10 0 7 Q8 -7 32 -15'));pen.restore()
+ }
+ }else{
+ pen.strokeStyle=a;pen.lineWidth=2.1;pen.globalAlpha=.29;
+ for(let y=-20;y<1280;y+=36)for(let x=-100;x<900;x+=96){
+ const X=x+(y%72?0:48);
+ for(let k=0;k<4;k++){pen.beginPath();pen.arc(X,y,46-8*k,pi,2*pi);pen.stroke()}
+ }
+ }
+ pen.globalAlpha=.8;pen.strokeStyle=back?a:b;pen.lineWidth=2;pen.strokeRect(23,23,754,1154);
+ }
+ const pixels=pen.getImageData(0,0,800,1200).data;
+ let seed=213;
+ for(let j=0;j<pixels.length;j+=4){
+ seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+ const r=(seed/4294967296-.5)*17;
+ pixels[j]+=r;pixels[j+1]+=r;pixels[j+2]+=r
+ }
+ return pixels
+}
+function paint(i){
+ selected=i;stock=paperTexture(i,false);stockBack=paperTexture(i,true);
+ [...$('swatches').children].forEach((el,k)=>el.classList.toggle('on',k===i));request()
+}
+colors.forEach(([label,a,b],i)=>{
+ const btn=document.createElement('button');btn.className='swatch';btn.title=label;btn.setAttribute('aria-label',label);
+ btn.style.background='linear-gradient(135deg,'+a+' 52%,'+b+' 52%)';btn.onclick=()=>paint(i);$('swatches').append(btn)
+});
+function resize(){
+ W=desk.clientWidth;H=desk.clientHeight;D=Math.min(2,devicePixelRatio||1,Math.sqrt(1850000/(W*H)));
+ for(const c of [gc,cv,ink]){c.width=Math.round(W*D);c.height=Math.round(H*D)}
+ ctx.setTransform(D,0,0,D,0,0);
+ buffer=g.createImageData(cv.width,cv.height);depth=new Float32Array(cv.width*cv.height);request()
+}
+function view(){
+ const a=Math.cos(az),b=Math.sin(az),c=Math.cos(el),d=Math.sin(el);
+ axes=[[a,0,-b],[-b*d,c,-a*d],[b*c,d,a*c]];
+ cx=W*.5;cy=H*.5-20;S=Math.max(8,Math.min(W/5.15,(H-115)/6.7))*zoom;
+}
+function proj(p){
+ const dot=v=>p.x*v[0]+p.y*v[1]+(p.z||0)*v[2];
+ return {x:cx+S*dot(axes[0]),y:cy-S*dot(axes[1]),z:dot(axes[2]),u:p.u,v:p.v}
+}
+function unproject(p,z=0){
+ const x=(p.x-cx)/S,y=(cy-p.y)/S;
+ const depth=(z-x*axes[0][2]-y*axes[1][2])/axes[2][2];
+ return {x:x*axes[0][0]+y*axes[1][0]+depth*axes[2][0],y:y*axes[1][1]+depth*axes[2][1]}
+}
+function projectMesh(list){
+ faces=[];
+ for(const q of list){
+ const ps=q.ps.map(proj);
+ for(let i=2;i<ps.length;i++){
+ const a=ps[0],b=ps[i-1],c=ps[i];
+ const x=(b.x-a.x)/S,y=(a.y-b.y)/S,z=b.z-a.z,X=(c.x-a.x)/S,Y=(a.y-c.y)/S,Z=c.z-a.z;
+ const nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X;
+ if(Math.abs(nz)<1e-10)continue;
+ const dir=Math.sign(nz),len=dir/Math.hypot(nx,ny,nz);
+ const light=.76+(.25*nz+.135*ny-.15*nx)*len;
+ const offset=q.layer*.000055*dir*Math.max(.25,nz*len);
+ faces.push({a,b,c,light,offset,first:i===2,last:i===ps.length-1,smooth:!!elastic})
+ }
+ }
+ showGPU=!!(gpu&&gpu(faces,W,H,stock,stockBack));
+ gc.hidden=!showGPU;cv.hidden=showGPU;
+ if(!showGPU){
+ buffer.data.fill(0);depth.fill(-1e5);
+ for(const f of faces)paintTri(f.a,f.b,f.c,f.light,f.offset,f.first,f.last,elastic?1:.7,false);
+ g.putImageData(buffer,0,0)
+ }
+ $('engine').textContent=(showGPU?'WebGL':'Canvas 2D')+'  ·  '+(elastic?'XPBD':'RIGID')
+}
+function dot(p,r,color){
+ ctx.beginPath();ctx.arc(p.x,p.y,r,0,2*pi);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#fffef9';ctx.lineWidth=2;ctx.stroke()
+}
+function handle(){
+ if(!draft)return null;
+ const n=draft,d=n.h-anchor.x*n.x-anchor.y*n.y,t=angle*pi/180;
+ return proj({x:anchor.x+n.x*d*(1-Math.cos(t)),y:anchor.y+n.y*d*(1-Math.cos(t)),z:n.sign*d*Math.sin(t)})
+}
+function overlay(){
+ ctx.clearRect(0,0,W,H);
+ if(elastic){
+ for(const p of elastic.nodes)if(!p.w)dot(proj(p),5,'#114b40');
+ for(const {point} of elastic.grips.values())dot(proj(point),8,'#da512c');
+ return
+ }
+ drawGoal();
+ if(!draft)return;
+ const path=FoldBook.crease(book.current,draft).map(proj);
+ if(path.length){
+ ctx.beginPath();for(const p of path)ctx.lineTo(p.x,p.y);
+ ctx.setLineDash([6,5]);ctx.lineWidth=3;ctx.strokeStyle='#fff9';ctx.stroke();ctx.lineWidth=1.6;ctx.strokeStyle='#174642';ctx.stroke();ctx.setLineDash([]);
+ drawHandles()
+ }
+ if(pointer?.type==='pair')for(const v of fingers.values())dot(v,8,'#17464288');
+ const p=handle();dot(p,10,'#da522c');dot(p,2,'white')
+}
+function controls(){
+ const on=!!elastic;
+ $('rigid').hidden=on;$('record').hidden=on;$('elastic').hidden=!on;
+ $('soft').classList.toggle('on',on);$('fold').classList.toggle('on',!on);
+ $('counter').textContent=on?'02 / XPBD':'01 / '+String(book.index).padStart(2,'0')+' 折';
+ $('heading').textContent=on?'提起纸面':draft?'调整折痕':book.index?'继续折叠':'从纸角开始';
+ $('modeHint').textContent=on?'下方两点已固定。按住纸面提起，试试双指抓住两处向内捏。':draft?'拖橙点改落点，滑动调角度。压实后可以继续折。':'按住纸角或纸边向内拖，松手保留预览。';
+ $('notice').textContent=on?'独立试验纸，切换模式会保留自由折叠记录。接触检测为离散近似。':'折线穿过的纸层会一起翻折。导出文件只记录已经压实的步骤。';
+ $('undo').disabled=on||(!draft&&!book.index);$('redo').disabled=on||!!draft||book.index===book.steps.length;
+ $('angle').value=angle;$('deg').textContent=draft?angle+'°':'—';
+ for(const key of ['angle','apply','cancel','reverse'])$(key).disabled=!draft;
+ $('export').disabled=!book.index;
+ $('freeze').textContent=stop?'继续模拟':'暂停模拟';
+ $('stiff').textContent=hard?'换成软纸':'换成硬纸';
+ $('history').replaceChildren();
+ for(let i=0;i<=book.steps.length;i++){
+ const btn=document.createElement('button'),f=book.steps[i-1];btn.className=i===book.index?'on':i>book.index?'future':'';
+ btn.innerHTML='<span>'+(!i?'原纸':String(i).padStart(2,'0')+'　'+(f.pick?'单层 · ':'')+(f.sign>0?'向正面折':'向背面折'))+'</span><i>'+(i?Math.round(Math.atan2(f.x,-f.y)*180/pi)+'°':'4 × 6')+'</i>';
+ btn.onclick=()=>seek(i);$('history').append(btn)
+ }
+ handUI();lessonUI();
+ $('history').scrollTop=Math.max(0,(book.index-3)*36);
+ request()
+}
+function request(){if(!frame)frame=requestAnimationFrame(draw)}
+function draw(now){
+ frame=0;
+ if(anim){
+ const t=cl((now-anim.t)/460),k=t*t*(3-2*t);
+ az=mix(anim.az,anim.a,k);el=mix(anim.el,anim.b,k);zoom=mix(anim.z,anim.dest,k);if(t===1)anim=null;
+ }
+ if(elastic&&!stop){
+ clock+=Math.min(.033,(now-last)*.001);
+ while(clock>=1/120){energy=elastic.step();clock-=1/120}
+ }
+ last=now;view();
+ const list=elastic?elastic.faces:book.view(draft,pi*angle/180);
+ projectMesh(list);overlay();
+ let max=0;
+ for(const {ps} of list)for(let j=0;j<ps.length;j++){
+ const a=ps[j],b=ps[(j+1)%ps.length],l=Math.hypot(a.u-b.u,a.v-b.v);
+ if(l>1e-7)max=Math.max(max,Math.abs(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)/l-1))
+ }
+ $('strain').textContent=max<1e-6?'< 0.0001%':(max*100).toFixed(2)+'%';$('pieces').textContent=list.length;
+ if(anim||elastic&&!stop&&(energy>1e-8||elastic.grips.size))request()
+}
+function seek(i){book.seek(i);draft=null;controls()}
+function camera(a,b,z=zoom){anim={az,el,z:zoom,t:performance.now(),a,b,dest:z};request()}
+function physics(on){
+ if(on){elastic=new ElasticSheet();elastic.bend=hard?.000035:.0003;stop=false;energy=1;camera(-.27,.64,1)}
+ else elastic=null;
+ pointer=null;fingers.clear();controls()
+}
+$('fold').onclick=()=>physics(false);$('soft').onclick=()=>{if(!elastic)physics(true)};
+$('freeze').onclick=()=>{stop=!stop;energy=1;controls()};
+$('stiff').onclick=()=>{hard=!hard;elastic.bend=hard?.000035:.0003;energy=1;controls()};
+$('lift').oninput=e=>{$('liftVal').textContent=e.target.value;for(const g of elastic.grips.values())g.z=+e.target.value;request()};
+$('angle').oninput=e=>{angle=+e.target.value;$('deg').textContent=angle+'°';request()};
+$('reverse').onclick=()=>{if(draft.pick){message('单层只能向外翻，想折另一面请展开后翻面');return}draft.sign*=-1;request()};
+$('cancel').onclick=()=>seek(book.index);
+$('apply').onclick=()=>{try{if(!validateFold())return;book.add(draft);draft=null;controls()}catch(e){message(e.message)}};
+$('clear').onclick=()=>{
+ if(elastic){physics(true);return}
+ if(lesson){seek(0);return}
+ if(book.index||book.steps.length){if(!confirm('清空当前折叠记录？请先导出需要保留的折法。'))return}
+ book=new FoldBook.Book();draft=null;camera(0,0,1);controls()
+};
+$('undo').onclick=()=>seek(book.index-(draft?0:1));$('redo').onclick=()=>seek(book.index+1);
+$('fit').onclick=()=>camera(0,0,1);$('flip').onclick=()=>camera(az+pi,el);
+function magnify(z){zoom=Math.min(3,Math.max(.45,z));request()}
+$('plus').onclick=()=>magnify(zoom*1.16);$('minus').onclick=()=>magnify(zoom/1.16);
+$('export').onclick=()=>{
+ const link=document.createElement('a');link.download='fold-'+book.index+'.json';
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(book.save(),null,2)],{type:'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+};
+$('loadbtn').onclick=()=>$('load').click();
+$('load').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+ if(f.size>65536)throw Error('文件超过 64 KB');
+ const loaded=FoldBook.Book.load(JSON.parse(await f.text()));
+ if((book.steps.length||draft)&&!confirm('导入将替换当前折叠记录，是否继续？'))return;
+ book=loaded;draft=null;controls();camera(0,.15,1);message('已载入 '+book.index+' 折')
+ }catch(err){message(err instanceof SyntaxError?'JSON 格式有误':err.message)}
+ finally{e.target.value=''}
+};
+
+
+const envelope={format:'fold-book/1',paper:[4,6],steps:[
+ FoldBook.drag({x:0,y:-3},{x:0,y:1}),
+ FoldBook.drag({x:-2,y:3},{x:0,y:1}),
+ FoldBook.drag({x:2,y:3},{x:0,y:1}),
+ FoldBook.drag({x:0,y:3},{x:0,y:-.74})
+]};
+let lesson=null;
+function goal(){return lesson?.plan.steps[book.index]}
+function startLesson(plan){
+ if(!plan.steps.length)return;
+ lesson={book,draft,anchor,angle,plan,single};single=false;
+ book=new FoldBook.Book();draft=null;camera(0,0,1);controls()
+}
+function endLesson(){
+ if(!lesson)return;
+ ({book,draft,anchor,angle,single}=lesson);lesson=null;controls()
+}
+function validateFold(){
+ if(!goal())return true;
+ const {wrongSide,wrongLayer}=FoldBook.match(book.current,draft,goal());
+ if(wrongLayer){message(goal().pick?'只折最上层，下面的纸要留住':'这一折要带上整叠纸');return false}
+ if(wrongSide){message('折反了，请点「换方向」再压实');return false}
+ draft=goal();return true
+}
+function lessonUI(){
+ $('train').hidden=!!elastic||!!lesson;$('leave').hidden=!lesson||!!elastic;
+ $('record').hidden=!!elastic||!!lesson;
+ if(elastic)return;
+ $('practiceBook').disabled=!book.index;
+ if(!lesson)return;
+ const target=goal();
+ $('counter').textContent='练习  '+Math.min(book.index+1,lesson.plan.steps.length)+' / '+lesson.plan.steps.length;
+ $('heading').textContent=target?'沿虚线对齐':'折好啦';
+ $('modeHint').textContent=!target?'拖动空白处查看成品，退出练习可恢复自己的作品。':draft?'点「压实这折」，折线会自动对齐。':(target.pick?'只取表层。':'')+'从实心点拖向空心圈，沿虚线'+(target.sign<0?'向背面折。':'向正面折。');
+ $('notice').textContent='练习会检查选层和翻折方向，压实后自动对齐，退出会恢复原工作台。';
+ $('redo').disabled=true;
+}
+function drawGoal(){
+ if(!goal())return;
+ const [a,b]=FoldBook.grip(book.current,goal()).map(proj);
+ const ends=FoldBook.crease(book.current,goal()).map(proj);
+ ctx.save();
+ function dash(x,y){
+ ctx.beginPath();ctx.moveTo(x.x,x.y);ctx.lineTo(y.x,y.y);
+ ctx.strokeStyle='#fffd';ctx.lineWidth=4;ctx.stroke();
+ ctx.strokeStyle='#154e48';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.stroke();ctx.setLineDash([])
+ }
+ if(ends.length)dash(...ends);
+ if(!draft){dash(a,b);dot(a,10,'#115c54');dot(a,2,'white')}
+ dot(b,13,'#fff8');ctx.strokeStyle='#126359';ctx.lineWidth=2;ctx.stroke();
+ ctx.restore()
+}
+$('demo').onclick=()=>startLesson(envelope);
+$('practiceBook').onclick=()=>startLesson(book.save());
+$('leave').onclick=endLesson;
+
+
+let single=false,warning='',lastWarn=0;
+const Hinge=FoldHands;
+function warn(s){
+ if(s!==warning||performance.now()-lastWarn>1300){message(s);warning=s;lastWarn=performance.now()}
+}
+function adopt(f,p,redraw=false){
+ try{
+ const clean=Hinge.valid(book.current,f);
+ if(clean.h<f.h-.0001)warn('折线已停在与下层相连的边上');
+ draft=clean;anchor=Hinge.anchorFor(book.current,draft,p);
+ if(redraw)controls();else request();
+ return true
+ }catch(e){warn(e.message);return false}
+}
+function selectLayer(one){
+ if(elastic)return;
+ if(draft){
+ try{
+ const f=Hinge.choose(book.current,draft,anchor,one);
+ if(!adopt(f,anchor))return;
+ }catch(e){warn(e.message);return}
+ }
+ single=one;controls()
+}
+function adjust(shift,rot){
+ if(!draft||elastic)return;
+ try{adopt(Hinge.nudge(book.current,draft,shift,rot*pi/180),anchor)}catch(e){warn(e.message)}
+}
+function drawHandles(){
+ const controls=Hinge.arms(book.current,draft).map(proj);
+ if(controls.length!==3)return;
+ for(const [i,p] of controls.entries()){
+ dot(p,i===1?7:9,i===1?'#fffef9':'#155c52');
+ if(i===1){ctx.strokeStyle='#155c52';ctx.lineWidth=2;ctx.stroke()}
+ else dot(p,2,'#fffef9')
+ }
+}
+function handUI(){
+ $('topOnly').classList.toggle('on',single);
+ $('allPly').classList.toggle('on',!single);
+ $('topOnly').setAttribute('aria-pressed',single);
+ $('allPly').setAttribute('aria-pressed',!single);
+ $('singleTest').hidden=!!lesson||!!elastic;
+ $('jog').hidden=!draft;
+ $('revisit').hidden=!!lesson||!!elastic||!!draft||!book.index;
+ $('plyLabel').textContent=draft?(draft.pick?'只动选中的表层':'沿线一起翻折'):single?'从开口边拿起一层':'捏住纸边试折';
+ if(!elastic&&!lesson)$('modeHint').textContent=draft?'拖纸瓣改落点，拖白点平移折痕，拖绿点调斜度。双指可一起调。':'单指拖纸边。也可以一指按住不动，另一指拉纸角。';
+ if(!elastic)$('notice').textContent='只折表层会保留下面的纸。相连边会限制折痕。双指从空白处起手可缩放。';
+}
+$('allPly').onclick=()=>selectLayer(false);
+$('topOnly').onclick=()=>selectLayer(true);
+$('singleTest').onclick=()=>{
+ if(book.index&& !confirm('切换到双层示例会替换当前步骤。已导出需要保留的折法吗？'))return;
+ book=new FoldBook.Book().add(FoldBook.drag({x:0,y:-3},{x:0,y:3}));single=true;
+ draft=null;camera(0,0,1);controls();message('已对折 · 从最上面的开口边往下拉')
+};
+$('revisit').onclick=()=>{
+ if(!book.index||draft)return;
+ draft=book.steps[book.index-1];book.seek(book.index-1);
+ draft={...draft};single=!!draft.pick;angle=180;anchor=FoldBook.grip(book.current,draft)[0];controls()
+};
+for(const el of $('jog').querySelectorAll('button')){
+ let wait,repeat;
+ const act=()=>adjust(+el.dataset.d||0,+el.dataset.r||0);
+ const cancel=()=>{clearTimeout(wait);clearInterval(repeat)};
+ el.onpointerdown=e=>{if(e.button)return;el.setPointerCapture(e.pointerId);act();wait=setTimeout(()=>repeat=setInterval(act,76),390)};
+ el.onpointerup=el.onlostpointercapture=el.onpointercancel=cancel;
+ el.onclick=e=>{if(e.detail===0)act()}
+}
+function cursor(e){const b=desk.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top}}
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const pairDistance=()=>distance(...fingers.values());
+function pickDrag(p,id,continuation=false){
+ const hit=sampleFace(faces,p.x,p.y,.006);
+ const info={p,id,base:unproject(p),old:draft,oldAnchor:anchor,oldAngle:angle};
+ if(draft){
+ const points=Hinge.arms(book.current,draft);
+ const end=points.map(proj);
+ const nearTip=distance(handle(),p)<22;
+ if(!nearTip&&!continuation&&end.length===3){
+ for(const i of [1,0,2])if(distance(p,end[i])<Math.min(22,distance(end[0],end[2])*.23)){
+ return {...info,type:i===1?'shift':'pivot',tip:points[i],pin:points[2-i]}
+ }}
+ const rest=hit&&Origami.locate(FoldBook.active(book.current,draft),hit);
+ if(nearTip||rest&&Hinge.dot(rest,draft)<draft.h-.045){
+ const origin=nearTip?anchor:rest;
+ return {...info,type:'crease',origin,grabbing:true,initial:Hinge.mirror(origin,draft)}
+ }
+ if(hit||continuation||end.length&&end.some(v=>distance(v,p)<20))return {...info,type:'shift'};
+ return null
+ }
+ const guided=goal()&&FoldBook.grip(book.current,goal())[0],onMark=guided&&distance(proj(guided),p)<28;
+ let origin=unproject(p),near=21,closest;
+ for(const {ps} of book.current)for(const v of ps){
+ const d=distance(proj(v),p);if(d<near){closest=v;near=d}
+ }
+ if(onMark)closest=guided;
+ if(closest)origin={x:closest.x,y:closest.y};
+ else if(!hit){
+ const inside=FoldBook.stack(book.current,origin,1,11/S);
+ if(!inside.length)return null;
+ let gap=Infinity,at;
+ for(const {ps} of inside)ps.forEach((v,i)=>{
+ const b=ps[(i+1)%ps.length],dir=Hinge.sub(b,v);
+ const t=cl(Hinge.dot(Hinge.sub(origin,v),dir)/Math.max(1e-10,Hinge.dot(dir,dir)));
+ const r={x:v.x+dir.x*t,y:v.y+dir.y*t},d=distance(r,origin);
+ if(d<gap){gap=d;at=r}
+ });
+ if(!at)return null;origin=at
+ }
+ return {...info,type:'crease',origin,initial:origin,grabbing:false}
+}
+function down(e){
+ if(e.target.closest('button,#tools')||e.button!==0&&e.button!==2||fingers.size>=2)return;
+ anim=null;
+ const p=cursor(e),id=e.pointerId;
+ desk.setPointerCapture(id);fingers.set(id,p);
+ const hit=sampleFace(faces,p.x,p.y,.006);
+ if(elastic&&hit&&e.button===0&&!stop&&(!pointer||pointer.type==='cloth')){
+ const pin=elastic.grab(id,hit.u,hit.v);
+ elastic.drag(id,pin.x,pin.y,+$('lift').value);
+ pointer={type:'cloth'};energy=1;request();return
+ }
+ if(fingers.size>1){
+ if(pointer?.type==='cloth')return;
+ if(!elastic&&pointer&&pointer.type!=='orbit'&&Math.abs(axes[2][2])>.29){
+ const [a,b]=Array.from(fingers.values(),p=>unproject(p));
+ pointer={type:'pair',a,b,old:draft,oldAnchor:anchor,oldAngle:angle};
+ request();return
+ }
+ pointer={type:'zoom',dist:Math.max(1,pairDistance()),z:zoom};return
+ }
+ const orbit={type:'orbit',p,az,el};
+ if(elastic||e.button===2||e.shiftKey||lesson&&!goal()){pointer=orbit;return}
+ if(Math.abs(axes[2][2])<.29){if(hit)message('请旋转到正面或点「摆正」再折');pointer=orbit;return}
+ pointer=pickDrag(p,id)||orbit
+}
+function move(e){
+ const id=e.pointerId,p=cursor(e),a=pointer;
+ if(!fingers.has(id)||!a)return;
+ fingers.set(id,p);
+ if(a.type==='zoom'){if(fingers.size===2)magnify(a.z*pairDistance()/a.dist);return}
+ if(a.type==='cloth'){
+ const grip=elastic.grips.get(id);if(!grip)return;
+ const lift=+$('lift').value;
+ if(Math.abs(axes[2][2])>.25){
+ const target=unproject(p,lift);
+ elastic.drag(id,target.x,target.y,lift)
+ }else elastic.drag(id,grip.x,grip.y,Math.max(0,(cy-p.y)/S));
+ energy=1;request();return
+ }
+ if(a.type==='orbit'){
+ az=a.az-(p.x-a.p.x)*.009;el=Math.max(-1.54,Math.min(1.54,a.el+(p.y-a.p.y)*.009));request();return
+ }
+ const side=Math.sign(axes[2][2]);
+ if(a.type==='pair'){
+ if(fingers.size!==2)return;
+ const [c,d]=Array.from(fingers.values(),p=>unproject(p));
+ if(a.old)adopt(Hinge.pair(a.old,a.a,a.b,c,d),a.oldAnchor);
+ else{
+ const action=Hinge.twoStart(a.a,a.b,c,d,side);
+ if(action)try{
+ const top=Hinge.choose(book.current,action.f,action.anchor,single);
+ if(adopt(top,action.anchor))angle=lesson?180:158
+ }catch(err){warn(err.message)}
+ }
+ return
+ }
+ if(distance(a.p,p)<3&&!a.moved)return;
+ a.moved=true;
+ const shift=Hinge.sub(unproject(p),a.base);
+ if(a.type==='pivot'){adopt(Hinge.pivot(a.old,a.pin,a.tip,Hinge.add(a.tip,shift)),a.oldAnchor);return}
+ if(a.type==='shift'){adopt(Hinge.offset(a.old,shift),a.oldAnchor);return}
+ const sign=a.grabbing?a.old.sign:side,deg=a.grabbing?a.oldAngle:lesson?180:154;
+ const end=Hinge.projected(a.origin,a.initial,shift,deg*pi/180,sign,axes[2]);
+ if(!a.grabbing){
+ for(const axis of ['x','y'])if(Math.abs(end[axis])*S<5)end[axis]=0;
+ for(const q of book.current)for(const v of q.ps)if(distance(end,v)*S<7)end.x=v.x,end.y=v.y
+ }
+ const f=FoldBook.drag(a.origin,end,sign);
+ if(!f)return;
+ try{
+ if(a.grabbing&&a.old.pick)f.pick=a.old.pick;
+ const next=a.grabbing?f:Hinge.choose(book.current,f,a.origin,single);
+ if(adopt(next,a.origin))angle=deg
+ }catch(err){warn(err.message)}
+}
+function up(e){
+ if(!fingers.has(e.pointerId))return;
+ const prev=pointer;
+ if(e.type==='pointerup'&&prev&&!['zoom','orbit','cloth'].includes(prev.type))move(e);
+ fingers.delete(e.pointerId);
+ if(prev?.type==='cloth'){elastic.release(e.pointerId);if(!fingers.size)pointer=null;request();return}
+ if(prev&&'old' in prev){
+ if(e.type!=='pointerup'){draft=prev.old;anchor=prev.oldAnchor;angle=prev.oldAngle}
+ controls()
+ }
+ pointer=null;
+ if(prev?.type==='pair'&&fingers.size===1&&e.type==='pointerup'){
+ const [[id,p]]=fingers;
+ pointer=pickDrag(p,id,true)
+ }
+ request()
+}
+
+
+desk.onpointerdown=down;desk.onpointermove=move;desk.onpointerup=desk.onpointercancel=desk.onlostpointercapture=up;
+desk.oncontextmenu=e=>e.preventDefault();
+desk.onwheel=e=>{e.preventDefault();if(!pointer)magnify(zoom*Math.exp(-e.deltaY*.001))};
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey&&e.key==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
+ if(e.key==='Escape'&&!elastic)$('cancel').click();
+ if(e.key==='Enter'&&e.target===document.body&&!elastic)$('apply').click()
+});
+new ResizeObserver(resize).observe(desk);
+paint(0);resize();controls();
+
+</script></html>
