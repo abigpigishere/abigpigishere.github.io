@@ -820,7 +820,127 @@ function airframe(list,fold,spread){
  return out
 }
 
-return {pocket,hullFrame,hull,airframe}
+// Swivel a folded edge. In the local frame the shared edge points along +X,
+// paper is on its left (+Y), and the lower and upper hinge rays have angles
+// d and 2d. The triangular gusset between the turning rays is rigid.
+function swivel(base,pivot,edge,angle,side,isFlap){
+ const len=Math.hypot(...edge),hand=Math.sign(angle);
+ if(!len||!(Math.abs(angle)>0&&Math.abs(angle)<90))throw Error('移褶需要有效的边方向与锐角');
+ const [ox,oy]=pivot,ex=edge[0]/len,ey=edge[1]/len;
+ const x=p=>(p.x-ox)*ex+(p.y-oy)*ey;
+ const y=p=>hand*((p.y-oy)*ex-(p.x-ox)*ey);
+ const d=Math.abs(angle)*pi/180,c=Math.cos(d),s=Math.sin(d),C=Math.cos(2*d),S=Math.sin(2*d);
+ const main=p=>s*x(p)-c*y(p),outer=p=>S*x(p)-C*y(p);
+ const fixed=[],turn=[],wing=[],bridge=[];
+ const add=(group,q,ps)=>{if(ps&&Math.abs(uvArea(ps))>1e-10)group.push({...q,ps})};
+ for(const q of base){
+  const flap=isFlap(q);
+  const [rest,active]=cut(q.ps,flap?outer:main);
+  add(fixed,q,rest);
+  if(!active)continue;
+  if(active.some(p=>y(p)<-1e-7))throw Error('移褶活动区域越过了共边');
+  if(!flap)add(turn,q,active);
+  else{
+   const [out,inside]=cut(active,main);
+   add(wing,q,out);add(bridge,q,inside)
+  }
+ }
+ if([wing,bridge,turn].some(group=>!group.length))throw Error('移褶需要底纸、翻片和连接三角');
+ const stride=1+2*Math.max(...base.map(q=>Math.abs(q.layer)));
+ function pose(t){
+  const u=t*pi/2,a=Math.cos(u),b=Math.sin(u);
+  // E is the moving edge unit vector. B is the image of (cos d, sin d)
+  // under the outer hinge. E.B = cos d gives tan(v) = tan(u)/cos(d).
+  const v=Math.atan2(b,c*a),f=Math.sin(v),g=Math.cos(v);
+  const E=[1-2*s*s*b*b,2*c*s*b*b,side*2*s*a*b];
+  const B=[c-2*s*S*f*f,s+2*s*C*f*f,side*2*s*f*g];
+  const N=B.map((k,i)=>(k-c*E[i])/s);
+  const world=(p,X,Y,Z)=>({...p,x:ox+X*ex-hand*Y*ey,y:oy+X*ey+hand*Y*ex,z:t===1?0:Z});
+  const hinge=(p,h,i,j,k,l)=>world(p,x(p)-i*h*2*k*k,y(p)+j*h*2*k*k,side*h*2*k*l);
+  const map=(group,order,flip,fn)=>group.map(q=>({...q,swivel:['','wing','bridge','turn'][order],ps:q.ps.map(fn),
+   layer:side*order*stride+(t===1?flip:1)*q.layer}));
+  return fixed.concat(
+   map(wing,1,-1,p=>hinge(p,outer(p),S,C,f,g)),
+   map(bridge,2,1,p=>world(p,...E.map((k,i)=>k*x(p)+N[i]*y(p)))),
+   map(turn,3,-1,p=>hinge(p,main(p),s,c,b,a)))
+ }
+ const mid=paper.inspect(pose(.5));
+ if(mid.seam>1e-7||mid.stretch>1e-7)throw Error('移褶选层与共边不匹配');
+ const next=paper.create().rank(pose(1));
+ return {next,frame:t=>t===0?base:t===1?next:pose(t),linear:true}
+}
+// A radial linkage around one vertex. The spine pitches out of plane through
+// theta. Each follower rotates about an in-plane perpendicular and must keep
+// its original angle d to the spine. cos(d) cos(theta) cos(phi) +
+// sin(theta) sin(phi) = cos(d), hence the two half-angle branches below.
+function fanSwivel(base,s,matches){
+ const [ox,oy]=s.pivot,side=s.side||1;
+ const len=Math.hypot(...s.spine),[ux,uy]=s.spine.map(x=>x/len);
+ const x=p=>(p.x-ox)*uy-(p.y-oy)*ux,y=p=>(p.x-ox)*ux+(p.y-oy)*uy;
+ const ray=a=>[Math.sin(a*pi/180),Math.cos(a*pi/180),0];
+ const arms=new Map([['spine',{v:ray(0),speed:1}]]);
+ for(const [name,{angle,branch}] of Object.entries(s.arms)){
+  if(!(Math.abs(angle)>0&&Math.abs(angle)<90)||![1,-1].includes(branch)||arms.has(name))
+   throw Error('无效的联动射线');
+  const v=ray(angle);
+  arms.set(name,{v,speed:(1+branch*Math.abs(v[0]))/v[1]})
+ }
+ const stride=1+2*Math.max(...base.map(q=>Math.abs(q.layer)));
+ const usable=ps=>ps&&Math.abs(uvArea(ps))>1e-10;
+ const groups=[];
+ let rest=base;
+ // Cut convex faces along radial sectors. A pair of nonparallel rays is
+ // the local basis of each panel. Every unselected patch remains stationary.
+ for(const {where,exclude,sector,basis,order} of s.panels){
+  const [start,finish]=sector;
+  if(!(finish>start&&finish-start<=180&&Number.isInteger(order)&&order>0))throw Error('无效的扇区');
+  const [a,b]=basis.map(id=>typeof id==='number'?{v:ray(id)}:arms.get(id));
+  if(!a||!b)throw Error('扇区引用了未知的联动射线');
+  const det=a.v[0]*b.v[1]-a.v[1]*b.v[0];
+  if(!(Math.abs(det)>1e-6))throw Error('扇区基向量共线');
+  const clips=[ray(start),ray(finish).map(k=>-k)];
+  const faces=[],pending=[];
+  for(const q of rest){
+   if(!matches(q,where)||exclude&&matches(q,exclude)){pending.push(q);continue}
+   let ps=q.ps;
+   for(const [i,j] of clips){
+    const [outside,inside]=cut(ps,p=>x(p)*j-y(p)*i);
+    if(usable(outside))pending.push({...q,ps:outside});
+    ps=inside;
+    if(!usable(ps))break
+   }
+   if(usable(ps))faces.push({...q,ps})
+  }
+  if(!faces.length)throw Error('扇区没有选中纸层');
+  groups.push({a,b,det,order,faces});rest=pending
+ }
+ const fixed=rest;
+ function pose(t){
+  const u=t*pi/2;
+  const move=({v,speed})=>{
+   if(!speed)return v;
+   const h=2*Math.atan2(speed*Math.sin(u),Math.cos(u));
+   return [v[0]*Math.cos(h),v[1]*Math.cos(h),side*Math.sin(h)]
+  };
+  const out=fixed.slice();
+  for(const {a,b,det,order,faces} of groups){
+   const A=move(a),B=move(b);
+   const dot=(p,q)=>p.reduce((r,k,i)=>r+k*q[i],0);
+   if(Math.abs(dot(A,B)-dot(a.v,b.v))>1e-8)throw Error('扇区夹角发生变化');
+   const flip=t===1?Math.sign((A[0]*B[1]-A[1]*B[0])/det):1;
+   for(const q of faces)out.push({...q,layer:side*stride*order+flip*q.layer,ps:q.ps.map(p=>{
+    const m=(x(p)*b.v[1]-y(p)*b.v[0])/det,n=(a.v[0]*y(p)-a.v[1]*x(p))/det;
+    const X=m*A[0]+n*B[0],Y=m*A[1]+n*B[1];
+    return {...p,x:ox+X*uy+Y*ux,y:oy-X*ux+Y*uy,z:t===1?0:m*A[2]+n*B[2]}
+   })})
+  }
+  return out
+ }
+ if(paper.inspect(pose(.5)).seam>1e-7)throw Error('联动扇区与共边不一致');
+ const next=paper.create().rank(pose(1));
+ return {next,frame:t=>t===0?base:t===1?next:pose(t),linear:true}
+}
+return {pocket,hullFrame,hull,airframe,swivel,fanSwivel}
 })();
 if(typeof module!=='undefined')module.exports=FoldSpace;
 
