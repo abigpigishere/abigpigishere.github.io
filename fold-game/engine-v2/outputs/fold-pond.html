@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f9edca">
 <title>折塘归家 · 一张纸</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHBhdGggZmlsbD0iI2JiNDIyZiIgZD0iTTEgNyAxNSAxMyAxOCAyNCAxMSAxOSA4IDEwWk04IDEwIDIgMTQgNSA3Wk0xMSAxOSAyOSAzMiAxOSAyNyAxNiAyOFoiLz48cGF0aCBmaWxsPSIjZGM2NDQwIiBkPSJNMTMgMjEgMjQgMSAyMyAyNSAzMCAxOCAzOSAxNSAyNyAyOVoiLz48cGF0aCBmaWxsPSIjOTQzMjI2IiBkPSJNMTMgMjEgMzMgMzYgMjMgMjQgMjEgMThaIi8+PC9zdmc+">
-<meta name="description" content="拉纸边送纸蛙回家，一折就能带动好几只蛙。挑战 16 关解谜和每日新题，或和朋友同机轮流折纸抢萤，也可以和电脑对战。">
+<meta name="description" content="折起纸塘送纸蛙回家，一折就能带动好几只蛙。挑战 48 关解谜和每日新题，或和朋友同机轮流折纸抢萤，也可以和电脑对战。">
 <style>*{box-sizing:border-box}
 [hidden],#symbols{display:none!important}
 :root{
@@ -45,7 +45,7 @@ h1{font-size:clamp(38px,5.2vh,56px);line-height:1.28;display:flex;align-items:ce
 [data-theme="2"] h1,[data-theme="2"] .options{text-shadow:0 2px 2px #12243e}
 #mission,#meters,#meters>span{display:flex;align-items:center}
 #mission{justify-content:space-between;gap:4px;margin-top:clamp(10px,2.5vh,32px)}
-#choose{font-family:var(--serif);gap:6px;padding:0;text-align:left}
+#choose{position:relative;z-index:2;font-family:var(--serif);gap:6px;padding:0;text-align:left}
 #choose b{font-size:clamp(21px,5.7vw,28px);letter-spacing:.025em}
 #choose svg{width:16px;stroke-width:2.5}
 #num{font:700 14px/1.15 Georgia,serif;color:var(--paper);background:var(--teal);padding:6px 7px;min-width:28px;text-align:center;clip-path:polygon(0 0,100% 0,100% 80%,82% 100%,0 100%)}
@@ -74,7 +74,7 @@ h1{font-size:clamp(38px,5.2vh,56px);line-height:1.28;display:flex;align-items:ce
 .bar button.primary,.popact .primary,.primary{background:var(--teal);color:#fffce7;box-shadow:0 3px 0 #12333c,0 5px 10px #09333c16}
 .bar .primary{flex:1.16}
 .options{justify-content:space-evenly}
-.options button{gap:5px;font-size:14px;padding:0 6px}
+.options button{gap:5px;font-size:14px;padding:0 6px;min-width:44px}
 .options svg{width:18px}
 #score,#score span{display:flex;align-items:center;gap:6px}
 #score span{border:2px solid transparent;padding:1px 8px 1px 3px;border-radius:30px;background:#fffce49c;color:#133e41;font:700 21px/1 Georgia,serif}
@@ -107,24 +107,81 @@ dialog button.soft{border:1px solid #295f5729;padding:0 9px;border-radius:12px}
 dialog .row{display:flex;align-items:center;gap:8px}
 dialog .row canvas{flex-shrink:0;width:48px;height:48px}
 dialog input{width:100%;font:15px/1.2 monospace;user-select:text;-webkit-user-select:text;background:#fffeef;border:1px solid #87a49a;border-radius:8px;padding:13px 10px}
-#chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-#chapters button{font:600 18px/1.2 Georgia,serif;flex-direction:column;gap:4px;min-height:65px;background:#e1eece;border-radius:3px 10px;padding:5px}
-#chapters small{font:500 12px/1.3 "Microsoft YaHei",sans-serif;white-space:normal}
+dialog:has(#route){padding:22px;width:min(458px,94vw)}
+#route{display:grid;grid-template-columns:22% 1fr;gap:14px}
+#volumes{display:grid;grid-template-rows:repeat(7,1fr);gap:4px;border-right:1px solid #997e5030;padding-right:10px}
+#volumes button{padding:1px 4px;display:flex;flex-direction:column;gap:1px;line-height:1.2;border-radius:3px 13px 3px 13px;color:#405d54}
+#volumes b{font:700 17px/1.1 var(--serif);letter-spacing:.08em}
+#volumes small{font:500 11px/1.18 "Microsoft YaHei",sans-serif}
+#volumes [aria-pressed=true]{background:var(--teal);color:#fff6d8;box-shadow:0 2px 0 #123842}
+#chapters{min-width:0}
+.chapter{height:100%;display:grid;grid-template-rows:auto 1fr;gap:9px}
+.chapter h3{margin:0;display:flex;justify-content:space-between;align-items:center;gap:4px;font:700 21px/1.4 var(--serif);letter-spacing:.04em}
+.chapter h3 small{font:600 13px Georgia,serif;color:#8c482f;letter-spacing:.05em}
+.stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,1fr);gap:9px}
+#chapters button{
+ display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:1px 8px;
+ text-align:left;padding:7px 10px;color:#1a4946;background:#e1eece;border-radius:3px 13px 3px 13px;
+ box-shadow:inset 0 0 0 1px #5342250b,0 2px 0 #88633627
+}
+#chapters button span{grid-row:1/3;display:flex;flex-direction:column;align-items:center;gap:2px;font:700 19px/1 Georgia,serif;font-variant-numeric:tabular-nums}
+#chapters button b{font:600 15px/1.25 "Microsoft YaHei",sans-serif;white-space:normal;align-self:end}
+#chapters button small{align-self:start;font-size:12px;font-weight:500;line-height:1.3}
 #chapters [data-sky="1"]{background:#f8d6bb}
 #chapters [data-sky="2"]{background:#d4deea}
-#chapters [aria-current=true]{outline:2px solid #205a54}
-#chapters [data-done]{color:#205848}
-#chapters [data-gold]{color:#8f4024}
-#chapters span{display:flex;gap:4px;align-items:center}
-#chapters svg{width:16px;height:16px}
+#chapters [aria-current=true]{outline:2px solid #205a54;outline-offset:1px}
+#chapters [data-done] span{color:#205848;white-space:normal}
+#chapters [data-gold] span{color:#91371c}
+#chapters svg{width:17px;height:17px;fill:#ffe392}
+#chapters i{font:700 14px/1 sans-serif}
+@media(orientation:portrait),(min-height:541px){
+ .stages:is([data-size="5"],[data-size="6"]){grid-template-rows:repeat(3,1fr)}
+ .stages[data-size="5"] button:last-child{grid-column:1/3;justify-self:center;width:calc(50% - 4px)}
+}
+dialog:has(#route) .soft{margin:6px 0 13px}
+dialog:has(#route) #route+p{margin:15px 0 0}
+dialog .atlas-actions{margin-top:10px}
 .atlas-actions button{font-size:14px;padding-inline:5px}
 #today{flex-direction:column;line-height:1.2;gap:2px}
 #today small{font-size:11px;color:#8e3a20}
-@media(max-height:630px) and (orientation:portrait){
- #chapters{gap:6px}
- #chapters button{min-height:54px;gap:2px;padding:4px 1px}
- dialog:has(#chapters) p{font-size:13px;margin-block:5px 9px}
- dialog .atlas-actions{margin-top:8px}
+@media(max-width:440px){
+ #route{gap:10px}
+ #volumes{padding-right:7px}
+ #chapters button{gap:1px 5px;padding:5px 6px}
+ #chapters button b{font-size:14px}
+ #chapters button span{font-size:17px}
+ dialog:has(#route){padding:20px 15px}
+}
+@media(max-width:380px){
+ #chapters button{gap:1px 4px;padding:4px}
+ #chapters button b{font-size:13px;text-wrap:balance}
+ #chapters button span{font-size:15px}
+ .chapter h3{font-size:18px}
+ .stages{gap:7px}
+}
+@media(max-height:650px){
+ dialog:has(#route){padding-block:14px;max-height:96dvh}
+ dialog:has(#route) h2{font-size:24px;margin-bottom:0}
+ dialog:has(#route) .soft{font-size:13px;margin-block:3px 7px}
+ dialog:has(#route) #route+p{margin-top:9px}
+ #volumes{gap:2px}
+ .chapter{gap:5px}
+ dialog .atlas-actions{margin-top:6px}
+ dialog .atlas-actions button{min-height:43px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ dialog:has(#route){width:min(97vw,720px);padding:10px 17px}
+ dialog:has(#route) h2{display:inline-block;padding-right:18px}
+ dialog:has(#route) h2+p{display:inline-block;margin-bottom:4px}
+ #route{grid-template-columns:1fr;gap:7px}
+ #volumes{grid-template-columns:repeat(7,1fr);grid-template-rows:1fr;border:none;padding:0}
+ #volumes button{min-height:40px}
+ #volumes b{font-size:15px}
+ .chapter{display:block}
+ .chapter h3,dialog:has(#route) #route+p{display:none}
+ .stages{grid-template-rows:repeat(2,1fr);grid-template-columns:repeat(4,1fr);gap:7px}
+ #chapters button{min-height:49px;gap:2px 6px;padding:4px 6px}
+ dialog .atlas-actions{margin-top:10px}
 }
 .stock{display:flex;gap:16px;align-items:center;margin:10px 0;text-align:left;padding:12px;background:#1b655910;border-radius:4px 16px}
 .stock canvas{width:42px;aspect-ratio:1;transform:rotate(-8deg);box-shadow:1px 3px 1px #174c4a30}
@@ -161,6 +218,12 @@ a.stock{background:#d6eed2;color:#124a47;box-shadow:0 2px 0 #b5cba1}
  .win:has(.stock+.stock) #result{display:none}
  dialog:has([data-gift]) .stock{margin-block:7px;padding-block:7px;gap:8px}
  dialog:has([data-gift]) p{font-size:14px;margin-block:5px 9px}
+}
+@media(max-height:740px) and (orientation:portrait){
+ dialog:has(#return-chapters){padding-block:15px 18px}
+ dialog:has(#return-chapters) .stock{margin-block:5px;padding-block:5px;gap:8px}
+ dialog:has(#return-chapters) p{font-size:14px;margin-block:4px 8px;line-height:1.46}
+ dialog:has(#return-chapters) .popact{margin-top:10px}
 }
 @media(max-height:520px) and (orientation:landscape){
  dialog:has(.compare){width:min(92vw,720px);padding:12px 22px}
@@ -272,6 +335,20 @@ a.stock{background:#d6eed2;color:#124a47;box-shadow:0 2px 0 #b5cba1}
 }
 @media(max-width:370px){#message{line-height:1.26}#aside{max-width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Keep the modal paper light even at night. These rules only tint the
+   chapter behind it, the primary ink and the washes on the stage buttons. */
+:root[data-theme="3"]{--ink:#173f40;--ink2:#1b4740;--teal:#1b594f;--warm:#9b402e}
+:root[data-theme="4"]{--ink:#fff6db;--ink2:#fff4f4;--teal:#59416c;--warm:#ffe194}
+:root[data-theme="5"]{--ink:#fff9d8;--ink2:#effdd9;--teal:#16554f;--warm:#ffeea1}
+:root[data-theme="6"]{--ink:#173954;--ink2:#243f55;--teal:#215571;--warm:#98391f}
+:is([data-theme="4"],[data-theme="5"]) :is(h1,.options,#message){text-shadow:0 2px 2px #14253a}
+:is([data-theme="4"],[data-theme="5"]) #num{background:#ffe7b2;color:#253857}
+:is([data-theme="4"],[data-theme="5"]) #message[data-bad] #say{color:#ffcf9f}
+#chapters [data-sky="3"]{background:#cceade}
+#chapters [data-sky="4"]{background:#e9dcf2}
+#chapters [data-sky="5"]{background:#cce6e5}
+#chapters [data-sky="6"]{background:#ffe3bf}
 [data-music][aria-pressed=true] .slash{display:none}[data-music][aria-pressed=false]{opacity:.68}</style>
 </head>
 <body>
@@ -607,7 +684,7 @@ const paperMusic=(()=>{
  }}
 })();
 
-const PondPrizes=[{"id":"dragonfly","model":"四翅蜻蜓","paper":"晨荷凝露"},{"id":"starbox","model":"四芒星盒","paper":"晚渡绯霞"},{"id":"phoenix","model":"流火凤凰","paper":"月塘星羽"},{"id":"stormdragon","model":"雷翼龙","paper":"赤焰金鳞"}];
+const PondPrizes=[{"id":"dragonfly","model":"四翅蜻蜓","paper":"晨荷凝露","chapter":0},{"id":"starbox","model":"四芒星盒","paper":"晚渡绯霞","chapter":1},{"id":"phoenix","model":"流火凤凰","paper":"月塘星羽","chapter":2},{"id":"stormdragon","model":"雷翼龙","paper":"赤焰金鳞","through":16},{"id":"frog","model":"跳蛙","paper":"归潮金帆","through":48}];
 // Coordinates (u,v) always refer to the same material on the unfolded sheet.
 // Coordinates (x,y,z) are the current position. Positive z faces the player.
 const Origami=(()=>{
@@ -978,7 +1055,79 @@ const PondLevels=[
  {name:'三蛙同游',n:6,pads:[2,3,12,17,18,19,22,23,26,29,32,33,34],frogs:[12,18,34],goals:[17,22,23],lights:[19,32],fragile:[],diag:true,par:5,
   tip:'让右下的蛙去接两盏灯。三只蛙会合后，可以一起跳回家。'},
  {name:'满塘星火',n:6,pads:[1,2,4,5,8,11,12,13,14,15,16,17,18,21,22,23,27,32,33],frogs:[1,2,5],goals:[14,15,21],lights:[12,13,33],fragile:[22,23],diag:true,par:7,
-  tip:'两片裂叶能同时借力。先接下方的灯，再斜折去接左边的两盏。'}
+  tip:'两片裂叶能同时借力。先接下方的灯，再斜折去接左边的两盏。'},
+
+ // 溪桥 · 17–24
+ {name:'桥头灯',n:4,pads:[5,8,9,10,11,12,15],frogs:[12],goals:[10],lights:[9],fragile:[8],diag:false,par:3,
+  tip:'先往上借裂叶落脚，再向右接灯。'},
+ {name:'隔岸双灯',n:4,pads:[1,2,5,6,9,10,13,14],frogs:[1],goals:[9],lights:[5,6],fragile:[2],diag:false,par:4,
+  tip:'从裂叶往下跳，顺着两盏灯向左走。'},
+ {name:'桥上桥下',n:4,pads:[0,1,2,3,10,12,13,14,15],frogs:[0,12],goals:[10,14],lights:[13],fragile:[1],diag:false,par:4,
+  tip:'从左边只折一列，上面过桥，下面接灯。'},
+ {name:'并肩过溪',n:6,pads:[1,2,5,7,8,9,10,11,25,26,27,28],frogs:[1,5],goals:[25,26],lights:[9],fragile:[7,10],diag:false,par:5,
+  tip:'先让右边的蛙靠近同伴，再并排过两座桥。'},
+ {name:'灯下回身',n:6,pads:[0,2,3,5,8,14,15,21],frogs:[5],goals:[14],lights:[2,3,15],fragile:[21],diag:false,par:5,
+  tip:'先接顶边两盏灯，再借裂叶往回跳。'},
+ {name:'借道回家',n:6,pads:[6,8,9,10,11,12,14,15,20,21,26,27],frogs:[11,12],goals:[20,26],lights:[14,21],fragile:[8,15],diag:false,par:6,
+  tip:'两只蛙都到家后，一起向右接灯再折回。'},
+ {name:'绕桥一圈',n:6,pads:[5,13,14,15,16,17,18,19,20,21,22,23,35],frogs:[15,35],goals:[21,22],lights:[13,16,23],fragile:[17],diag:false,par:7,
+  tip:'让右下的蛙上桥，接到右岸的灯再往左走。'},
+ {name:'连环渡',n:6,pads:[0,5,8,9,11,14,15,17,18,20,21,23,24,26,27,29],frogs:[0,24],goals:[8,14],lights:[17,20,21],fragile:[26,27],diag:false,par:8,
+  tip:'下方的蛙连跳两片裂叶，上方的蛙依次接灯。'},
+
+ // 映月 · 25–32
+ {name:'月牙湾',n:4,pads:[0,1,4,14,15],frogs:[15],goals:[1],lights:[14],fragile:[],diag:true,par:3,
+  tip:'先向左接灯，再借下面两个纸角拐弯。'},
+ {name:'并舟',n:4,pads:[1,2,6,9,10,11,13,14],frogs:[2,11],goals:[6,10],lights:[13],fragile:[],diag:true,par:4,
+  tip:'从右下角斜折，让两只蛙在顶边并排。'},
+ {name:'斜搭桥',n:6,pads:[8,9,13,14,18,20,26,27,34,35],frogs:[18,35],goals:[20,26],lights:[9],fragile:[8],diag:true,par:5,
+  tip:'从左下角斜折上桥，右边的蛙先别动。'},
+ {name:'照双影',n:4,pads:[1,2,4,5,7,8,9,10,13,14],frogs:[1,7],goals:[8,9],lights:[10,14],fragile:[5],diag:true,par:5,
+  tip:'在裂叶和它左边排好队，斜折能同时接两盏灯。'},
+ {name:'三点月光',n:6,pads:[8,13,16,18,19,22,23],frogs:[23],goals:[8],lights:[13,16,19],fragile:[],diag:true,par:5,
+  tip:'从右下角斜折接最近的灯，接着向左横跳。'},
+ {name:'月下往返',n:6,pads:[1,2,8,12,13,15,16,20,21,26,30,31,32,33,35],frogs:[30,32],goals:[15,16],lights:[8,20],fragile:[1],diag:true,par:6,
+  tip:'两只蛙到家后，从右上角斜折接最后一盏灯。'},
+ {name:'三角帆',n:6,pads:[2,4,5,13,14,15,19,20,21,22,23,25,32,34],frogs:[2,5,23],goals:[15,20,21],lights:[19],fragile:[],diag:true,par:6,
+  tip:'右边两只蛙一起左移，再把顶边两只送到底边。'},
+ {name:'翻月入水',n:6,pads:[1,2,8,9,10,11,14,15,17,19,20,24,25,28,29,31,32],frogs:[31,32],goals:[14,20],lights:[9,11,29],fragile:[10],diag:true,par:7,
+  tip:'先从左下角斜折成竖排，再借裂叶变回横排。'},
+
+ // 流萤 · 33–40
+ {name:'三灯引路',n:4,pads:[0,2,3,4,6,7,8,10,11,12,14,15],frogs:[8,12],goals:[10,14],lights:[2,3,15],fragile:[],diag:false,par:4,
+  tip:'两只蛙一起跳向右岸，再沿右岸往上走。'},
+ {name:'上下寻灯',n:6,pads:[2,3,4,9,20,21,32,33,34],frogs:[4],goals:[21],lights:[2,3,20,33],fragile:[],diag:false,par:6,
+  tip:'向左接一盏，跳到底边接第二盏，再回顶边。'},
+ {name:'一串萤火',n:6,pads:[1,4,9,14,15,19,20,21,24,29],frogs:[1,24],goals:[14,20],lights:[9,15,21],fragile:[],diag:true,par:5,
+  tip:'让左下的蛙斜跳到最上面的灯，顺着灯往下走。'},
+ {name:'桥边等候',n:6,pads:[4,6,9,13,14,15,16,19,20,21,22,24,27,34],frogs:[4,6],goals:[13,14],lights:[15,16,19,21],fragile:[22],diag:false,par:7,
+  tip:'一只蛙停在裂叶上，等同伴接完中间两盏灯。'},
+ {name:'引灯人',n:6,pads:[6,9,12,14,15,19,20,21,22,26,27],frogs:[6,20,22],goals:[9,14,15],lights:[19,21,27],fragile:[],diag:true,par:5,
+  tip:'先接中间的灯，再从右上角斜折接另外两盏。'},
+ {name:'横渡星河',n:6,pads:[8,13,14,17,19,20,21,22,23,24,26],frogs:[17,24],goals:[13,14],lights:[8,20,21,22],fragile:[19],diag:true,par:6,
+  tip:'让左下的蛙斜跳上桥，两只蛙并排向右接双灯。'},
+ {name:'一字长灯',n:6,pads:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,18,19,20,24,25,26,27,28,29,33,34,35],frogs:[3,4,5],goals:[12,13,14],lights:[8,11,20,27],fragile:[10],diag:false,par:7,
+  tip:'保持三只蛙排成一行，先去左上接灯。'},
+ {name:'隔水相望',n:6,pads:[0,5,8,9,10,14,15,16,17,19,21,25,27],frogs:[0,17],goals:[9,15],lights:[8,16,25,27],fragile:[19],diag:true,par:8,
+  tip:'先在右岸排成一列，从右上角斜折接下面两盏灯。'},
+
+ // 归潮 · 41–48
+ {name:'潮头',n:6,pads:[3,4,7,8,9,10,12,13,16,17,19,22,25,26,31,32,33,34],frogs:[17,33,34],goals:[19,25,26],lights:[10],fragile:[3],diag:false,par:5,
+  tip:'底边两只蛙一起跃到顶边，再往下跳一格接灯。'},
+ {name:'潮眼',n:6,pads:[5,8,10,13,14,15,16,19,20,21,22,23,25,27,28,33],frogs:[5,23,33],goals:[15,16,21],lights:[8,13],fragile:[],diag:true,par:6,
+  tip:'右上角的蛙先斜跳到中间，另外两只一起接灯。'},
+ {name:'回头潮',n:6,pads:[0,3,5,12,13,16,17,18,19,20,21,22,23,32,33],frogs:[5,23,32],goals:[13,19,20],lights:[12,22],fragile:[17],diag:false,par:7,
+  tip:'底边的蛙先向右挪一格，再从下边对折。'},
+ {name:'浪里排舟',n:6,pads:[0,1,4,5,12,13,14,15,16,17,18,19,20,21,22,24,26,27,30,32,34],frogs:[4,5,34],goals:[20,21,27],lights:[13,15,32],fragile:[18],diag:true,par:8,
+  tip:'从右上角斜折，把顶边的两只蛙送往左下角。'},
+ {name:'小憩',n:6,pads:[0,1,6,7,14,15,19,20,21,22,26,30,34,35],frogs:[15,30,34],goals:[20,21,26],lights:[6],fragile:[22],diag:true,par:6,
+  tip:'让底边两只蛙挨着站，从右下角斜折去接灯。'},
+ {name:'两度离家',n:6,pads:[3,5,7,8,9,10,11,13,16,17,18,19,22,23,24,25,26,27,28,29,33,35],frogs:[3,5,17],goals:[19,25,26],lights:[7,24,28],fragile:[22,23],diag:false,par:8,
+  tip:'三只蛙到家后，一起向右往返，再向上往返。'},
+ {name:'岸灯留客',n:6,pads:[0,2,3,4,5,6,8,9,13,16,17,19,22,26,27,30,32,33,34],frogs:[26,27,30],goals:[2,8,9],lights:[0,5,13,33],fragile:[3],diag:true,par:9,
+  tip:'把身边的灯留到最后，先向上对折接左上角的灯。'},
+ {name:'归潮',n:6,pads:[2,7,9,10,13,14,15,16,17,18,19,20,21,22,24,27,28,32],frogs:[18,24,32],goals:[14,19,20],lights:[13,16,22,28],fragile:[27],diag:true,par:10,
+  tip:'先让左岸两只蛙向右借桥，再从左下角斜折接灯。'}
 ];
 if(typeof module!=='undefined')module.exports=PondLevels;
 
@@ -1045,7 +1194,7 @@ const PondRules=(()=>{
  // choices are where the edge (or corner) would meet the paper on contact.
  function edgeGrip(l,s,p){
   const {n}=l,dx=Math.min(p.x,n-p.x),dy=Math.min(p.y,n-p.y);
-  if(Math.min(dx,dy)<-.23||Math.min(dx,dy)>.32)return null;
+  if(Math.min(dx,dy)<-.34||Math.min(dx,dy)>.32)return null;
   const vertical=p.y<n/2?'T':'B',horizontal=p.x<n/2?'L':'R';
   const corner=l.diag&&Math.max(dx,dy)<.39;
   const edge=corner?vertical+horizontal:dx<dy?horizontal:vertical;
@@ -1063,6 +1212,7 @@ const PondRules=(()=>{
   const {axis,stops,a}=g;
   const distance=q=>(q.x-a.x)*axis.x+(q.y-a.y)*axis.y;
   const raw=distance(p),delta=raw-distance(g.p),max=stops.at(-1).length;
+  const side=Math.abs((p.x-g.p.x)*axis.y-(p.y-g.p.y)*axis.x);
   if(delta<.07)return null;
   const stop=stops.reduce((a,b)=>Math.abs(a.length-raw)<Math.abs(b.length-raw)?a:b);
   const off=raw-stop.length;
@@ -1070,7 +1220,10 @@ const PondRules=(()=>{
   const x=Math.min(1,Math.abs(off)/.55),d=Math.min(max,Math.max(.002,stop.length+off*x*x*(3-2*x)));
   const shift=(d-stop.length)/2,h=stop.m.fold.T.h+shift;
   const angle=Math.PI*(.60+.32*Math.min(1,delta/1.1));
-  return {m:stop.m,h,angle,ok:Math.abs(off)<=.54&&Math.abs(d-delta)<.55}
+  // Sliding sideways along the rim, especially from a gold corner, must
+  // not accidentally commit the projection of a horizontal swipe.
+  const straight=side<=.31+delta*.43;
+  return {m:stop.m,h,angle,straight,ok:straight&&Math.abs(off)<=.67&&Math.abs(d-delta)<.69}
  }
  // BFS only merges interchangeable frogs. The UI keeps their colours and
  // order intact. null means no route, undefined means the search hit its cap.
@@ -1124,6 +1277,127 @@ const PondRules=(()=>{
  return {center,start,key,won,creases,preview,moves,edgeGrip,pull,solve,validate,encode,decode}
 })();
 if(typeof module!=='undefined')module.exports=PondRules;
+
+;
+// Keep input tolerance separate from the crease rules. A gesture can only
+// select a move already computed for this frog (or this player's seat).
+const PondGesture=(()=>{
+ const R=typeof module!=='undefined'&&module.exports?require('./rules.js'):PondRules;
+ const length=Math.hypot,clamp=x=>Math.max(0,Math.min(1,x));
+ function tile(p,n){
+  return p.x>=0&&p.y>=0&&p.x<n&&p.y<n?Math.floor(p.x)+n*Math.floor(p.y):-1
+ }
+ function pick(state,n,p){
+  const id=tile(p,n);
+  const hit=state.frogs.indexOf(id);
+  if(hit>=0)return hit;
+  let best=-1,d=.56;
+  state.frogs.forEach((cell,j)=>{
+   const a=R.center(cell,n),r=length(a.x-p.x,a.y-p.y);
+   if(r<d){best=j;d=r}
+  });
+  return best
+ }
+ // Precompute aligned stops once per press. Do not flash a premature warning
+ // while the finger is crossing water on its way to a more distant legal pad.
+ function grip(n,state,all,j,start){
+  const id=state.frogs[j],from=R.center(id,n),stops=[];
+  for(const m of all){
+   if(!m.moving.includes(j))continue;
+   const dest=m.frogs[j],b=R.center(dest,n),axis=m.fold.T.n;
+   const dist=length(b.x-from.x,b.y-from.y);
+   if(!m.after&&all.some(alt=>alt.after&&alt.moving.includes(j)&&
+    alt.fold.edge===m.fold.edge&&alt.fold.k>m.fold.k))continue;
+   stops.push({m,dest,b,axis,dist})
+  }
+  const rays=[];
+  for(const stop of stops){
+   const edge=stop.m.fold.edge;
+   if(rays.some(r=>r.edge===edge))continue;
+   const distances=stops.filter(o=>o.m.fold.edge===edge).map(o=>o.dist);
+   rays.push({edge,axis:stop.axis,min:Math.min(...distances),max:Math.max(...distances)})
+  }
+  return {n,id,from,stops,start,rays,cut:rays.some(r=>r.edge.length===2)?Math.SQRT1_2:0}
+ }
+ // Interpolate the line equations, then normalize the resulting line.
+ // This preserves the material and seam through a turn of the hand. Only
+ // the preview can have an intermediate direction, never a saved crease.
+ function line(a,ha,b,hb,t){
+  const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,d=length(x,y);
+  return {normal:{x:x/d,y:y/d},depth:(ha+(hb-ha)*t)/d}
+ }
+ function miss(along,side){
+  return clamp((side-Math.min(.73,.18+along*.83))/Math.max(.96,along*1.12))
+ }
+ function pose(g,x,y,travel){
+  const radius=length(x,y),{from,n,cut}=g;
+  if(radius<1e-6)return null;
+  let nx=0,ny=0,h=0,w=0,swell=0;
+  for(const lane of g.rays){
+   const {axis,min,max}=lane;
+   const along=x*axis.x+y*axis.y,side=Math.abs(x*axis.y-y*axis.x);
+   const u=clamp((along/radius-cut)/(1-cut));
+   if(!u)continue;
+   const weight=u*u;
+   // As the fingertip travels past the first stop the crease rolls
+   // continuously towards the farther one, then stops at the midline.
+   const reach=Math.max(min,Math.min(max,along));
+   const offset=axis.x*(from.x-n/2)+axis.y*(from.y-n/2);
+   nx+=weight*axis.x;ny+=weight*axis.y;h+=weight*(offset+reach/2);w+=weight;
+   const t=miss(along,side);
+   swell=Math.max(swell,1-t*t*(3-2*t))
+  }
+  if(w<1e-8)return null;
+  const scale=length(nx,ny),normal={x:nx/scale,y:ny/scale},depth=h/scale;
+  const gap=depth-(from.x-n/2)*normal.x-(from.y-n/2)*normal.y;
+  const ratio=clamp((x*normal.x+y*normal.y)/(2*gap));
+  // Ease out of touch slop in projected distance, not angle. Linearly
+  // scaling the angle here would triple the speed just after pickup.
+  const pickup=clamp((travel-.14)/(.8*travel));
+  const angle=Math.acos(1-1.91*ratio*pickup)*swell*clamp(1.25*w);
+  return {normal,depth,angle}
+ }
+ function aim(g,p,previous){
+  const {n,from,id,start,stops}=g;
+  const dx=p.x-start.x,dy=p.y-start.y,travel=length(dx,dy);
+  if(travel<.14)return null;
+  // Pick up at the precise touch point. Blend out this offset as we leave
+  // the tile so an off-centre press can still hit the entire landing cell.
+  const t=clamp(travel/.68),blend=t*t*(3-2*t);
+  const x=dx+(start.x-from.x)*blend,y=dy+(start.y-from.y)*blend;
+  const tileId=tile(p,n);
+  let best=null,cost=Infinity;
+  for(const stop of stops){
+   const {m,dist,b,axis,dest}=stop;
+   const along=x*axis.x+y*axis.y,side=Math.abs(x*axis.y-y*axis.x);
+   const direct=tileId===dest;
+   if(along<=0)continue;
+   // Ease out of a lane instead of dropping a half-raised flap as soon
+   // as a thumb strays sideways. A faded preview cannot commit.
+   const outside=direct?0:miss(along,side);
+   if(outside===1)continue;
+   const fade=outside*outside*(3-2*outside);
+   const d=length(p.x-b.x,p.y-b.y);
+   const keep=previous===m;
+   // Direct contact wins. A little hysteresis keeps neighbouring diagonals
+   // stable when aiming across a boundary, without locking the drag.
+   const score=(direct?-2:0)+length(dist-along,side)+.62*side+fade*3+(m.after?0:.08)-(keep ? .11 : 0);
+   if(score>=cost)continue;
+   cost=score;
+   // Give a long pull room to stop just short of the centre. Never jump
+   // from the source cell, or across a whole tile with a tiny swipe.
+   const reach=dist>=2 ? .74 : .58;
+   const ok=travel>=.26&&tileId!==id&&!fade&&(direct||(
+    along>=dist*.53&&side<=.56&&d<=reach+(keep ? .055 : 0)));
+   best={m,ok}
+  }
+  if(!best)return null;
+  const shape=pose(g,x,y,travel);
+  return shape?{...best,...shape}:null
+ }
+ return {tile,pick,grip,aim,line}
+})();
+if(typeof module!=='undefined')module.exports=PondGesture;
 
 ;
 // Generated by make-daily.cjs. Entries contain only a pond code and its minimum folds.
@@ -1250,8 +1524,12 @@ const PondBook=(()=>{
  const node=typeof module!=='undefined'&&module.exports;
  const R=node?require('./rules.js'):PondRules;
  const bank=node?require('./daily.js'):PondDaily;
- const theme=i=>i<5?0:i<11?1:2;
- const stamp=['晨荷','晚渡','月塘'];
+ // Chapter boundaries are append-only. Existing records use the story
+ // index as their key, including a work in progress on the old last page.
+ const starts=[0,5,11,16,24,32,40];
+ const stamp=['晨荷','晚渡','月塘','溪桥','映月','流萤','归潮'];
+ const subtitle=['初识纸塘','携伴渡水','折起纸角','借叶过桥','对角换位','一路拾光','三蛙归家'];
+ const theme=i=>starts.findLastIndex(first=>first<=i);
  const props=['pads','frogs','goals','lights','fragile'];
  function dayNumber(date=new Date()){
   return Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000)
@@ -1315,7 +1593,7 @@ const PondBook=(()=>{
   }
   return R.won(l,s)?[]:history
  }
- return {theme,stamp,dayNumber,turn,daily,blank,brush,trace,recover}
+ return {theme,stamp,starts,subtitle,dayNumber,turn,daily,blank,brush,trace,recover}
 })();
 if(typeof module!=='undefined')module.exports=PondBook;
 
@@ -1333,8 +1611,21 @@ const PondArt=(()=>{
    water:['#bacce6','#91b5dc','#778bc6'],shadow:'#343769',back:['#ffedd7','#ffc9af'],ink:'#ba665c'},
   {sky:['#202c54','#394271','#607e95'],sun:'#fff4bb',ridge:['#435679','#324862','#293e5a'],cloud:'#8da3b5',
    lake:['#405d77','#294661','#172e48'],edge:['#528d95','#2c667b','#164056','#0c273e'],
-   water:['#43688c','#345780','#233f6b'],shadow:'#0a1937',back:['#d6e6ec','#a8c4dc'],ink:'#557e93'}
+   water:['#43688c','#345780','#233f6b'],shadow:'#0a1937',back:['#d6e6ec','#a8c4dc'],ink:'#557e93'},
+  {sky:['#cceada','#f6f7da','#ffe4cb'],sun:'#ffc6b8',ridge:['#eac3ad','#b1caa4','#75aea0'],cloud:'#fffbe9',
+   lake:['#d2e9d0','#bce2c9','#8ac7b4'],edge:['#bed38e','#71a875','#348471','#205f5b'],
+   water:['#bce6e7','#8fd4e3','#66b7ce'],shadow:'#16496a',back:['#fff6e4','#ffcfbd'],ink:'#c15956'},
+  {sky:['#302553','#644579','#a4718d'],sun:'#ffedb7',ridge:['#80628c','#5d517d','#4c3d69'],cloud:'#b5a2c4',
+   lake:['#574469','#443564','#272447'],edge:['#a782ac','#796aa5','#474671','#252348'],
+   water:['#8a73b9','#665497','#433e75'],shadow:'#211540',back:['#f3e7fc','#c8c2e8'],ink:'#745494'},
+  {sky:['#092e3b','#0c4e52','#347168'],sun:'#f9ee96',ridge:['#306661','#195051','#104149'],cloud:'#85b8ab',
+   lake:['#154d59','#104047','#082e36'],edge:['#78b872','#3e8e72','#136357','#0e393b'],
+   water:['#247a81','#165c68','#103c51'],shadow:'#012736',back:['#f2f6d0','#accfae'],ink:'#366754'},
+  {sky:['#c3e4ec','#fff0d0','#ffe3c2'],sun:'#fa8550',ridge:['#eeb5a1','#abb9bc','#699dae'],cloud:'#fff9e8',
+   lake:['#ffe1bb','#c5e5df','#8cc4cb'],edge:['#b1d8ca','#68adb8','#447fa1','#25577c'],
+   water:['#69bfc6','#3d8bbd','#2f5c9b'],shadow:'#15345c',back:['#fff4ce','#f6c58c'],ink:'#b16b38'}
  ];
+ const night=theme=>theme===2||theme===4||theme===5;
  function rand(seed){
   return ()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
  }
@@ -1540,7 +1831,7 @@ const PondArt=(()=>{
  }
  function light(c,x,y,cell,theme=0){
   sprite(c,x,y,cell);
-  haze(c,0,2,30,theme===2?'#ffdf6ffe':'#fff899df');
+  haze(c,0,2,30,night(theme)?'#ffdf6ffe':'#fff899df');
   const lantern=poly([0,-9,13,3,10,13,0,22,-10,13,-13,3]);
   relief(c,lantern,3,'#7a4926');
   fill(c,lantern,linear(c,-5,-6,5,19,'#fff5a6','#ffbf18','#f78613'));
@@ -1609,7 +1900,7 @@ const PondArt=(()=>{
    face(c,i%3?'#ecfff539':t.shadow+'13',x,y,x+w,y-.37,x+.7*w,y+.18,x+.28*w,y+.13)
   }
   c.restore();
-  paper(c,size,size,theme===2?.54:.85);
+  paper(c,size,size,night(theme)?.54:.85);
   c.restore()
  }
  function reverse(c,size,n,theme=0){
@@ -1664,11 +1955,11 @@ const PondArt=(()=>{
  }
  function horizon(c,w,h,t,theme,frame){
   const {sx,sy,r,phone,short}=frame;
-  if(!(phone&&short)){
+  if(theme<3&&!(phone&&short)){
    sun(c,sx,sy,r,t,theme===2);
    cloud(c,sx-.93*r,sy+r*.7,r*2.47,t.cloud)
   }
-  c.save();c.globalAlpha*=theme===2?.38:.69;
+  c.save();c.globalAlpha*=night(theme)?.38:.69;
   cloud(c,w*.962,h*.157,r*2.37,t.cloud);
   if(!short){
    cloud(c,w*(phone?.37:.405),h*.072,r*1.58,t.cloud);
@@ -1684,6 +1975,11 @@ const PondArt=(()=>{
   }
   c.save();c.scale(w/100,h/100);
   // Each mountain has two sloping planes. Their folded edges share vertices.
+  const water=frame.water||42;
+  if(frame.water){
+   c.save();if(phone&&short)c.globalAlpha*=.43;
+   c.translate(0,water);c.scale(1,theme===3?.39:.22);c.translate(0,-42)
+  }
   const banks=[
    [-3,34,9,24,13,27,19,21,32,32,41,28,54,35,66,25,73,29,81,24,84,26,92,22,104,31],
    [-3,24,6,27,15,34,22,30,30,37,47,33,56,38,68,30,74,34,88,26,91,28,102,22],
@@ -1699,18 +1995,154 @@ const PondArt=(()=>{
    }
    c.restore()
   });
-  c.fillStyle=linear(c,0,23,0,42,'#ffffff00',t.lake[0]+(theme===2?'7a':'e0'));c.fillRect(0,22,100,21);
-  c.fillStyle=linear(c,0,42,4,101,...t.lake);c.fillRect(0,42,100,59);
-  face(c,t.cloud+'8a',0,42,100,42,87,42.45,36,42.17,5,42.43);
+  c.fillStyle=linear(c,0,23,0,42,'#ffffff00',t.lake[0]+(night(theme)?'7a':'e0'));c.fillRect(0,22,100,21);
+  if(frame.water)c.restore();
+  c.fillStyle=linear(c,0,water,4,101,...t.lake);c.fillRect(0,water,100,101-water);
+  face(c,t.cloud+'8a',0,water,100,water,87,water+.45,36,water+.17,5,water+.43);
   const rng=rand(86);
   for(let i=0;i<100;i++){
-   const x=rng()*100,y=42.7+rng()*58,d=rng()**2*10+1.4;
+   const x=rng()*100,y=water+.7+rng()*(100-water),d=rng()**2*10+1.4;
    face(c,i%3?'#ffffeb42':t.shadow+'11',x,y,x+d*.58,y-.25,x+d,y,x+d*.44,y+.16)
   }
   c.restore();
   for(let i=0;i<23;i++){
-   const x=sx+(rng()-.5)*r*2.4,y=h*(.426+rng()**1.6*.21),d=(.08+.61*rng())*r;
+   const x=sx+(rng()-.5)*r*2.4,y=h*((water+.6)/100+rng()**1.6*.21),d=(.08+.61*rng())*r;
    face(c,t.sun+(phone?'58':'27'),x-d,y,x,y-1.8,x+d,y,x-.35*d,y+.6)
+  }
+ }
+ // These four cut-outs occupy the same quiet space as the first sun. Their
+ // edges are deliberately simpler than the silhouettes of playable pieces.
+ function bridge(c){
+  face(c,'#57998b69',-63,18,-39,8,16,10,58,13,66,18);
+  face(c,'#7ca87a',-75,13,-64,-1,-49,1,-40,-9,-34,8,-24,13);
+  face(c,'#4e9275',-75,13,-49,1,-34,8,-24,13);
+  face(c,'#79ac82',29,13,45,1,50,5,63,3,71,13);
+  const span=poly([-54,9,-34,-4,-17,-11,0,-13,17,-11,34,-4,54,9,45,14,28,14,21,5,12,0,0,-2,-12,0,-21,5,-28,14,-45,14]);
+  offset(c,span,0,2,'#633535');fill(c,span,linear(c,0,-13,0,13,'#ff9954','#cc4e3c','#923a31'));
+  for(const k of [-1,1]){
+   c.save();c.scale(k,1);
+   face(c,'#913b32',0,-13,17,-11,12,0,0,-2);
+   face(c,'#ee8650',17,-11,34,-4,28,14,21,5);
+   line(c,'#fff1a8',1.8,0,-12,17,-10,34,-3,53,9);
+   for(const [x,y] of [[0,-13],[15,-11],[30,-6],[45,4]]){
+    line(c,'#913431',2.8,x,y,x,y-11);oval(c,'#fed271',x,y-11,2.1)
+   }
+   line(c,'#bc4439',3,0,-21,15,-19,30,-14,45,-4,52,1);
+   c.restore()
+  }
+  for(const [x,y,w] of [[-20,6,18],[-11,10,29],[-25,14,35],[-15,18,32],[1,22,10]])
+   face(c,'#f684656c',x,y,x+w*.76,y-1.3,x+w,y,x+w*.41,y+1.4)
+ }
+ function moon(c,reflected=false){
+  if(!reflected)haze(c,0,0,67,'#ffefca61');
+  const shape=new Path2D('M9 -34A35 35 0 1 0 34 8C-6 29 -23 -9 9 -34Z');
+  c.save();c.clip(shape);
+  fill(c,shape,linear(c,-30,-32,6,28,'#fffbe0','#ffe392','#efaf68'));
+  face(c,'#fff9d18a',-36,-23,8,-38,-17,13,-39,12);
+  face(c,'#fffcde6a',-17,13,-28,34,37,7,39,33);
+  line(c,'#fffec3',.9,-5,-37,-17,13,-26,29);c.restore();
+  for(const [x,y,r] of [[15,-15,7],[33,-6,3],[-41,13,3],[-30,-32,2.5]]){
+   face(c,'#fff4c4',x,y-r*1.4,x+r*.27,y-r*.26,x+r,y,x+r*.27,y+r*.22,x,y+r*1.4,x-r*.24,y+r*.2,x-r,y,x-r*.24,y-r*.25)
+  }
+ }
+ function lamp(c,tiny,reach){
+  haze(c,0,0,68,'#efda5f6a');
+  if(!tiny){
+   line(c,'#9dbd7f',1.2,0,-61,0,-29);
+   face(c,'#318074',-reach,-79,-26,-55,17,-63,-28,-61,-reach,-90);
+   for(const [x,y,tilt] of [[-31,-61,.48],[-30,-61,-.27],[5,-62,-1.1],[11,-62,-.58]]){
+    c.save();c.translate(x,y);c.rotate(tilt);
+    face(c,'#6fae78',0,0,-4,12,1,26,5,12);face(c,'#397962',0,0,1,26,5,12);c.restore()
+   }
+  }
+  line(c,'#ffab50',2.3,0,20,0,38);face(c,'#f37643',-4,42,-2,28,1,24,4,42,1,41);
+  const shell=poly([-12,-26,12,-26,22,-12,22,8,12,21,-12,21,-22,8,-22,-12]);
+  fill(c,shell,linear(c,0,-25,0,22,'#ff9d44','#fffac0','#ffbe52'));
+  for(const k of [-1,1]){
+   c.save();c.scale(k,1);
+   face(c,'#dc624450',12,-26,22,-12,22,8,12,21,16,8,16,-12);
+   line(c,'#fba332',.95,6,-25,10,-12,10,8,6,21);
+   face(c,'#fff7c7',0,-24,6,-3,0,17);c.restore()
+  }
+  line(c,'#bf5740',4,-11,-27,11,-27);line(c,'#944034',4,-11,21,11,21);
+  line(c,'#ffdd7b',1.2,-10,-25,10,-25)
+ }
+ function sail(c,t){
+  sun(c,-16,-11,27,t,false);
+  face(c,'#3c83a6',-54,26,-18,21,40,23,57,28,-9,30);
+  line(c,'#813f30',1.7,4,12,4,-40);
+  face(c,'#db4937',4,-40,24,-35,4,-30);
+  const canvas=poly([1,-33,1,9,-35,11]);
+  offset(c,canvas,-1,1,'#8a462c88');fill(c,canvas,'#fffbe4');
+  face(c,'#efd0a3',1,-33,-13,5,-35,11);
+  face(c,'#e2543a',7,-22,33,9,7,9);face(c,'#ffad60',7,-22,15,4,33,9);
+  face(c,'#284d70',-45,10,-11,15,45,9,29,25,-28,25);
+  face(c,'#d74838',-45,10,-11,15,29,25,-28,25);
+  face(c,'#ff944f',-45,10,-11,15,-28,25);
+  line(c,'#fff2b3',1,-41,11,-11,15,41,10);
+  face(c,'#fcfbdd',-54,28,-21,24,44,25,14,28);
+  face(c,'#71b8c5',-29,31,17,29,57,32,-8,34)
+ }
+ function scene(c,w,h,t,theme,frame){
+  const {phone,short,sx,sy,r}=frame,tiny=phone&&short;
+  // Short phones use every row above the board for controls. Move the
+  // landmark to the strip of water below the toolbar on these screens.
+  const x=tiny?w*.5:sx,y=tiny?h-12:sy,size=frame.unit;
+  sprite(c,x,y,size);
+  if(theme===3)bridge(c);
+  if(theme===4)moon(c);
+  if(theme===5)lamp(c,tiny,100*x/size+3);
+  if(theme===6)sail(c,t);
+  c.restore();
+  if(theme===4&&!tiny){
+   // A reflected crescent is cut into displaced strips by the ripples.
+   const u=Math.min(size,phone?60:h*.121);
+   sprite(c,phone?w*.5:x,h-u*(phone?.45:short?.65:1.05),u);
+   haze(c,0,0,50,'#ffdf9f27');c.globalAlpha*=.58;
+   for(let i=-4;i<=4;i++){
+    c.save();c.beginPath();c.rect(-58,i*7.6,116,i%2?5.7:7.5);c.clip();
+    c.translate(3*Math.sin(i*4),0);c.scale(1.16,-.78);moon(c,true);c.restore()
+   }
+   c.restore()
+  }
+ }
+ function petals(c,w,h,frame){
+  const rng=rand(35);
+  for(let j=0;j<22;j++){
+   const x=rng()*w,y=j<9?rng()*.109*h:h-rng()*h*(frame.short?.035:.067);
+   sprite(c,x,y,5+rng()*(frame.phone?7:13),rng()*tau);
+   face(c,'#f4998cbb',-50,0,-24,-21,12,-28,52,1,14,24,-19,22);
+   face(c,'#fff2e7db',-50,0,-24,-21,12,-28,52,1);c.restore()
+  }
+ }
+ function fireflies(c,w,h,frame){
+  // A pinprick of light on the shore, never the winged amber game token.
+  const rng=rand(58),r=Math.min(w,h,597)*.003;
+  const {phone,short}=frame,margin=phone?(short?19:Math.min(47,h*.05)):h*(short?.079:.159);
+  for(let j=0;j<49;j++){
+   const x=rng()*w,edge=x/w;
+   const y=j<25?(phone?(short?41+rng()*7:h*(.113+Math.sin(edge*10)*.024+rng()*.022)):
+    h*(.139+Math.sin(edge*10)*.032+rng()*.05)):h-margin*(.14+rng()**1.5*.8+.11*Math.sin(edge*21));
+   const s=r*(.57+1.12*rng());
+   if(phone&&j<25&&(short?edge<.29||edge>.68:edge>.19&&edge<.824))continue;
+   haze(c,x,y,7*s,'#e2f35249');oval(c,'#fff6a0',x,y,s)
+  }
+ }
+ function tide(c,w,h,frame){
+  const {short,phone}=frame,unit=Math.min(w,h)*(short?.09:phone?.17:.16);
+  for(const side of [-1,1]){
+   c.save();c.translate(side<0?0:w,h);c.scale(-side*unit/100,unit/100);
+   for(let j=0;j<3;j++){
+    c.save();c.translate(j*66,j*19+(side<0?8:0));c.scale(1-j*.08,1-j*.16);
+    face(c,'#fff6dc',-48,5,-19,-59,10,-75,29,-72,43,-60,56,-56,79,-27,140,-13,146,5);
+    face(c,'#58afc0',-48,5,-19,-57,13,-68,32,-54,43,-57,61,-40,98,-11,152,2);
+    face(c,'#347da4',-48,5,-19,-57,13,-68,36,-28,99,-10,102,4);
+    face(c,'#205986',-3,-61,12,-49,21,-27,76,1,-8,4);
+    line(c,'#bce4da',1.2,-4,-58,14,-40,21,-27,76,1);
+    face(c,'#fffde6',28,-81,31,-90,35,-86);
+    face(c,'#fffde6',51,-73,60,-78,57,-73);c.restore()
+   }
+   c.restore()
   }
  }
  function reed(c,t,x,y,dx,dy,r,i){
@@ -1737,7 +2169,8 @@ const PondArt=(()=>{
   if(side<0)c.scale(.94,.79);
   if(compact){
    c.scale(short?.58:.76,short?.56:.73);
-   if(side<0)c.translate(short?-10:-3,0)
+   if(side<0)c.translate(short?-10:-3,0);
+   else if(phone&&theme>=3)c.scale(.75,.78)
   }
   for(const [x,y,r] of [[13,-29,24],[2,-47,11],[38,-13,14],[65,-4,16]]){
    c.save();c.translate(x,y);c.scale(r/40,r/190);c.rotate(.44);
@@ -1765,7 +2198,7 @@ const PondArt=(()=>{
     c.save();c.rotate(a);
     const shape=poly([0,3,-10,-16,-8,-26,0,-37,9,-24,10,-15]);
     offset(c,shape,1.5,2,'#7d31403e');
-    fill(c,shape,linear(c,0,-34,1,4,'#fff8de',theme===2?'#b6d4ed':'#ffbdad',theme===2?'#9384ab':'#e5696b'));
+    fill(c,shape,linear(c,0,-34,1,4,'#fff8de',night(theme)?'#b6d4ed':'#ffbdad',night(theme)?'#9384ab':'#e5696b'));
     face(c,'#a333550e',0,-37,9,-24,10,-15,0,3);
     line(c,'#fff5d9a2',.87,-10,-16,-8,-26,0,-37,0,3);c.restore()
    }
@@ -1781,11 +2214,26 @@ const PondArt=(()=>{
  }
  function backdrop(c,w,h,theme=0){
   const t=themes[theme],frame=framing(w,h);
+  const tiny=frame.short&&frame.phone;
+  frame.unit=tiny?(theme===3?48:27):theme===3&&frame.phone?frame.sx*1.34:frame.r*2.42;
+  if(theme===3||theme===6)frame.water=tiny?17:100*(frame.sy+frame.unit*(theme===3?.13:.24))/h;
   c.save();
-  c.fillStyle=linear(c,0,0,0,h*.4,...t.sky);c.fillRect(0,0,w,h);
+  c.fillStyle=linear(c,0,0,0,h*(frame.water?frame.water/100:.4),...t.sky);c.fillRect(0,0,w,h);
   horizon(c,w,h,t,theme,frame);
-  shore(c,w,h,t,theme,-1,frame);shore(c,w,h,t,theme,1,frame);
-  paper(c,w,h,theme===2?.43:.71);
+  // Soften the lit ridge where the header and counters sit. The cut-outs
+  // stay above this wash, retaining their warm highlights.
+  if(theme===4||theme===5){
+   const ink=theme===4?'#150e30':'#052438';
+   c.fillStyle=linear(c,0,.064*h,0,.56*h,ink+'00',ink+'45',ink+'4a',ink+'00');c.fillRect(0,0,w,.56*h)
+  }
+  if(theme>=3)scene(c,w,h,t,theme,frame);
+  if(theme===6)tide(c,w,h,frame);
+  else{
+   shore(c,w,h,t,theme,-1,frame);shore(c,w,h,t,theme,1,frame)
+  }
+  if(theme===3)petals(c,w,h,frame);
+  if(theme===5)fireflies(c,w,h,frame);
+  paper(c,w,h,night(theme)?.43:.71);
   c.restore()
  }
  return {backdrop,sheet,reverse,pad,frog,light,splash,finish}
@@ -1858,12 +2306,18 @@ function makePondBoard(canvas,backdrop){
  }
  function set(l,s,t){
   const reset=n!==l.n||theme!==t||size!==canvas.parentNode.getBoundingClientRect().width;
+  // A frog changing tiles does not change the print. Reuse the material
+  // through the landing and only re-ink it when a leaf or light changes.
+  const same=(a,b)=>a.length===b.length&&a.every((id,i)=>id===b[i]);
+  const refresh=l!==level||!same(state.lights,s.lights)||!same(state.broken,s.broken);
   level=l;state=s;n=l.n;theme=t;
-  if(reset){flat=Origami.rectangle(n,n);resize()}else texture()
+  if(reset){flat=Origami.rectangle(n,n);resize()}else if(refresh)texture()
  }
  // Oblique orthographic camera. Moving paper has uniform foreshortening
  // within each plane, so three non-collinear UV pairs define its whole image.
- function project(p){return {x:(p.x-.13*p.z+n/2)*cell,y:(p.y-.29*p.z+n/2)*cell}}
+ // A steeper view keeps the centre of the moving material close to the
+ // finger, including long pulls toward the bottom of a six by six sheet.
+ function project(p){return {x:(p.x-.045*p.z+n/2)*cell,y:(p.y-.115*p.z+n/2)*cell}}
  function shadow(points,z){
   c.save();path(c,points,true);c.fillStyle='#153e4a';
   c.shadowColor='#062d435e';c.shadowBlur=(.10+z*.23)*cell*dpr;
@@ -1896,6 +2350,15 @@ function makePondBoard(canvas,backdrop){
  }
  function ring(id,r,color,width,dash=[]){
   const {x,y}=at(id);c.beginPath();c.arc(x,y,r*cell,0,2*pi);stroke(c,color,width,dash)
+ }
+ function lock(id){
+  const {x,y}=at(id),r=cell*.477;
+  c.save();c.translate(x,y);
+  for(let i=0;i<4;i++){
+   c.rotate(pi/2);c.beginPath();c.arc(0,0,r,-.275,.275);
+   stroke(c,'#694022',5);stroke(c,'#ffe780',3)
+  }
+  c.restore()
  }
  function arrow(from,to,tone){
   const a=at(from),b=at(to),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
@@ -1982,13 +2445,13 @@ function makePondBoard(canvas,backdrop){
   c.beginPath();c.arc(start.x+axis.x*w,start.y+axis.y*w,w,0,pi*2);
   c.fillStyle='#16514e';c.fill();stroke(c,'#fff8da',1.6);c.restore()
  }
- function draw({move,targets=[],origins=[],focus=-1,angle=0,returning=false,guide=false,clock=0,event,paused=false,editing=false,grab,depth,ready=true}={}){
+ function draw({move,targets=[],origins=[],focus=-1,angle=0,returning=false,guide=false,clock=0,event,paused=false,editing=false,grab,depth,normal,ready=true}={}){
   if(!size)return;
   const phase=paused?0:clock/900,pulse=.5+.5*Math.sin(phase*3);
   c.clearRect(0,0,size+2*offset,size+2*offset);
   c.save();c.translate(offset,offset);c.lineJoin=c.lineCap='round';
   const folded=move&&angle>.0001;
-  const axis=folded&&depth!=null?{...move.fold.T,h:depth}:move?.fold.T;
+  const axis=folded&&depth!=null?{...move.fold.T,h:depth,n:normal||move.fold.T.n}:move?.fold.T;
   const faces=folded?core.hinge(flat,axis,angle,0):flat;
   if(folded){
    faces.forEach((f,i)=>face(f,i>0))
@@ -1999,6 +2462,16 @@ function makePondBoard(canvas,backdrop){
    path(c,corners,true);stroke(c,'#fffbe1',2)
   }
   if(!folded&&!editing)edges();
+  // Keep alternate destinations registered on the open grid even after
+  // the sheet rises. A player can still change their mind in mid-pull.
+  if(!returning&&targets.length){
+   c.save();c.globalAlpha=folded?.80:1;
+   for(const id of targets)if(!move||!move.frogs.includes(id)){
+    ring(id,.448,'#174e5888',4);
+    ring(id,.448,'#feffda',2.4,[cell*.09,cell*.04])
+   }
+   c.restore()
+  }
   if(move&&!returning&&(!grab||ready)){
    crease({...move.fold,T:axis});
    for(const j of move.moving){
@@ -2011,16 +2484,13 @@ function makePondBoard(canvas,backdrop){
      if(move.after&&move.gain?.[j])pointBadge(id,j,tone);
      c.restore()
     }
-    if(bad)cross(id)
+    if(bad)cross(id);
+    else if(ready&&folded&&(focus>=0||grab))lock(id)
    }
    for(const id of move.lost)if(!folded)ring(id,.46,'#ffdf96',2,[3,5])
   }
   if(grab)markers(grab,move,ready);
   if(!folded){
-   for(const id of targets)if(!move||!move.frogs.includes(id)){
-    ring(id,.448,'#174e5866',4);
-    ring(id,.448,'#feffda',2.4,[cell*.09,cell*.04])
-   }
    if(focus>=0)ring(state.frogs[focus],.47,'#fffbc7',2.4);
    if(origins.length){
     ring(origins[0].target,.435,'#fffab5',3,[6,4]);
@@ -2391,7 +2861,8 @@ const PrizePaper=(()=>{
   dragonfly:['晨荷凝露','#a7efcc','#136d62','#105662','#ffe79f'],
   starbox:['晚渡绯霞','#ff9980','#b43856','#5d315b','#ffdf92'],
   phoenix:['月塘星羽','#91e8e5','#414593','#172957','#ffe993'],
-  stormdragon:['赤焰金鳞','#ff7841','#a21237','#471233','#ffdb7b']
+  stormdragon:['赤焰金鳞','#ff7841','#a21237','#471233','#ffdb7b'],
+  frog:['归潮金帆','#64e2dc','#1361a0','#0f4168','#ffdc76']
  };
  const pi=Math.PI,signs=[-1,1];
  function grad(g,...inks){
@@ -2575,7 +3046,72 @@ const PrizePaper=(()=>{
   });
   c.restore()
  }
- const prints={dragonfly,starbox,phoenix};
+ function boat(c,x,y,width,gold){
+  c.save();c.translate(x,y);c.scale(width/40,width/40);
+  dot(c,-6,-5,10.2,grad(c.createLinearGradient(-5,-14,-4,6),'#ff874a','#ffbb55'));
+  path(c,'#fff3c2',1,1,-16,1,7);
+  path(c,'#ff623c',0,1,-17,11,-15,1,-12);
+  path(c,'#fff9de',0,-1,-13,-1,5,-14,5);
+  path(c,gold,0,-1,-13,-6,3,-14,5);
+  path(c,gold,0,3,-9,15,5,3,5);
+  path(c,'#ffa43d',0,3,-9,6,3,15,5);
+  path(c,'#ff7643',0,-19,6,-2,8,19,6,12,12,-11,12);
+  path(c,'#ffdc73',0,-19,6,-2,8,-11,12);
+  path(c,'#fffece',.85,-17,6,-2,8,17,6);
+  path(c,'#edffed',0,-20,13,-8,12,19,13,4,14);
+  path(c,gold,0,-10,15,12,15,2,16);c.restore()
+ }
+ function frog(c,back,hi,lo,reverse,gold){
+  if(!back){
+   c.fillStyle=grad(c.createLinearGradient(0,-400,0,41),hi,'#bcebdc','#fff0c9');
+   c.fillRect(-400,-400,800,441);
+   path(c,'#e6aa92',0,-400,52,-400,-35,-302,-61,-171,7,-130,-16,18,32,210,-47,245,-25,400,-93,400,52);
+   path(c,'#8b9ab0',0,-400,50,-400,-14,-262,24,-235,13,-99,40,184,30,326,-28,400,-3,400,50);
+   path(c,'#627f99',0,184,30,326,-28,288,30);
+   c.fillStyle=grad(c.createLinearGradient(0,40,0,400),'#49bcc5',lo,reverse);c.fillRect(-400,40,800,360);
+   for(const k of signs){
+    for(const r of [109,120,147,208,219])arc(c,k*293,470,r,r===120?gold:'#94eaed77',2.4);
+    for(const [x,y,len] of [[61,59,178],[222,74,145],[53,98,114],[96,141,90],[52,164,62],[29,190,56],[78,218,40]])
+     path(c,'#fff0afab',0,k*x,y,k*(x+len*.4),y-3,k*(x+len),y,k*(x+len*.22),y+2)
+   }
+   for(const [x,y,r] of [[-264,-191,45],[-166,-244,21],[214,-132,28]]){
+    path(c,lo,0,x-r,y-r*.36,x-r*.29,y-r*.28,x,y,x+r*.31,y-r*.28,x+r,y-r*.36,x,y+r*.15)
+   }
+   boat(c,0,9,274,gold);return
+  }
+  c.fillStyle=grad(c.createLinearGradient(0,-400,0,400),reverse,lo,hi,lo,reverse);
+  c.fillRect(-400,-400,800,800);
+  for(const k of signs)for(const j of signs){
+   const x=200*k,y=200*j;
+   for(const r of [119,127,142,168,207,211,246]){
+    arc(c,x,y,r,r===127||r===207?gold:'#fff9db70',r===127?3:1.4)
+   }
+   for(const s of signs){
+    star(c,x+s*109,y-68,8,'#fff7bf');star(c,x+s*91,y-62,3,gold)
+   }
+  }
+  // The head is made from two 22.5-degree sectors of the upper-left
+  // quadrant. Print one half of the smile and the sail on each flap.
+  const q=Math.SQRT1_2;
+  for(const k of signs){
+   c.save();c.transform(-q,-k*q,-k*q,q,-200,-200);
+   c.beginPath();c.moveTo(-k*2,-5);c.lineTo(k*85,202);c.lineTo(-k*2,202);c.clip();
+   c.fillStyle=grad(c.createLinearGradient(0,0,0,201),lo,'#36bcd3',hi,'#c1f5d8','#289cc4',lo,reverse);
+   c.fillRect(-86,-6,172,209);
+   const x=19.6*k;
+   dot(c,x,80,12.1,'#fff7db');dot(c,x,80,9.05,'#102441');
+   dot(c,x-2.7,76.6,3.05,'#fffefa');dot(c,x+3.9,82.5,1.18,hi);
+   c.beginPath();c.ellipse(k*27,96,6.8,3.4,-k*.13,0,2*pi);c.fillStyle='#ff8981';c.fill();
+   c.beginPath();c.moveTo(-11,93);c.quadraticCurveTo(0,99,11,93);
+   c.bezierCurveTo(9,108,-9,108,-11,93);c.fillStyle='#133049';c.fill();
+   c.beginPath();c.moveTo(-6,101);c.quadraticCurveTo(0,96,6,101);c.quadraticCurveTo(0,107,-6,101);
+   c.fillStyle='#ff8680';c.fill();
+   boat(c,0,151,75,gold);star(c,k*33,138,4.5,gold);
+   for(const y of [178,185,191])path(c,y===185?gold:hi,1.5,-88,y,-32,y+4,0,y,32,y+4,88,y);
+   c.restore()
+  }
+ }
+ const prints={dragonfly,starbox,phoenix,frog};
  function paint(c,model,back){
   const id=model.id||model.print;
   if(!palettes[id])return;
@@ -2602,6 +3138,9 @@ const PrizePaper=(()=>{
    c.fillStyle=grad(c.createLinearGradient(0,0,30,48),reverse,lo,'#dc3724');c.fillRect(0,0,42,42);
    c.save();c.translate(21,21);c.rotate(pi/2);c.scale(.68,.68);scales(c,'#ffbd7a90');c.restore();
    c.save();c.translate(21,21);flame(c,gold);c.restore();star(c,34,8,3.8,gold)
+  }else if(id==='frog'){
+   c.fillStyle=grad(c.createLinearGradient(0,0,0,42),hi,lo,reverse);c.fillRect(0,0,42,42);
+   boat(c,21,21,37,gold);star(c,33,10,3.3,'#fffcd4')
   }else{
    c.fillStyle=grad(c.createLinearGradient(9,7,22,46),reverse,lo,'#895ccb');c.fillRect(0,0,42,42);
    c.save();c.translate(15.8,15.7);c.scale(.46,.46);c.rotate(-.44);moon(c,gold);c.restore();
@@ -2750,7 +3289,7 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
 ;
 (()=>{
  'use strict';
- const $=id=>document.getElementById(id),R=PondRules,B=PondBook,Q=PondChallenge;
+ const $=id=>document.getElementById(id),R=PondRules,B=PondBook,Q=PondChallenge,G=PondGesture;
  const canvas=$('water'),board=makePondBoard(canvas,$('scenery')),dialog=$('popup');
  const pref=matchMedia('(prefers-reduced-motion: reduce)');
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x),pi=Math.PI;
@@ -2780,7 +3319,7 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
  let choice=null,focus=-1,grip=null,anim=null,event=null,notice=null,win=false;
  let draft=null,draftKey='draft',tool='pads',paintHistory=[],editing=false,returnTo=null,refocus;
  let raf=0,timer=0,dirty=false;
- const finale=PondPrizes.findIndex(p=>p.id==='stormdragon');
+ const finale=PondPrizes.findIndex(p=>p.id==='frog');
  let clue=false,origins=[],assisted=false,newPapers=[];
  let solo;
  const D=PondDuel,competing=()=>mode==='duel';
@@ -2820,7 +3359,7 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
   const lights=state.lights.length;
   if(win)return ['纸蛙都到家了',assisted?'试试独立完成最短路线':history.length===level.par?prizeTitle():'再试一次，挑战 '+level.par+' 折'];
   if(route===null)return stranded();
-  if(mode==='story'&&index===0&&!history.length)return ['把纸蛙拖到荷花上','松手折起纸塘，纸蛙就会跳过去'];
+  if(mode==='story'&&index===0&&!history.length)return ['把纸蛙拖到荷花上','也可以先点纸蛙，再点荷花'];
   if(mode==='story'&&index===1&&!history.length)return ['先接萤火，再去荷花','按住纸蛙，白圈会标出可去的叶子'];
   if(mode==='story'&&index===2&&!history.length)return ['试试直接拉纸边','按住纸边，拉到菱形标记再松手'];
   if(!history.length&&mode==='story'&&index===4)return ['同一侧的纸蛙会一起跳','试着让两只蛙都落在叶子上'];
@@ -2837,9 +3376,14 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
   if(m.reason)return [{相撞:'两只蛙会撞在一起',落水:'有纸蛙会落水',沉叶:'那片叶子已经沉了',空折:'这一折带不到纸蛙',对方:'需要带上自己的蛙'}[m.reason],'这一折不计数，换个落点',true];
   if(competing())return match.describe(m,drag,thinking());
   const caught=state.lights.length-m.after.lights.length;
-  const what=[m.moving.length>1?m.moving.length+' 只蛙同跳':'',m.lost.length?'裂叶会沉':'',caught?'接到 '+caught+' 盏萤火':''].filter(Boolean);
-  return [m.fold.text+(what.length?' · '+what.slice(0,2).join('，'):''),
-   drag?'松手折叠，拖回纸蛙原处可取消':'再点落点或按「折下去」']
+  // The lifted flap covers the destination. Keep both the gain and the
+  // irreversible loss visible even when several frogs share this fold.
+  const what=[m.moving.length>1?m.moving.length+' 只蛙同跳':'',caught?'接到 '+caught+' 盏萤火':''].filter(Boolean);
+  if(m.lost.length&&what.length===2)return [what.join('，'),
+   m.fold.text+'，裂叶会沉 · '+(drag?'拖回取消':'再点确认')];
+  if(m.lost.length)what.push('裂叶会沉');
+  return [m.fold.text+(what.length?' · '+what.join('，'):''),
+   drag?'松手就跳，拖回原处取消':'再点落点或按「折下去」']
  }
  function ui(){
   if(editing){
@@ -2850,19 +3394,21 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
   const moving=!!grip?.moved;
   if(competing()){
    const text=notice||(choice?describe(choice,moving):focus>=0?
-    ['白圈里都能落脚','松手前看看两只蛙能接到几盏灯']:match.message(state,history.at(-1)?.move));
+    ['白圈里都能落脚','拖到白圈松手，或直接点白圈']:match.message(state,history.at(-1)?.move));
    noticeText(...text);
    match.sync(state,choice,!!anim||moving,focus);
    return
   }
   const text=notice||((choice&&(moving||!grip))?describe(choice,moving):
-   focus>=0&&targets().length?['白圈里都能落脚','拖到白圈松手，也可以点一下看折痕']:
+   focus>=0&&targets().length?['白圈里都能落脚','拖到白圈松手，或直接点白圈']:
    focus>=0?['这只蛙暂时动不了','试试另一只蛙，或者撤回上一折']:intro());
   noticeText(...text);
-  $('undo').disabled=!history.length||!!anim;
-  $('restart').disabled=!!anim;
-  $('hint').disabled=!!anim||!!moving;
-  const action=win?['flower','过关']:choice?.after?['fold','折下去']:
+  const locked=!!anim&&!anim.landed&&!anim.cancel;
+  $('undo').disabled=!history.length||locked;
+  $('restart').disabled=locked;
+  $('hint').disabled=locked||!!moving;
+  const action=moving?['fold',grip.aligned&&choice?.after?'松手就跳':'选落点']:
+   win?['flower','过关']:choice?.after?['fold','折下去']:
    route===null?['undo','退回去']:['hint',clue||assisted?'看答案':'提示'];
   if($('hint').textContent!==action[1])$('hint').innerHTML=icon(action[0])+action[1];
   setText($('used'),history.length);$('fire').hidden=!level.lights.length;
@@ -2923,6 +3469,18 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
   }
  }
  function story(i,restore=true){load(PondLevels[i],'story',i,restore)}
+ // Explicit chapter links open the corresponding saved puzzle. Remove the
+ // one-shot fragment so a refresh after advancing does not send us back.
+ function linkedStage(){
+  const match=/^#level=(\d{1,2})$/.exec(location.hash);
+  if(!match||!PondLevels[+match[1]-1])return false;
+  if(dialog.open)dialog.close();
+  returnTo=solo=null;
+  if(!read('extended'))write('extended',true);
+  story(+match[1]-1);
+  try{window.history.replaceState(null,'',location.href.split('#')[0])}catch{}
+  return true
+ }
  function daily(){
   const day=B.dayNumber();
   if(!editing&&mode==='daily'&&index===day)return atlas();
@@ -2974,22 +3532,30 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
    if(!assisted&&history.length===level.par&&mode!=='custom')write('gold.'+savedKey,true);
    // A first clear counts even after help. Chapter prints reward optimal
    // solves. One move may complete both goals, in either chapter order.
-   if(mode==='story')newPapers=[theme,finale].filter(unlock)
+   if(mode==='story')newPapers=PondPrizes.map((_,t)=>t).filter(unlock)
   }
   const drops=m.moving.map(j=>state.frogs[j]);
   event={time:performance.now()+10,drops,sparks:win?drops:got};ui()
  }
- function commit(m,angle=0,depth){
+ function commit(m,angle=0,depth,normal){
   if(anim||!m?.after||win||editing)return;
   paperSound.unlock();clearAim();
-  anim={m,angle,depth,start:performance.now(),duration:pref.matches?1:Math.max(85,360*(1-angle/pi)),back:pref.matches?1:290};
+  anim={m,angle,depth,normal,start:performance.now(),duration:pref.matches?1:Math.max(58,235*(1-angle/pi)),back:pref.matches?1:190};
   canvas.dataset.busy='true';ui();redraw()
  }
- function retract(m,angle,depth){
+ function retract(m,angle,depth,normal){
   if(m&&angle>.015&&!pref.matches){
-   anim={m,angle,depth,start:performance.now(),duration:Math.max(70,210*angle/pi),cancel:true};
+   anim={m,angle,depth,normal,start:performance.now(),duration:Math.max(55,145*angle/pi),cancel:true};
    canvas.dataset.busy='true'
   }
+ }
+ // At contact transfer() has already recorded the move exactly once.
+ // Unfolding is visual only. Let the next input take it over immediately.
+ function readyForInput(){
+  if(!anim)return true;
+  if((!anim.landed&&!anim.cancel)||win)return false;
+  anim=null;delete canvas.dataset.busy;
+  $('sheet').removeAttribute('data-folding');ui();redraw();return true
  }
  function redraw(){
   dirty=true;
@@ -3005,11 +3571,15 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
   }
   const guide=!editing&&!win&&!grip&&!choice&&focus<0&&mode==='story'&&!index&&!history.length;
   const opts={move:guide?moves.find(m=>m.fold.code==='B2'):choice,focus,targets:targets(),origins,angle:grip?.angle||0,guide,
-   clock:now,event,paused:pref.matches||editing,editing,grab:grip?.edge,depth:grip?.depth,ready:grip?.aligned&&!grip?.pass};
+   clock:now,event,paused:pref.matches||editing,editing,grab:grip?.edge,depth:grip?.depth,normal:grip?.normal,ready:grip?.aligned&&!grip?.pass};
   if(anim){
    const a=anim,dt=Math.max(0,now-a.start),p=clamp(dt/a.duration);
    opts.move=a.m;
-   if(a.depth!=null)opts.depth=a.cancel?a.depth:a.depth+(a.m.fold.T.h-a.depth)*ease(p);
+   if(a.depth!=null){
+    const axis=a.m.fold.T;
+    const line=G.line(a.normal||axis.n,a.depth,axis.n,axis.h,a.cancel?0:ease(p));
+    opts.normal=line.normal;opts.depth=line.depth
+   }
    if(a.cancel)opts.angle=a.angle*(1-ease(p));
    else if(p<1)opts.angle=a.angle+(pi-a.angle)*ease(p);
    else{
@@ -3030,54 +3600,34 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
   if(anim||dirty||(!pref.matches&&event))redraw();
   else if(thinking()||!editing&&!pref.matches)timer=setTimeout(redraw,guide?32:75)
  }
- function tile(p){
-  const n=editing?draft.n:level.n;
-  return p.x>=0&&p.y>=0&&p.x<n&&p.y<n?Math.floor(p.x)+n*Math.floor(p.y):-1
- }
- function nearest(p){
-  let best=-1,d=.60;
-  state.frogs.forEach((id,j)=>{
-   const a=R.center(id,level.n),r=Math.hypot(a.x-p.x,a.y-p.y);
-   if(r<d){best=j;d=r}
-  });return best
- }
- function aim(j,p){
-  const a=R.center(state.frogs[j],level.n),dx=p.x-a.x,dy=p.y-a.y;
-  let result=null,cost=Infinity;
-  for(const m of all){
-   if(!m.moving.includes(j))continue;
-   const b=R.center(m.frogs[j],level.n),x=b.x-a.x,y=b.y-a.y,L=Math.hypot(x,y);
-   const u=(x*dx+y*dy)/(L*L),side=Math.abs(x*dy-y*dx)/L,d=Math.hypot(p.x-b.x,p.y-b.y);
-   if(u<=0||side>Math.min(.65,.16+u*L*.78))continue;
-   // A short invalid fold must not replace a longer legal fold in the same
-   // direction halfway through the drag. Off the valid ray we still preview
-   // collisions and sinking pads, before a player commits.
-   if(!m.after&&moves.some(other=>other.moving.includes(j)&&
-     other.fold.edge===m.fold.edge&&other.fold.k>m.fold.k))continue;
-   const score=(d<.52?0:1)+d+side*.8+(m.after?0:.055);
-   if(score<cost){cost=score;result={m,u,d,ok:d<=.54||tile(p)===m.frogs[j]}}
-  }
-  return result
- }
+ function tile(p){return G.tile(p,editing?draft.n:level.n)}
  function press(e){
-  if(anim||grip||dialog.open||thinking()||e.button!==0||!e.isPrimary)return;
+  if(grip||dialog.open||thinking()||e.button!==0||!e.isPrimary)return;
   const p=board.coord(e),id=tile(p);
   let edge=!editing&&!win?(competing()?D:R).edgeGrip(level,state,p):null;
   if(id<0&&!edge)return;
+  if(!readyForInput())return;
   e.preventDefault();canvas.setPointerCapture(e.pointerId);
   paperSound.unlock();
   if(editing){paint(id);grip={id:e.pointerId,paint:true,visited:new Set([id])};return}
   if(win){result();return}
-  let j=nearest(p);
+  let j=G.pick(state,level.n,p);
+  const picked=focus;
+  // A tap within a lit target belongs to the selected frog, even when
+  // another frog sits just outside the cell. Keep the paper lip grabbable.
+  if(picked>=0&&targets().includes(id))j=-1;
   if(edge&&j>=0){
    const n=level.n;
-   if(Math.min(p.x,p.y,n-p.x,n-p.y)<.15)j=-1;else edge=null
+   if(Math.min(p.x,p.y,n-p.x,n-p.y)<.095)j=-1;else edge=null
   }
   if(competing()&&j>=0&&j!==state.turn){
-   clearFocus(state.turn);notice=['轮到'+match.names[state.turn]+'了','请拖动自己的蛙'];ui();redraw();return
+   // Tapping the opponent is a warning, not consent to move our own frog.
+   clearFocus(-1);notice=['轮到'+match.names[state.turn]+'了','请拖动自己的蛙'];ui();redraw();return
   }
   const source=origins.find(m=>m.moving.some(k=>k===j&&m.frogs[k]===m.target));
-  grip={id:e.pointerId,start:p,j,at:id,angle:0,moved:false,previous:choice,source,edge};
+  const slop=Math.min(.19,(e.pointerType==='touch'?8:4)*level.n/$('sheet').clientWidth);
+  grip={id:e.pointerId,start:p,j,at:id,angle:0,moved:false,previous:choice,source,edge,picked,slop,
+   aim:j<0?null:G.grip(level.n,state,all,j,p)};
   if(edge){
    clearFocus(-1);
    notice=edge.stops.some(q=>q.m.after)?
@@ -3099,40 +3649,53 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
    }
    return
   }
-  const g=grip;
-  if(g.edge){
-   if(!g.moved&&Math.hypot(p.x-g.start.x,p.y-g.start.y)<.08)return;
-   const m=R.pull(g.edge,p),old=choice,oldAligned=g.aligned;
-   choice=m?.m||null;
-   paperSound.slide('pond',(m?.h??0)-(g.depth??0));
-   g.depth=m?.h;g.angle=m?.angle||0;g.moved=true;g.aligned=!!m?.ok;
-   g.pass=choice?.reason&&g.edge.stops.some(q=>q.m.after&&q.m.fold.k>choice.fold.k);
-   notice=g.aligned&&!g.pass?null:choice?['沿纸面继续拉','对齐菱形标记再松手']:['松手就能取消','纸蛙会留在原处'];
-   if(old!==choice||oldAligned!==g.aligned)ui();
-   redraw();return
+  const g=grip,r=Math.hypot(p.x-g.start.x,p.y-g.start.y);
+  if(!g.moved&&r<g.slop)return;
+  const old=choice,aligned=g.aligned,first=!g.moved;
+  if(!g.edge&&g.j<0){
+   // A stray swipe across empty water must not turn into a tap.
+   if(r>.24)g.moved=true;
+   return
   }
-  if(g.j<0)return;
-  const dx=p.x-g.start.x,dy=p.y-g.start.y,r=Math.hypot(dx,dy);
-  if(!g.moved&&r<.125)return;
-  const from=R.center(state.frogs[g.j],level.n);
-  const candidate=r>.15?aim(g.j,{x:from.x+dx,y:from.y+dy}):null;
-  const changed=!g.moved||choice!==candidate?.m;
-  g.moved=true;choice=candidate?.m||null;
-  const angle=choice?Math.acos(1-2*clamp(candidate.u))*.86:0;
-  paperSound.slide('pond',(angle-g.angle)/pi);
-  g.angle=angle;g.aligned=candidate?.ok;
-  notice=choice?.after&&!candidate.ok?[choice.fold.text,'继续拖到白圈，或拖回原处取消']:
-   choice?null:r<=.15?['松手就能取消','纸蛙会留在原处']:['朝白圈的方向拖',level.diag?'可以横折、竖折、斜折':'沿着整行或整列对折'];
-  if(changed||g.wasAligned!==g.aligned)ui();
-  g.wasAligned=g.aligned;redraw()
+  g.moved=true;
+  const a=g.edge?R.pull(g.edge,p):G.aim(g.aim,p,old);
+  choice=a?.m||null;
+  g.aligned=!!a?.ok;
+  const angle=a?.angle||0,depth=g.edge?a?.h:a?.depth;
+  paperSound.slide('pond',(angle-g.angle)/pi+(depth!=null&&g.depth!=null?depth-g.depth:0));
+  g.angle=angle;g.depth=depth;g.normal=a?.normal;
+  if(g.edge){
+   g.pass=choice?.reason&&g.edge.stops.some(q=>q.m.after&&q.m.fold.k>choice.fold.k);
+   notice=a&&!a.straight?[g.edge.edge.length===2?'沿对角线拉动纸角':'向纸面里面拉','顺着菱形标记的方向拖动']:
+    g.aligned&&!g.pass?null:choice?['沿纸面继续拉','对齐菱形标记再松手']:['松手就能取消','纸蛙会留在原处']
+  }else{
+   notice=choice?.after&&!g.aligned?[choice.fold.text,'继续拖到白圈，拖回原处取消']:
+    choice?null:r<=.18?['松手就能取消','纸蛙会留在原处']:['朝白圈的方向拖',level.diag?'可以横折、竖折、斜折':'沿着整行或整列对折']
+  }
+  if(g.aligned&&choice?.after&&(choice!==old||!aligned)){
+   const now=performance.now();
+   if(!g.chime||now-g.chime>110){
+    paperSound.pluck(620,0,.065,'sine',.021);g.chime=now
+   }
+  }
+  if(first||choice!==old||aligned!==g.aligned||notice?.[0]!==g.note)ui();
+  g.note=notice?.[0];redraw()
  }
- function tap(id,previous){
+ function tap(id,previous,picked){
   const from=m=>m.moving.filter(j=>!competing()||state.turn===j);
   if(previous?.after&&from(previous).some(j=>previous.frogs[j]===id)){
    commit(previous);return
   }
-  let possibilities=all.filter(m=>from(m).some(j=>m.frogs[j]===id&&(focus<0||j===focus)));
-  if(!possibilities.length&&focus>=0)possibilities=all.filter(m=>from(m).some(j=>m.frogs[j]===id));
+  const possibilities=all.filter(m=>from(m).some(j=>m.frogs[j]===id&&(picked<0||j===picked)));
+  if(picked>=0){
+   const selected=possibilities.find(m=>m.after);
+   if(selected)return commit(selected);
+   if(level.pads.includes(id)){
+    clearFocus(picked);
+    notice=possibilities.length?describe(possibilities[0]):['这只蛙够不着这里','点白圈落脚，或点另一只蛙换手',true];
+    ui();redraw();return
+   }
+  }
   clearFocus(-1);
   const legal=possibilities.filter(m=>m.after);
   if(legal.length>1){
@@ -3146,37 +3709,44 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
  }
  function up(e){
   if(!grip||e.pointerId!==grip.id)return;
-  const g=grip;if(g.moved)drag(e);
+  const g=grip;
+  // A quick swipe can arrive as down/up with no intermediate pointermove.
+  if(!g.paint)drag(e);
   grip=null;paperSound.release('pond');
   if(g.paint)return;
   if(g.j<0&&(!g.edge||!g.moved)){
-   if(g.at===tile(board.coord(e)))tap(g.at,g.previous);
+   if(!g.moved&&g.at>=0)tap(g.at,g.previous,g.picked);
+   else {ui();redraw()}
    return
   }
   if(!g.moved){
    if(g.source){choice=g.source;focus=-1}
+   else if(g.picked===g.j)clearFocus(-1);
    ui();redraw();return
   }
   const m=choice;
-  if(m?.after&&g.aligned){commit(m,g.angle,g.depth);return}
-  retract(m,g.angle,g.depth);clearAim();
-  if(m?.reason&&g.aligned)notice=describe(m);
+  if(m?.after&&g.aligned){commit(m,g.angle,g.depth,g.normal);return}
+  retract(m,g.angle,g.depth,g.normal);clearAim();
+  if(m?.reason&&g.aligned&&!g.pass)notice=describe(m);
   else if(g.angle)notice=['这一折已收回',g.edge?'拉到菱形标记再松手':'把纸蛙拖到白圈里再松手'];
   ui();redraw()
  }
  function cancel(){
   if(!grip&&!choice&&focus<0&&!origins.length&&!clue)return;
-  if(grip&&grip.angle)retract(choice,grip.angle,grip.depth);
+  if(grip&&grip.angle)retract(choice,grip.angle,grip.depth,grip.normal);
   clearAim();ui();redraw()
  }
- for(const [name,fn] of Object.entries({pointerdown:press,pointermove:drag,pointerup:up,pointercancel:cancel,
-  lostpointercapture:e=>{if(grip?.id===e.pointerId)cancel()}}))canvas.addEventListener(name,fn);
+ const interrupted=e=>{if(grip?.id===e.pointerId)cancel()};
+ for(const [name,fn] of Object.entries({pointerdown:press,pointermove:drag,pointerup:up,
+  pointercancel:interrupted,lostpointercapture:interrupted}))canvas.addEventListener(name,fn);
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  // The paper owns this gesture. Prevent a browser fling from swallowing
  // the next toolbar tap when the player lifts a fast-moving finger.
  canvas.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
  window.addEventListener('keydown',e=>{
-  if(dialog.open||editing||anim||grip||thinking()||e.metaKey||e.altKey||e.ctrlKey)return;
+  if(dialog.open||editing||grip||thinking()||e.metaKey||e.altKey||e.ctrlKey)return;
+  if(!['Escape','Enter',' ','z','Z'].includes(e.key)&&!e.key.startsWith('Arrow'))return;
+  if(!readyForInput())return;
   if(e.key==='Escape'){cancel();return}
   if(e.key.toLowerCase()==='z'){undo();return}
   if(e.key==='Enter'||e.key===' '){
@@ -3210,26 +3780,28 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
   }
  });
  function earned(t){
-  if(t===finale)return PondLevels.filter((_,i)=>read('best.story.'+i)>0).length;
-  return PondLevels.reduce((n,_,i)=>n+Number(B.theme(i)===t&&read('gold.story.'+i)===true),0)
+  const prize=PondPrizes[t];
+  if(prize.through)return PondLevels.slice(0,prize.through).filter((_,i)=>read('best.story.'+i)>0).length;
+  return PondLevels.reduce((n,_,i)=>n+Number(B.theme(i)===prize.chapter&&read('gold.story.'+i)===true),0)
  }
- const required=t=>t===finale?PondLevels.length:2;
+ const required=t=>PondPrizes[t].through||2;
  function unlock(t){
   const key='gift.'+PondPrizes[t].id;
-  if(earned(t)<required(t)||read(key)===true)return false;
+  if(read(key)===true||earned(t)<required(t))return false;
   write(key,true);return true
  }
  function giftRow(t,award=false){
-  const {id,model,paper}=PondPrizes[t],left=required(t)-earned(t),ok=left<=0;
-  const label=t===finale?'全通纪念':award?'新花纸':B.stamp[t];
+  const {id,model,paper,through,chapter}=PondPrizes[t];
+  const left=required(t)-earned(t),ok=read('gift.'+id)===true||left<=0;
+  const label=through?(t===finale?'全部 ':'前 ')+through+' 关':award?'新花纸':B.stamp[chapter];
   const tag=ok?'a':'div',url='fold.html?model='+id+'&amp;paper='+id+'#finish';
   return '<'+tag+' class="stock"'+(ok?' href="'+url+'"':'')+' data-gift="'+id+'">'+
    '<canvas width="126" height="126" aria-hidden="true"></canvas>'+
    '<span><small>'+label+' · '+model+'</small><b>'+paper+'</b></span>'+
-   (ok?'<span>去试纸 '+icon('turn')+'</span>':'<span>还差 '+left+(t===finale?' 关':' 朵')+'</span>')+'</'+tag+'>'
+   (ok?'<span>去试纸 '+icon('turn')+'</span>':'<span>还差 '+left+(through?' 关':' 朵')+'</span>')+'</'+tag+'>'
  }
  function papers(){
-  popup('<h2 id="caption">我的花纸</h2><p>同章两朵金荷花，换一张花纸。主线全通再送雷翼龙花纸，看过答案也算。</p>'+
+  popup('<h2 id="caption">我的花纸</h2><p>前三章各摘两朵金荷花，换对应花纸。<br>看过答案也能领通关花纸。</p>'+
    PondPrizes.map((_,i)=>giftRow(i)).join('')+
    '<div class="popact"><button class="primary" id="return-chapters">'+icon('map')+'回到选关</button></div>',
    {'return-chapters':atlas})
@@ -3243,27 +3815,54 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
   const earned=flowers.filter(Boolean).length;
   const day=B.dayNumber(),record=read('best.daily.'+day),gold=read('gold.daily.'+day)===true;
   const today=Number.isSafeInteger(record)&&record>0?'今日 '+record+' 折'+(gold?'<small>金荷花</small>':' ✓'):(read('at.daily.'+day)?.length?'继续今日':'每日一折');
+  const chapters=B.stamp.map((label,k)=>{
+   const start=B.starts[k],end=B.starts[k+1]??PondLevels.length;
+   const count=best.slice(start,end).filter(Boolean).length,length=end-start;
+   const tab='<button data-chapter="'+k+'" aria-controls="page-'+k+'"><b>'+label+'</b>'+
+    '<small>'+(count===length?'已过':count+' / '+length)+'</small></button>';
+   const tiles=PondLevels.slice(start,end).map((l,j)=>{
+    const i=start+j,perfect=flowers[i],active=mode==='story'&&index===i;
+    const record=perfect?'金荷花':best[i]?'已过 '+best[i]+' 折':read('at.story.'+i)?.length?'未完成':'';
+    const info=num(i+1)+' '+l.name+'，最少 '+l.par+' 折'+(record?'，'+record:'');
+    return '<button data-level="'+i+'" data-sky="'+k+'"'+(best[i]?' data-done':'')+
+     (perfect?' data-gold':'')+' aria-current="'+active+'" aria-label="'+info+'" title="'+info+'">'+
+     '<span>'+num(i+1)+(perfect?icon('flower'):best[i]?'<i>✓</i>':'')+'</span><b>'+l.name+'</b>'+
+     '<small>'+(record==='未完成'?'继续':l.par+' 折')+'</small></button>'
+   }).join('');
+   const page='<section class="chapter" id="page-'+k+'" aria-label="'+label+'" hidden>'+
+    '<h3>'+B.subtitle[k]+'<small>'+num(start+1)+' – '+num(end)+'</small></h3>'+
+    '<div class="stages" data-size="'+length+'">'+tiles+'</div></section>';
+   return {tab,page}
+  });
   popup('<h2 id="caption">折塘路线</h2><p class="soft">已过 '+best.filter(Boolean).length+' / '+PondLevels.length+' 关　·　主线金荷花 '+earned+' 朵</p>'+
-   '<div id="chapters">'+PondLevels.map((l,i)=>{
-    const perfect=flowers[i];
-    return '<button data-level="'+i+'" data-sky="'+B.theme(i)+'"'+(best[i]?' data-done':'')+
-     (perfect?' data-gold':'')+' aria-current="'+(mode==='story'&&index===i)+'" title="'+l.name+' · 最少 '+l.par+' 折">'+
-     '<span>'+num(i+1)+(perfect?icon('flower'):best[i]?' ✓':'')+'</span><small>'+l.name+'</small></button>'
-   }).join('')+'</div><p class="soft">不看答案，用最少折数到家，就能摘到金荷花。</p>'+
+   '<div id="route"><div id="volumes" role="group" aria-label="章节">'+chapters.map(c=>c.tab).join('')+'</div>'+
+   '<div id="chapters">'+chapters.map(c=>c.page).join('')+'</div></div>'+
+   '<p class="soft">独立用最少折数到家，摘得金荷花。</p>'+
    '<div class="popact atlas-actions"><button id="today">'+today+'</button><button id="input-code">输入题码</button><button class="primary" id="papers">我的花纸</button></div>',
    {today:()=>{const day=B.dayNumber();load(B.daily(day),'daily',day,true)},'input-code':importPuzzle,papers});
-  for(const b of $('chapters').children)b.onclick=()=>{dialog.close();story(+b.dataset.level)}
+  const tabs=Array.from($('volumes').children);
+  function select(k){
+   tabs.forEach((b,j)=>{
+    b.setAttribute('aria-pressed',String(j===k));
+    $('page-'+j).hidden=j!==k
+   })
+  }
+  for(const [k,b] of tabs.entries())b.onclick=()=>select(k);
+  for(const b of $('chapters').querySelectorAll('[data-level]'))b.onclick=()=>{dialog.close();story(+b.dataset.level)};
+  const saved=read('chapter');
+  select(mode==='story'?B.theme(index):Number.isInteger(saved)&&PondLevels[saved]?B.theme(saved):0)
  }
  function help(){
   if(anim)return;
   if(competing())return match.rules();
   popup('<h2 id="caption">怎样回家</h2>'+
-   '<p>拖一只蛙到白圈里再松手，整片纸就会沿虚线折起。纸面展开后，蛙留在新叶上。</p>'+
+   '<p>按住纸蛙看白圈，拖到落点，金色短弧亮起时松手。拖回原处可以取消。</p>'+
+   '<p>单手够不着？先点纸蛙，再点白圈就能跳。想先看看折痕，可以直接点一片叶子，再点一次确认。</p>'+
    '<p>也可以拉纸边的白杠，或斜拉金色纸角。拉到菱形标记再松手，拉回原处可以取消。</p>'+
    '<div class="row"><canvas id="h-frog" width="100" height="100"></canvas><p>同侧的蛙一起跳。每片叶只能站一只，不能落水。</p></div>'+
    '<div class="row"><canvas id="h-light" width="100" height="100"></canvas><p>先接齐萤火，再让每只蛙停在一朵荷花上。</p></div>'+
    '<div class="row"><canvas id="h-leaf" width="100" height="100"></canvas><p>褐色裂叶只能用一次。蛙离开后叶子就沉了。</p></div>'+
-   '<p class="soft">按住蛙查看落点。点一下叶子看折痕，再点一次确认。方向键选折痕，回车折叠，Z 撤回。第 12 关起还能斜折。</p>'+
+   '<p class="soft">方向键选折痕，回车折叠，Z 撤回。带金色纸角的关卡还能斜折。</p>'+
    '<p class="soft">用最少折数到家可获金荷花。主动看答案的这一局只记通关。看思路或撤回不影响奖励，重来可以再挑战。</p>'+
    '<div class="popact"><button id="ok" class="primary">知道了</button></div>',{ok:()=>{}});
   tiny($('h-frog'),'frog');tiny($('h-light'),'light');tiny($('h-leaf'),'fragile')
@@ -3274,23 +3873,27 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
  function result(){
   if(competing())return match.showResult(state);
   const gold=!assisted&&history.length===level.par,last=index===PondLevels.length-1;
-  const next=mode==='story'&&!last&&!newPapers.includes(finale);
-  const action=next?'下一关':mode==='story'?'每日一折':assisted?'分享题目':level.rival?'回敬朋友':'挑战朋友';
+  const nextIndex=last?PondLevels.findIndex((_,i)=>!read('best.story.'+i)):index+1;
+  const complete=finale>=0&&newPapers.includes(finale);
+  const next=mode==='story'&&nextIndex>=0&&!complete;
+  const action=next?(last?'去第 '+(nextIndex+1)+' 关':'下一关'):mode==='story'?'每日一折':assisted?'分享题目':level.rival?'回敬朋友':'挑战朋友';
   const gap=level.rival?.length-history.length;
   const compare=level.rival?'<div class="race-result">我 '+history.length+' 折　·　朋友 '+level.rival.length+' 折</div>':'';
   const verdict=assisted?'已看答案，本次只对照路线。':gap===0?'这回打平了。':gap>0?'你省下了 '+gap+' 折。':'再少用 '+(-gap)+' 折就能追平。';
-  const body=newPapers.includes(finale)?'主线 '+PondLevels.length+' 关全部完成！收下雷翼龙的纪念花纸。':
+  const body=complete?'主线 '+PondLevels.length+' 关全部完成！把这张纪念花纸折成一只会跳的纸蛙吧。':
+   newPapers.some(t=>PondPrizes[t].id==='stormdragon')?'前 16 关全通，领取雷翼龙花纸！':
    level.rival?verdict:gold?(level.lights.length?'收齐了萤火，也找到了最短路线。':'每一折都恰到好处。'):
    assisted?'试着不看答案，用 '+level.par+' 折回家。':'还可以少用 '+(history.length-level.par)+' 折，试试另一条路。';
   const extra=level.rival?'<button class="race-link" id="compare">'+icon('map')+'对照两条折法</button>':
    mode==='story'?'<button class="race-link" id="invite">'+icon('copy')+(assisted?'分享题目':'发起折数挑战')+'</button>':'';
-  const prize=newPapers.length?newPapers.map(t=>giftRow(t,true)).join(''):mode==='story'&&gold&&earned(theme)===1?
-   '<p class="soft">本章再过一关拿金荷花，解锁「'+PondPrizes[theme].paper+'」。</p>':'';
+  const gift=PondPrizes.findIndex(p=>p.chapter===theme);
+  const prize=newPapers.length?newPapers.map(t=>giftRow(t,true)).join(''):mode==='story'&&gold&&gift>=0&&earned(gift)===1?
+   '<p class="soft">本章再摘一朵金荷花，解锁「'+PondPrizes[gift].paper+'」。</p>':'';
   popup('<div class="win"><canvas width="320" height="280" id="result"></canvas><p class="eyebrow">'+level.name+' · '+history.length+' 折</p>'+
    '<h2 id="caption">'+(gold?prizeTitle():'纸蛙到家了')+'</h2>'+
    compare+'<p>'+body+'</p>'+
    prize+'<div class="popact"><button id="replay">'+icon('again')+'再来一局</button><button class="primary" id="next">'+action+icon('turn')+'</button></div>'+extra+'</div>',
-   {replay:restart,next:next?()=>story(index+1):mode==='story'?daily:()=>share(level,true)});
+   {replay:restart,next:next?()=>story(nextIndex):mode==='story'?daily:()=>share(level,true)});
   if($('invite'))$('invite').onclick=()=>share(level,true);
   if($('compare'))$('compare').onclick=()=>comparePondRoutes({$,popup,dialog,level,mine:history,theme,back:result,reduce:pref});
   const ctx=$('result').getContext('2d');
@@ -3426,7 +4029,7 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
   duel:match.setup,'choose-match':match.setup,opponent:match.setup,'leave-match':leaveMatch,
   'confirm-match':confirmMatch,'match-rule':match.rules,
   'paint-undo':unpaint,settings:options,leave:leaveStudio,test:()=>tryPuzzle(),share:()=>tryPuzzle(true),read:importPuzzle})){
-  $(id).onclick=()=>{if(!anim&&!grip)handler()}
+  $(id).onclick=()=>{if(!grip&&readyForInput())handler()}
  }
  window.addEventListener('resize',()=>{cancel();board.resize();redraw()});
  window.addEventListener('blur',cancel);
@@ -3435,6 +4038,7 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
  // Opening a second invitation in this tab only changes the fragment.
  // In that case the browser keeps the previous document alive.
  window.addEventListener('hashchange',()=>{
+  if(linkedStage())return;
   if(!location.hash.startsWith('#pond='))return;
   const letter=readLetter(location.hash.slice(6));
   if(letter.why){
@@ -3445,11 +4049,19 @@ function comparePondRoutes({$,popup,dialog,level,mine,theme,back,reduce}){
   openLetter(letter.level)
  });
  PondPrizes.forEach((_,t)=>unlock(t));
+ if(linkedStage())return;
  const chapter=read('chapter'),link=location.hash.startsWith('#pond=');
  const custom=link&&readLetter(location.hash.slice(6));
  if(custom?.level)openLetter(custom.level);
  else{
-  story(Number.isInteger(chapter)&&PondLevels[chapter]?chapter:0);
+  let resume=Number.isInteger(chapter)&&PondLevels[chapter]?chapter:0;
+  // Version 1 stopped the bookmark at 16, including after the last win.
+  // Continue on the next page only if that old campaign was completed
+  // and no replay is in progress. Never overwrite a suspended fold.
+  if(!read('extended')&&resume===15&&read('gift.stormdragon')===true&&
+   !read('at.story.15')?.length&&!read('aided.story.15')&&!read('best.story.16'))resume=16;
+  if(!read('extended'))write('extended',true);
+  story(resume);
   if(location.hash==='#duel'){
    try{window.history.replaceState(null,'',location.href.split('#')[0])}catch{}
    match.setup()

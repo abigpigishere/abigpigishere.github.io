@@ -5602,7 +5602,8 @@ const PrizePaper=(()=>{
   dragonfly:['晨荷凝露','#a7efcc','#136d62','#105662','#ffe79f'],
   starbox:['晚渡绯霞','#ff9980','#b43856','#5d315b','#ffdf92'],
   phoenix:['月塘星羽','#91e8e5','#414593','#172957','#ffe993'],
-  stormdragon:['赤焰金鳞','#ff7841','#a21237','#471233','#ffdb7b']
+  stormdragon:['赤焰金鳞','#ff7841','#a21237','#471233','#ffdb7b'],
+  frog:['归潮金帆','#64e2dc','#1361a0','#0f4168','#ffdc76']
  };
  const pi=Math.PI,signs=[-1,1];
  function grad(g,...inks){
@@ -5786,7 +5787,72 @@ const PrizePaper=(()=>{
   });
   c.restore()
  }
- const prints={dragonfly,starbox,phoenix};
+ function boat(c,x,y,width,gold){
+  c.save();c.translate(x,y);c.scale(width/40,width/40);
+  dot(c,-6,-5,10.2,grad(c.createLinearGradient(-5,-14,-4,6),'#ff874a','#ffbb55'));
+  path(c,'#fff3c2',1,1,-16,1,7);
+  path(c,'#ff623c',0,1,-17,11,-15,1,-12);
+  path(c,'#fff9de',0,-1,-13,-1,5,-14,5);
+  path(c,gold,0,-1,-13,-6,3,-14,5);
+  path(c,gold,0,3,-9,15,5,3,5);
+  path(c,'#ffa43d',0,3,-9,6,3,15,5);
+  path(c,'#ff7643',0,-19,6,-2,8,19,6,12,12,-11,12);
+  path(c,'#ffdc73',0,-19,6,-2,8,-11,12);
+  path(c,'#fffece',.85,-17,6,-2,8,17,6);
+  path(c,'#edffed',0,-20,13,-8,12,19,13,4,14);
+  path(c,gold,0,-10,15,12,15,2,16);c.restore()
+ }
+ function frog(c,back,hi,lo,reverse,gold){
+  if(!back){
+   c.fillStyle=grad(c.createLinearGradient(0,-400,0,41),hi,'#bcebdc','#fff0c9');
+   c.fillRect(-400,-400,800,441);
+   path(c,'#e6aa92',0,-400,52,-400,-35,-302,-61,-171,7,-130,-16,18,32,210,-47,245,-25,400,-93,400,52);
+   path(c,'#8b9ab0',0,-400,50,-400,-14,-262,24,-235,13,-99,40,184,30,326,-28,400,-3,400,50);
+   path(c,'#627f99',0,184,30,326,-28,288,30);
+   c.fillStyle=grad(c.createLinearGradient(0,40,0,400),'#49bcc5',lo,reverse);c.fillRect(-400,40,800,360);
+   for(const k of signs){
+    for(const r of [109,120,147,208,219])arc(c,k*293,470,r,r===120?gold:'#94eaed77',2.4);
+    for(const [x,y,len] of [[61,59,178],[222,74,145],[53,98,114],[96,141,90],[52,164,62],[29,190,56],[78,218,40]])
+     path(c,'#fff0afab',0,k*x,y,k*(x+len*.4),y-3,k*(x+len),y,k*(x+len*.22),y+2)
+   }
+   for(const [x,y,r] of [[-264,-191,45],[-166,-244,21],[214,-132,28]]){
+    path(c,lo,0,x-r,y-r*.36,x-r*.29,y-r*.28,x,y,x+r*.31,y-r*.28,x+r,y-r*.36,x,y+r*.15)
+   }
+   boat(c,0,9,274,gold);return
+  }
+  c.fillStyle=grad(c.createLinearGradient(0,-400,0,400),reverse,lo,hi,lo,reverse);
+  c.fillRect(-400,-400,800,800);
+  for(const k of signs)for(const j of signs){
+   const x=200*k,y=200*j;
+   for(const r of [119,127,142,168,207,211,246]){
+    arc(c,x,y,r,r===127||r===207?gold:'#fff9db70',r===127?3:1.4)
+   }
+   for(const s of signs){
+    star(c,x+s*109,y-68,8,'#fff7bf');star(c,x+s*91,y-62,3,gold)
+   }
+  }
+  // The head is made from two 22.5-degree sectors of the upper-left
+  // quadrant. Print one half of the smile and the sail on each flap.
+  const q=Math.SQRT1_2;
+  for(const k of signs){
+   c.save();c.transform(-q,-k*q,-k*q,q,-200,-200);
+   c.beginPath();c.moveTo(-k*2,-5);c.lineTo(k*85,202);c.lineTo(-k*2,202);c.clip();
+   c.fillStyle=grad(c.createLinearGradient(0,0,0,201),lo,'#36bcd3',hi,'#c1f5d8','#289cc4',lo,reverse);
+   c.fillRect(-86,-6,172,209);
+   const x=19.6*k;
+   dot(c,x,80,12.1,'#fff7db');dot(c,x,80,9.05,'#102441');
+   dot(c,x-2.7,76.6,3.05,'#fffefa');dot(c,x+3.9,82.5,1.18,hi);
+   c.beginPath();c.ellipse(k*27,96,6.8,3.4,-k*.13,0,2*pi);c.fillStyle='#ff8981';c.fill();
+   c.beginPath();c.moveTo(-11,93);c.quadraticCurveTo(0,99,11,93);
+   c.bezierCurveTo(9,108,-9,108,-11,93);c.fillStyle='#133049';c.fill();
+   c.beginPath();c.moveTo(-6,101);c.quadraticCurveTo(0,96,6,101);c.quadraticCurveTo(0,107,-6,101);
+   c.fillStyle='#ff8680';c.fill();
+   boat(c,0,151,75,gold);star(c,k*33,138,4.5,gold);
+   for(const y of [178,185,191])path(c,y===185?gold:hi,1.5,-88,y,-32,y+4,0,y,32,y+4,88,y);
+   c.restore()
+  }
+ }
+ const prints={dragonfly,starbox,phoenix,frog};
  function paint(c,model,back){
   const id=model.id||model.print;
   if(!palettes[id])return;
@@ -5813,6 +5879,9 @@ const PrizePaper=(()=>{
    c.fillStyle=grad(c.createLinearGradient(0,0,30,48),reverse,lo,'#dc3724');c.fillRect(0,0,42,42);
    c.save();c.translate(21,21);c.rotate(pi/2);c.scale(.68,.68);scales(c,'#ffbd7a90');c.restore();
    c.save();c.translate(21,21);flame(c,gold);c.restore();star(c,34,8,3.8,gold)
+  }else if(id==='frog'){
+   c.fillStyle=grad(c.createLinearGradient(0,0,0,42),hi,lo,reverse);c.fillRect(0,0,42,42);
+   boat(c,21,21,37,gold);star(c,33,10,3.3,'#fffcd4')
   }else{
    c.fillStyle=grad(c.createLinearGradient(9,7,22,46),reverse,lo,'#895ccb');c.fillRect(0,0,42,42);
    c.save();c.translate(15.8,15.7);c.scale(.46,.46);c.rotate(-.44);moon(c,gold);c.restore();
