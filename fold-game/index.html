@@ -310,6 +310,143 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  .scene{width:33vw}
  .rank small{letter-spacing:-.04em}
 }
+/* A stitched-in bookmark. Keep the existing shelves and the new register separate. */
+.albumOpen>:is(#pond-invite,.bar,#gallery,#guide,#browse,#empty){display:none}
+#albumDock,.albumTitleLine,.albumTools,.albumTools>div,.albumTools label,.playerActions,.entryActions{
+ display:flex;align-items:center;gap:10px
+}
+#albumDock{
+ font-size:14px;color:var(--deep);margin-top:14px;border-block:1px solid var(--rule);
+ background:linear-gradient(95deg,#fffcf5b0,transparent 65%);padding-inline:9px
+}
+#albumDock a,#managePlayers{gap:8px;min-height:44px}
+#openAlbum,#leaveAlbum{font:700 18px var(--serif)}
+#openAlbum svg{width:27px;height:27px;stroke:none}
+#albumCount{font:600 14px 'Times New Roman',serif;color:var(--rust)}
+#resumeFold{color:var(--jade);margin-left:auto;font-weight:600}
+#managePlayers{max-width:48%;margin-left:auto;font-size:13px}
+#albumName{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+#managePlayers span:last-child{color:var(--soft);font-size:12px}
+#myAlbum{padding:28px 0}
+.albumTitleLine{justify-content:space-between}
+#albumTitle{font-size:30px}
+#stampTotal,#themeProgress{color:var(--rust);font-size:14px}
+.albumNote,#albumResult,#themeMessage{font-size:14px;color:var(--soft);margin:10px 0}
+#albumTheme{
+ margin:20px 0;padding:18px 24px;background:var(--fibres),linear-gradient(120deg,#fff9e9,#f4eed8 33%,#faf5e8 75%,#f0eed6);
+ border:1px solid var(--rule);border-left:7px double #a06938aa;
+ box-shadow:inset 0 0 0 4px var(--paper),0 4px 0 -2px var(--paper),0 5px 0 -2px var(--rule),0 8px 14px -8px #47381744
+}
+#albumTheme h3{display:flex;align-items:center;gap:10px;font-size:22px}
+#albumTheme h3::before{
+ content:"壹";font:700 15px/27px var(--serif);width:24px;text-align:center;
+ color:var(--paper);background:var(--seal);clip-path:var(--fold)
+}
+#themeItems,#albumList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#themeItems{margin:14px 0 0}
+.albumSlot a{
+ display:grid;grid-template-columns:48% minmax(0,1fr);grid-template-rows:1fr 1fr;column-gap:14px;
+ background:var(--paper);padding:5px;box-shadow:0 1px 4px #62481e26;border:1px solid var(--rule)
+}
+.albumSlot b{align-self:end;font:700 21px/1.5 var(--serif)}
+.albumSlot small{align-self:start;color:var(--jade);font-size:14px;font-weight:600}
+.albumSlot button{min-height:42px;width:100%;font-size:13px;color:var(--deep)}
+.albumSlot button[aria-pressed=true]{color:var(--rust);font-weight:600}
+.albumCover a{border-color:#b77931;box-shadow:inset 0 0 0 3px #f3d49b99}
+#themeMessage{margin-bottom:0}
+.albumArt{position:relative;overflow:hidden;display:block;grid-row:1/-1;aspect-ratio:1.3}
+.albumStamp{
+ position:absolute;right:6px;bottom:6px;transform:rotate(-6deg);padding:4px;
+ font:700 15px/1 var(--serif);letter-spacing:.04em;color:var(--rust);background:#fff6dff0;
+ border:3px double #bd3e28;border-radius:4px;pointer-events:none
+}
+.albumRibbon{position:absolute;top:3px;left:0;background:var(--rust);color:var(--paper);padding:2px 8px;font-size:12px}
+.albumDraft{position:absolute;bottom:6px;left:6px;background:var(--jade);color:var(--paper);font-size:12px;padding:3px 7px;clip-path:var(--fold)}
+.albumTools{justify-content:space-between;margin:26px 0 18px}
+.albumTools>div{gap:4px}
+.albumTools button,.entryActions a,.playerActions button{
+ font-weight:600;font-size:14px;padding:0 15px;gap:6px;min-height:42px;color:var(--deep);border-radius:4px
+}
+.albumTools [aria-pressed=true],.entryActions a:first-child,#addPlayer{background:var(--jade);color:var(--paper);clip-path:var(--fold)}
+.albumTools label,#playerName{background:var(--paper);border:1px solid #9f875e94;border-radius:4px;padding:0 12px}
+.albumTools label{gap:7px;color:var(--soft);width:min(100%,290px)}
+.albumTools input,#playerName{min-height:42px;font:inherit;font-size:16px;color:var(--ink);min-width:0;width:100%}
+.albumTools input{background:none;border:none;outline:none}
+.albumTools label:focus-within,#playerName:focus-visible{outline:2px solid var(--jade)}
+.albumEntry{display:grid;grid-template-columns:40% 1fr;align-items:center;gap:14px;padding:8px;background:var(--fibres),var(--paper);border:1px solid var(--rule);border-radius:5px}
+.albumEntry .albumArt{aspect-ratio:1}
+.entryDetail h3{font-size:19px}
+.entryDetail small{font-size:13px;color:var(--soft);display:block;line-height:1.65}
+.entryDetail .albumWarn,#playerError{color:var(--rust)}
+.entryActions{gap:3px;margin-top:5px;flex-wrap:wrap}
+.entryActions a{padding-inline:10px;font-size:13px;justify-content:center}
+#playersDialog{
+ color:var(--ink);background:var(--fibres),var(--paper);padding:20px 24px 26px;
+ border:1px solid var(--rule);box-shadow:0 10px 40px #19382c50;width:min(420px,94vw);
+ max-height:90vh;max-height:90dvh;border-radius:6px
+}
+#playersDialog::backdrop{background:#19382c80}
+#closePlayers{width:42px;height:42px}
+#playerNames{max-height:25vh;overflow:auto;border-block:1px solid var(--rule);margin:16px 0}
+#playerNames button{width:100%;min-height:44px;justify-content:space-between;padding:8px;white-space:normal;overflow-wrap:anywhere;text-align:left}
+#playerNames small{font-weight:400;flex-shrink:0;padding-left:10px}
+#playerNames [aria-pressed=true]{color:var(--jade);background:#1c867117;font-weight:600}
+#playerLabel{display:block;margin-bottom:7px}
+.playerActions{justify-content:space-between}
+#playerError{margin:8px 0;font-size:13px}
+@media(hover:hover){
+ #albumDock a:hover,#managePlayers:hover,.albumSlot a:hover,.albumSlot button:hover{color:var(--rust)}
+ .albumSlot a:hover img,.albumEntry .albumArt:hover img{transform:scale(1.04)}
+ #playerNames button:hover,.albumTools button[aria-pressed=false]:hover,.entryActions a+a:hover{background:#e0ebdd}
+}
+@media(max-width:1080px){
+ #albumList{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #themeItems{gap:10px}
+ .albumSlot a{column-gap:9px}
+ .albumSlot b{font-size:18px}
+}
+@media(max-width:780px){
+ .albumSlot a{display:flex;flex-direction:column;gap:3px}
+ .albumSlot :is(b,small){align-self:center}
+ .albumSlot b{font-size:16px}
+ .albumSlot small{font-size:12px}
+ .albumArt{width:100%;aspect-ratio:1.18}
+ .albumEntry{gap:10px}
+ .entryActions a{padding-inline:6px}
+ #albumTheme{padding:14px 12px}
+ .albumTools{flex-wrap:wrap}
+ .albumTools label{flex:1 1 190px}
+ #albumDock{flex-wrap:wrap;gap:0 8px;margin-top:10px}
+ #resumeFold{order:3;width:100%;justify-content:center;border-top:1px dashed var(--rule)}
+}
+@media(max-width:665px){
+ #albumList{grid-template-columns:1fr;gap:12px}
+ #myAlbum{padding-top:18px}
+ #albumTitle{font-size:23px}
+ #albumTheme h3{font-size:19px}
+ #albumTheme{margin:14px 0}
+ .albumNote,#themeMessage,#stampTotal,#themeProgress{font-size:13px}
+ #themeItems{gap:6px}
+ .albumSlot a{padding:3px 3px 6px}
+ .albumSlot b{font-size:15px}
+ .albumSlot .albumArt{aspect-ratio:1}
+ .albumStamp{font-size:13px}
+ .albumSlot .albumStamp{font-size:12px;bottom:3px;right:3px;padding:2px;border-width:1px}
+ .albumTools{margin:20px 0 14px}
+ .albumTools>div{flex:1 0 100%}
+ .albumTools button{flex:1;padding-inline:0;gap:4px;font-size:13px}
+ .albumEntry{grid-template-columns:min(37%,135px) 1fr}
+ .entryActions a{padding-inline:10px}
+ #albumDock{padding-inline:2px}
+ #openAlbum,#leaveAlbum{font-size:16px}
+ #managePlayers{max-width:43%;gap:4px}
+ #openAlbum{gap:5px}
+ #openAlbum svg{width:23px}
+ #albumCount{font-size:13px}
+ #playersDialog{padding:14px 15px 20px}
+ .playerActions button{padding-inline:10px}
+}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 [data-music][aria-pressed=true] .slash{display:none}[data-music][aria-pressed=false]{opacity:.68}</style></head>
 <body>
@@ -467,7 +604,65 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20a7 6 0 0 1 14 0zm14-16a4 4 0 0 1 0 8m2 2q4 1 4 6h-3"/></svg>双人抢萤
  </a>
 </div>
-<div class="bar">
+ <div id="albumDock">
+  <a id="openAlbum" href="#album">
+   <svg aria-hidden="true" viewBox="0 0 32 30">
+    <path fill="#206e62" d="M2 5 26 1v23L2 28Z"/>
+    <path fill="#f2dfb1" d="M3 7 26 2l4 3v21L5 29l-2-2Z"/>
+    <path fill="#fff5cf" d="M3 7 27 3l2 2L5 9Z"/>
+    <path fill="#c9452f" d="m5 8 24-3v21L5 29Z"/>
+    <path fill="#9b3424" d="M2 5 5 8v21l-3-3Z"/>
+    <path fill="#fff3d1" d="m10 12 14-2v6l-14 2Z"/>
+    <path stroke="#b84a31" stroke-width="1.25" d="m13 14 8-1"/>
+   </svg>
+   我的折纸册 <span id="albumCount"></span>
+  </a>
+  <a href="#featured" id="leaveAlbum" hidden>‹　回作品集</a>
+  <a id="resumeFold" hidden></a>
+  <button type="button" id="managePlayers" aria-haspopup="dialog">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0Z"/></svg>
+   <span id="albumName"></span><span>切换玩家</span>
+  </button>
+ </div>
+ <div id="myAlbum" hidden aria-labelledby="albumTitle">
+  <div class="albumTitleLine">
+   <h2 id="albumTitle">我的折纸册</h2><span id="stampTotal"></span>
+  </div>
+  <p class="albumNote">亲手折完就能盖章，使用提示也可以。预览不算完成。记录只保存在此浏览器，清除网站数据后会丢失。</p>
+  <div id="albumTheme">
+   <div class="albumTitleLine">
+    <h3>课间玩具</h3><span id="themeProgress"></span>
+   </div>
+   <div id="themeItems"></div>
+   <p id="themeMessage" role="status"></p>
+  </div>
+  <div class="albumTools">
+   <div role="group" aria-label="按进度筛选">
+    <button type="button" data-page="owned">已完成 <span></span></button>
+    <button type="button" data-page="drafts">进行中 <span></span></button>
+    <button type="button" data-page="all">全部 <span></span></button>
+   </div>
+   <label><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="albumSearch" placeholder="搜索作品" aria-label="搜索作品" maxlength="40"></label>
+  </div>
+  <p id="albumResult" role="status"></p>
+  <div id="albumList"></div>
+ </div>
+ <dialog id="playersDialog" aria-labelledby="playersTitle">
+  <div class="albumTitleLine">
+   <h2 id="playersTitle">切换玩家</h2>
+   <button type="button" id="closePlayers" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+  </div>
+  <p class="albumNote">同一浏览器里的每位玩家各有一本折纸册。这里不设密码，请用昵称。</p>
+  <div id="playerNames"></div>
+  <label for="playerName" id="playerLabel">玩家昵称</label>
+  <input type="text" id="playerName" autocomplete="off" maxlength="24" placeholder="输入 1 至 12 个字">
+  <p role="alert" id="playerError"></p>
+  <div class="playerActions">
+   <button type="button" id="renamePlayer">给当前玩家改名</button>
+   <button type="button" id="addPlayer">新增玩家</button>
+  </div>
+ </dialog>
+ <div class="bar">
  <div class="topics" role="group" aria-label="按题材找作品"><button data-category="featured" aria-pressed="true"><svg aria-hidden="true"><use href="#icon-featured"/></svg><span>精选</span></button>
 <button data-category="new" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-new"/></svg><span>新作</span></button>
 <button data-category="master" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-master"/></svg><span>挑战</span></button>
@@ -2100,6 +2295,7 @@ function choose(group,difficulty){
  location.hash=parts.join('/')||'all'
 }
 function filter(){
+ if(location.hash==='#album')return;
  // Keep the original #easy and #complex links alongside #animals/easy.
  const parts=location.hash.slice(1).split('/');
  const key=parts[0]==='classic'?'objects':['easy','complex'].includes(parts[0])?'all':parts[0];
@@ -2159,7 +2355,10 @@ function filter(){
   reset.textContent='查看全部'+name
  }
 }
-for(const button of topics)button.onclick=()=>choose(button.dataset.category,level);
+for(const button of topics)button.onclick=()=>{
+ const next=button.dataset.category;
+ choose(next,next==='master'&&category!==next&&level==='easy'?'all':level)
+};
 browse.onclick=()=>{
  choose('all',level);
  topics.find(b=>b.dataset.category==='all').focus();
@@ -2167,6 +2366,404 @@ browse.onclick=()=>{
 };
 for(const button of levels)button.onclick=()=>choose(category,button.dataset.filter);
 reset.onclick=()=>{choose(category,'all');levels[0].focus()};
-addEventListener('hashchange',filter);filter()
+addEventListener('hashchange',filter);filter();
+// One entry per player and model. Never write the whole album on a drag.
+// A completion and removal of its draft share a single storage write.
+const PaperAlbum=(()=>{
+ const prefix='fold-game.album.1.',indexKey=prefix+'players';
+ const theme=['pinwheel','plane','fortune'];
+ const initial={active:'me',players:[{id:'me',name:'我'}]};
+ const nameOK=name=>typeof name==='string'&&name.trim()&&[...name].length<=12&&!/[\x00-\x1f\x7f]/.test(name);
+ const validIndex=x=>Array.isArray(x?.players)&&x.players.every(p=>p&&nameOK(p.name)&&
+  typeof p.id==='string'&&/^[a-z0-9-]+$/.test(p.id))&&x.players.some(p=>p.id===x.active);
+ const stamp=v=>Number.isSafeInteger(v)&&v>0&&v<8640000000000000;
+ const range=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max;
+
+ function open(recipes,storage,report=()=>{}){
+  let error='',blocked=false;
+  function fail(message){
+   error=message;return false
+  }
+  function warn(message){
+   report(message);return fail(message)
+  }
+  function read(key,fallback){
+   if(!storage)return fallback;
+   try{
+    const value=storage.getItem(key);
+    return value===null?fallback:JSON.parse(value)
+   }catch{
+    warn('本地记录暂时无法读取，原记录未覆盖。');
+    return null
+   }
+  }
+  function directory(){
+   const data=read(indexKey,initial);
+   if(validIndex(data))return data;
+   blocked=true;warn('玩家资料无法读取，暂时不能保存。');return initial
+  }
+  function write(key,value){
+   if(!storage||blocked)return warn('暂时无法保存，请检查浏览器的本地存储权限。');
+   try{
+    storage.setItem(key,JSON.stringify(value));
+    error='';return true
+   }catch{
+    return warn('本次未保存，请检查可用空间和浏览器存储权限。')
+   }
+  }
+  const start=directory(),player={...start.players.find(p=>p.id===start.active)};
+  const base=prefix+player.id+'.';
+  // Bind a tab to its original player. A tab left open by the previous
+  // player must never write into the player selected in another tab.
+  function current(){
+   const data=directory();
+   if(data.active!==player.id)return warn('已在其他页面切换玩家，请刷新后继续。');
+   return !blocked
+  }
+  function change(kind,value){
+   const data=directory();
+   if(!current())return false;
+   const players=data.players.map(p=>({...p}));
+   let active=player.id;
+   if(kind==='select'){
+    if(!players.some(p=>p.id===value))return fail('找不到这位玩家');
+    active=value
+   }else{
+    const name=typeof value==='string'?value.trim():'';
+    if(!nameOK(name))return fail('请输入 1 到 12 个字的昵称');
+    if(players.some(p=>p.name===name&&(kind==='create'||p.id!==active)))return fail('已有同名玩家，请换一个昵称');
+    if(kind==='create'){
+     active=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+     players.push({id:active,name})
+    }else players.find(p=>p.id===active).name=name
+   }
+   return write(indexKey,{active,players})
+  }
+  function pose(id,p,finished){
+   const [count,version]=recipes[id];
+   if(!p||!Number.isInteger(p.step)||!range(p.step,0,count)||finished!==(p.step===count))return null;
+   const {step,t,u,alpha,beta,zoom,skin}=p;
+   if(!range(t,0,1)||!range(u,0,1)||!range(alpha,-1e5,1e5)||!range(beta,-10,10)||
+      !range(zoom,.5,2.7)||!Number.isInteger(skin)||!range(skin,0,4))return null;
+   return {step,t,u,alpha,beta,zoom,skin,count,version,shown:p.shown!==false,
+    toyPose:range(p.toyPose,-1,1)?p.toyPose:0,paper:typeof p.paper==='string'?p.paper.slice(0,48):'',
+    updatedAt:stamp(p.updatedAt)?p.updatedAt:0}
+  }
+  const valid=id=>Object.prototype.hasOwnProperty.call(recipes,id);
+  // Only restoring an actual work-in-progress binds the editor. Reading a
+  // badge, checking a draft or looking up a theme must not advance its copy.
+  const editing=new Map();
+  function get(id,options){
+   const empty={draft:null,keepsake:null,draftInvalid:false};
+   if(!valid(id))return empty;
+   const row=read(base+id,{});
+   if(options?.editing)editing.set(id,{draft:row?.draft,keepsake:row?.keepsake});
+   if(!row)return empty;
+   const [count,version]=recipes[id],d=row.draft,k=row.keepsake;
+   const draft=d&&d.count===count&&d.version===version?pose(id,d,false):null;
+   const saved=stamp(k?.firstAt)?pose(id,{...k,step:count},true):null;
+   return {draft,keepsake:saved?{...saved,firstAt:k.firstAt}:null,draftInvalid:!!d&&!draft}
+  }
+  function update(kind,id,p){
+   if(!valid(id)||!current())return false;
+   const key=base+id,row=read(key,{});
+   if(!row||typeof row!=='object'||Array.isArray(row))return warn('这件作品的记录无法读取，原记录未覆盖。');
+   // Compare the relevant part, including its timestamp, with what this tab
+   // actually loaded. A second tab may edit the display without losing a draft.
+   const held=editing.get(id),part=kind==='display'?'keepsake':'draft';
+   if(held&&JSON.stringify(held[part])!==JSON.stringify(row[part]))
+    return warn('这件作品已在其他页面更新。本页未保存，请刷新后继续。');
+   const first=kind==='finish'&&!stamp(row.keepsake?.firstAt);
+   if(kind==='clear'){
+    if(!row.draft)return true;
+    delete row.draft
+   }else{
+    const record=pose(id,p,kind!=='save');
+    if(!record)return warn('当前折角无法记录，请松手后再试。');
+    record.updatedAt=Date.now();
+    if(kind==='save')row.draft=record;
+    else if(kind==='finish'){
+     if(first)row.keepsake={...record,firstAt:record.updatedAt};
+     delete row.draft
+    }else{
+     if(!stamp(row.keepsake?.firstAt))return fail('亲手折好后才能更新陈列');
+     row.keepsake={...record,firstAt:row.keepsake.firstAt}
+    }
+   }
+   if(!write(key,row))return false;
+   if(held){
+    held[part]=row[part];
+    if(first)held.keepsake=row.keepsake
+   }
+   return true
+  }
+  return {
+   player,get,players:()=>directory().players.map(p=>({...p})),
+   get error(){return error},
+   create:name=>change('create',name),select:id=>change('select',id),rename:name=>change('rename',name),
+   save:(id,p)=>update('save',id,p),clear:id=>update('clear',id),
+   finish:(id,p)=>update('finish',id,p),display:(id,p)=>update('display',id,p),
+   cover(){const id=read(base+'page-cover',null);return theme.includes(id)&&get(id).keepsake?id:null},
+   setCover(id){
+    if(!theme.includes(id)||!theme.every(x=>get(x).keepsake))return fail('集齐这一页才能选封面');
+    return current()&&write(base+'page-cover',id)
+   }
+  }
+ }
+
+ function browser(recipes){
+  let storage,timer;
+  function notify(text){
+   let tip=document.getElementById('albumWarning');
+   if(!tip){
+    tip=document.createElement('button');tip.id='albumWarning';tip.type='button';
+    tip.style.cssText='position:fixed;top:12%;left:50%;transform:translateX(-50%);max-width:90vw;width:max-content;z-index:9999;background:#743721;color:white;padding:10px 14px;border:0;border-radius:7px;white-space:normal;font:14px/1.6 sans-serif;box-shadow:0 4px 18px #5122';
+    tip.setAttribute('role','alert');tip.onclick=()=>tip.remove();document.body.appendChild(tip)
+   }
+   tip.textContent=text+'　×';clearTimeout(timer);timer=setTimeout(()=>tip.remove(),6500)
+  }
+  try{storage=window.localStorage}catch{}
+  if(!storage)notify('当前无法保存，关闭页面后进度会丢失。');
+  const album=open(recipes,storage,notify);
+  const refresh=()=>{
+   try{
+    const data=JSON.parse(storage?.getItem(indexKey)||'null')||initial;
+    if(validIndex(data)&&(data.active!==album.player.id||data.players.find(p=>p.id===data.active).name!==album.player.name))location.reload()
+   }catch{}
+  };
+  window.addEventListener('pageshow',refresh);
+  window.addEventListener('storage',e=>{if(e.key===indexKey||e.key===null)refresh()});
+  return album
+ }
+ return {theme,open,browser}
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=PaperAlbum;
+
+const album=PaperAlbum.browser({"airship":[23,"4bd250f3e3ee"],"angelfish":[6,"3beac521b394"],"bamboo":[5,"e640e79d407d"],"bat":[9,"7cebd950525b"],"bear":[7,"439904d484b9"],"bellflower":[7,"d863b5613f04"],"boat":[15,"467a1fab72c3"],"bookmark":[6,"ded4e0a79f83"],"bow":[15,"ebe0cd908ab4"],"bunny":[6,"61d192deff22"],"butterfly-plus":[17,"833c9571f96b"],"butterfly":[16,"28511d8594eb"],"camellia":[8,"d52f9191f170"],"candle":[6,"23bf06cd83b4"],"car":[7,"c5399d18cf34"],"carrot":[6,"a1f2fbea1b2e"],"castle":[22,"07198a22b8f2"],"cat":[24,"fb8ce0f094f9"],"catamaran":[5,"2cfa0e587b13"],"catface":[6,"66e0f9754615"],"chick":[7,"66ce5aad116e"],"cicada":[8,"e26dcc666f8f"],"claw":[12,"b6f8a740d3f1"],"clocktower":[22,"c8b3adb95fca"],"crab":[7,"64a3dd66ceb8"],"crane":[14,"e2437abc2f9b"],"crown":[5,"6c89d7d886d4"],"cup":[8,"aa1dceac38ad"],"daffodil":[13,"9a3c9c03297f"],"dolphin":[8,"8c756dbd8618"],"dove":[7,"4d24eae08a62"],"dragon":[14,"673123dcccc8"],"dragonboat":[23,"c7655911a8aa"],"dragonfly":[20,"d2868b956f99"],"duck":[6,"52bfaa75b4ff"],"eagle":[13,"ed831799fdba"],"egg":[5,"4af91fa1d9c4"],"elephant":[25,"3a3e349b7bd1"],"envelope":[7,"562610fa06cb"],"excavator":[22,"898d8f08cbca"],"fan":[5,"4e944fac8156"],"flamingo":[25,"b54bcd9d51dd"],"flytrap":[23,"68d7fcd7922e"],"fortune":[14,"5272d950fa2f"],"fox":[18,"8e18cdb81f9d"],"frame":[9,"133390d3da7d"],"frog":[25,"4a0a4d583c6c"],"ginkgo":[14,"012ea7b275b4"],"glider":[6,"28e06308eacd"],"goldfish":[9,"1d042428db87"],"hat":[7,"ece2e7dce053"],"heart":[9,"f5a63003a1e0"],"heartcard":[6,"82cfe572403e"],"hedgehog":[7,"3c6be23d5177"],"house":[4,"8eafd91da330"],"hummingbird":[16,"a4719123feda"],"hydrangea":[16,"2c594cd4283a"],"icecream":[7,"999b12645782"],"iris":[7,"40edc1ce01eb"],"kabuto":[10,"ba8a9f9aeef3"],"kimono":[10,"331bf554780b"],"kingfisher":[24,"6eb8226aec9b"],"kite":[7,"d62df06b19fb"],"kunpeng":[21,"6b64f82ad49a"],"lander":[21,"09abf8a9d4c2"],"lantern":[6,"488e7f6e194e"],"leaf":[6,"a21963a86de5"],"lily":[15,"2e80aa690032"],"liondance":[21,"85df315e79eb"],"lionfish":[22,"e8786fc9d1cd"],"lobster":[16,"c159b8c196ed"],"lotus":[24,"583b03f65c60"],"magnolia":[21,"2d555dcea2b7"],"mantis":[16,"592e2a692cd9"],"maple":[5,"14661ad2bd7d"],"monstera":[21,"59a34baf62cd"],"moth":[16,"518da336248c"],"mouse":[8,"ef54bba6eefe"],"mushroom":[7,"4dca6a5413e7"],"nautilus":[27,"c7fffbd23d7d"],"ninefox":[21,"8ed5fd2f3dc0"],"opera":[24,"4fbbbb2abada"],"orchid":[13,"8c0d76a9ea9e"],"owl":[7,"67526de7762e"],"pagoda":[18,"5f8379320370"],"panda":[8,"ec9b8b9f4cb1"],"parrot":[7,"efb1867e6f36"],"peacock":[16,"8b1afa987ac8"],"pelican":[23,"51b49e186f46"],"pencil":[5,"1be43eea07a1"],"penguin":[17,"f04ab565f0a8"],"peony":[25,"63abee7067f2"],"persimmon":[6,"9626d90e8277"],"phoenix":[24,"73d879824d29"],"piano":[7,"6a1190abaa73"],"pig":[6,"260dd684ac0e"],"pine":[12,"e5c5c34bc156"],"pinecone":[22,"1ff84af75288"],"pinwheel":[6,"8d79f5c196a4"],"plane":[6,"689123749abc"],"popper":[5,"d147ab389cb4"],"pterosaur":[21,"01cbca51141b"],"pumpkin":[7,"f55849b2e4a5"],"puppy":[5,"586b8c05912c"],"qilin":[24,"09e01f270a1d"],"racecar":[16,"82d78f6703b2"],"ray":[9,"a97c9e4d3267"],"robot":[14,"53c909207b7a"],"rocket":[6,"5e973f13b6b0"],"rose":[16,"acf38e3c1691"],"sailboat":[10,"6f47f6409abb"],"santahat":[5,"941972549427"],"satellite":[25,"843f4f280905"],"scorpion":[20,"ad0a293954a0"],"seahorse":[23,"177728cb00d2"],"seal":[6,"2c91a6c040cf"],"shark":[5,"56464ba93a6c"],"shirt":[8,"62d791bb9a6e"],"shuttle":[15,"c3dfe785acba"],"snake":[8,"54d87d48966b"],"sparrow":[6,"db89139457c8"],"springstrip":[4,"288ddac6bcc8"],"squid":[15,"6abdb178ab02"],"squirrel":[7,"5bd5176d6956"],"stag":[14,"a81b655c1f5a"],"stagbeetle":[15,"a8638932c0bc"],"star":[12,"aa82afc24be1"],"starbox":[17,"7e269bbfdc09"],"starship":[25,"0273925cf626"],"stegosaurus":[27,"3245bffe63cd"],"stocking":[6,"a208afd4a186"],"stormdragon":[36,"72a9b0c29313"],"strawberry":[5,"d2bc215acc8e"],"submarine":[24,"27d62a9e061a"],"succulent":[15,"5458c6d902d3"],"sunflower":[21,"09645e8beced"],"sunglasses":[8,"6e9ec13465eb"],"swallow":[6,"bf356691a812"],"swan":[11,"f6f315c63846"],"tie":[7,"25391bb81f33"],"tray":[10,"91b69ab2f89e"],"trex":[21,"1642e0159d5f"],"triceratops":[24,"3ecbc439285d"],"tulip":[4,"71a0b23c4379"],"turtle":[14,"80426fe915bf"],"wallet":[7,"ecd0ff6744a5"],"whale":[8,"4cf74b84aedb"],"windmill":[25,"72011e9fa744"],"witchhat":[6,"f738a5c52a08"],"zongzi":[5,"9d2e5562068d"]});
+// Read card labels and thumbnails from the existing catalogue. No second image
+// grid or 3D player is created until the player opens their own album.
+(()=>{
+ const get=id=>document.getElementById(id);
+ const root=get('myAlbum'),main=root.closest('main');
+ const catalog=cards.map(card=>({
+  id:card.dataset.model,name:card.querySelector('h3').textContent,
+  steps:card.querySelector('.steps').textContent,card
+ }));
+ const byId=new Map(catalog.map(item=>[item.id,item]));
+ const theme=PaperAlbum.theme.map(id=>byId.get(id));
+ const search=get('albumSearch'),filters=[...root.querySelectorAll('[data-page]')];
+ const dialog=get('playersDialog'),input=get('playerName');
+ let page='',drafts=[],owned=[];
+
+ function node(tag,cls,text){
+  const e=document.createElement(tag);
+  if(cls)e.className=cls;
+  if(text)e.textContent=text;
+  return e
+ }
+ function link(item,display=false){
+  const url=new URL(item.card.querySelector('.start').href);
+  url.search='?model='+item.id+'&from=album';
+  if(display){url.searchParams.set('display','1');url.hash='finish'}
+  return url.href
+ }
+ const progress=d=>'第 '+(d.step+1)+' / '+d.count+' 步';
+ function badge(){
+  const mark=node('span','albumStamp','亲折');
+  mark.setAttribute('aria-label','亲手折好');
+  return mark
+ }
+ function collect(){
+  for(const item of catalog){
+   const state=album.get(item.id);
+   Object.assign(item,state);
+   const {card,draft,keepsake}=item;
+   const art=card.querySelector('.art');
+   if(keepsake&&!art.querySelector('.albumStamp'))art.append(badge());
+   if(!keepsake)art.querySelector('.albumStamp')?.remove();
+   if(draft&&!art.querySelector('.albumDraft'))art.append(node('span','albumDraft','续折'));
+   if(!draft)art.querySelector('.albumDraft')?.remove()
+  }
+  drafts=catalog.filter(x=>x.draft).sort((a,b)=>b.draft.updatedAt-a.draft.updatedAt);
+  owned=catalog.filter(x=>x.keepsake).sort((a,b)=>b.keepsake.firstAt-a.keepsake.firstAt);
+  get('albumName').textContent=album.player.name;
+  get('albumCount').textContent=owned.length+' / '+catalog.length;
+  get('stampTotal').textContent='已入册 '+owned.length+' / '+catalog.length+' 件';
+  const last=drafts[0],resume=get('resumeFold');
+  resume.hidden=!last;
+  if(last){
+   resume.href=link(last);
+   resume.textContent='继续折 · '+last.name+'　'+progress(last.draft)+' ›'
+  }
+ }
+
+ function drawTheme(){
+  const full=theme.every(x=>x.keepsake);
+  const cover=full&&album.cover();
+  const count=theme.filter(x=>x.keepsake).length;
+  get('themeProgress').textContent=(full?'已集齐 ':'已收集 ')+count+' / '+theme.length;
+  const group=get('themeItems');
+  group.replaceChildren();
+  for(const item of theme){
+   const {id,name,card,keepsake,draft}=item;
+   const slot=node('div',id===cover?'albumSlot albumCover':'albumSlot');
+   const a=node('a');
+   a.href=link(item,!!keepsake);
+   const art=node('div','albumArt');
+   art.append(card.querySelector('picture').cloneNode(true));
+   if(keepsake)art.append(badge());
+   if(id===cover)art.append(node('span','albumRibbon','页封'));
+   const status=keepsake?'看收藏':draft?'继续折':'开始折';
+   a.append(art,node('b','',name),node('small','',status+' ›'));
+   slot.append(a);
+   if(full){
+    const pick=node('button','',id===cover?'已设为页封':'设为页封');
+    pick.dataset.cover=id;
+    pick.setAttribute('aria-pressed',String(id===cover));
+    pick.setAttribute('aria-label',name+' · '+pick.textContent);
+    pick.onclick=()=>{
+     if(!album.setCover(id)){get('themeMessage').textContent=album.error;return}
+     drawTheme();
+     group.querySelector('[data-cover="'+id+'"]').focus({preventScroll:true})
+    };
+    slot.append(pick)
+   }
+   group.append(slot)
+  }
+  get('albumTheme').dataset.full=String(full);
+  get('themeMessage').textContent=full?(cover?'「'+byId.get(cover).name+'」是这一页的封面。':'三枚章都集齐了！选一件做页封。'):
+   count===2?'还差一件「'+theme.find(x=>!x.keepsake).name+'」，就能自选页封。':'折好这三件，就能挑一件做页封。'
+ }
+
+ function entry(item){
+  const {id,card,name,draft,keepsake,draftInvalid}=item;
+  const row=node('div','albumEntry');
+  row.dataset.item=id;
+  const display=!!keepsake&&(page==='owned'||!draft);
+  const shot=node('a','albumArt');
+  shot.href=link(item,display);
+  shot.setAttribute('aria-label',(display?'查看收藏':draft?'继续折':'开始折')+' · '+name);
+  shot.append(card.querySelector('picture').cloneNode(true));
+  if(keepsake)shot.append(badge());
+  const detail=node('div','entryDetail');
+  detail.append(node('h3','',name));
+  if(display){
+   const date=new Date(keepsake.firstAt).toLocaleDateString('zh-CN');
+   detail.append(node('small','',date+' 初折'));
+   if(keepsake.paper)detail.append(node('small','',keepsake.paper))
+  }else{
+   detail.append(node('small','',draft?progress(draft):item.steps));
+   if(draft?.paper)detail.append(node('small','',draft.paper))
+  }
+  if(draftInvalid)detail.append(node('small','albumWarn','折法已更新，请重新开始'));
+  const actions=node('div','entryActions');
+  const start=node('a','',draft?'继续折':keepsake?'再折一次':'开始折');
+  start.href=link(item);
+  start.dataset.fold=id;
+  actions.append(start);
+  if(keepsake){
+   const show=node('a','','看收藏');
+   show.href=link(item,true);
+   show.dataset.show=id;
+   if(display)actions.prepend(show);else actions.append(show)
+  }
+  detail.append(actions);row.append(shot,detail);
+  return row
+ }
+ function drawList(){
+  const lists={owned,drafts,all:catalog};
+  const term=search.value.trim();
+  const matches=lists[page].filter(x=>x.name.includes(term));
+  for(const button of filters){
+   const key=button.dataset.page;
+   button.querySelector('span').textContent=lists[key].length;
+   button.setAttribute('aria-pressed',String(key===page))
+  }
+  get('albumResult').textContent=matches.length?'':term?'当前列表里没有找到，试试其他名称。':
+   page==='drafts'?'没有进行中的作品。折到一半松手，下次就能从这里继续。':'还没有亲手折好的作品。从上面的纸风车开始吧。';
+  get('albumList').replaceChildren(...matches.map(entry))
+ }
+ for(const button of filters)button.onclick=()=>{page=button.dataset.page;search.value='';drawList()};
+ search.oninput=drawList;
+
+ // Keep the place in a long list when the fold page links back to #album.
+ const bookmark='fold-game.album.view.'+album.player.id;
+ get('albumList').addEventListener('click',e=>{
+  const row=e.target.closest('[data-item]');
+  if(!row||!e.target.closest('a')||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  try{
+   sessionStorage.setItem(bookmark,JSON.stringify({id:row.dataset.item,page,term:search.value,y:scrollY}))
+  }catch{}
+ });
+ function readBookmark(){
+  try{
+   const state=JSON.parse(sessionStorage.getItem(bookmark));
+   sessionStorage.removeItem(bookmark);
+   if(state&&byId.has(state.id)&&filters.some(b=>b.dataset.page===state.page)&&Number.isFinite(state.y)){
+    page=state.page;
+    const item=byId.get(state.id);
+    if(page==='drafts'&&!item.draft)page=item.keepsake?'owned':'all';
+    search.value=state.term;
+    return page===state.page?state.y:0
+   }
+  }catch{}
+  return 0
+ }
+ function route(restore=false){
+  const open=location.hash==='#album';
+  const wasOpen=!root.hidden;
+  main.classList.toggle('albumOpen',open);
+  get('openAlbum').hidden=open;
+  get('leaveAlbum').hidden=!open;
+  root.hidden=!open;
+  if(open){
+   const y=wasOpen&&!restore?scrollY:readBookmark();
+   if(!page)page=owned.length?'owned':drafts.length?'drafts':'all';
+   drawTheme();drawList();
+   window.scrollTo(0,y)
+  }else{
+   get('leaveAlbum').href=location.hash||'#featured';
+   if(wasOpen){
+    get('albumList').replaceChildren();
+    get('themeItems').replaceChildren();
+    window.scrollTo(0,0)
+   }
+  }
+ }
+ function refresh(){collect();route()}
+ addEventListener('hashchange',()=>route());
+ addEventListener('pageshow',event=>{
+  if(!event.persisted)return;
+  collect();route(true)
+ });
+ let timer;
+ addEventListener('storage',()=>{clearTimeout(timer);timer=setTimeout(refresh,250)});
+ refresh();
+
+ function changePlayer(ok){
+  if(ok){dialog.close();location.reload();return}
+  get('playerError').textContent=album.error||'没有保存，请换一个昵称再试。'
+ }
+ get('managePlayers').onclick=()=>{
+  const names=get('playerNames');
+  names.replaceChildren();
+  for(const player of album.players()){
+   const current=player.id===album.player.id;
+   const choice=node('button','',player.name);
+   choice.dataset.player=player.id;
+   choice.setAttribute('aria-pressed',String(current));
+   if(current)choice.append(node('small','','当前玩家'));
+   choice.onclick=()=>current?dialog.close():changePlayer(album.select(player.id));
+   names.append(choice)
+  }
+  input.value='';
+  get('playerError').textContent='';
+  dialog.showModal()
+ };
+ get('closePlayers').onclick=()=>dialog.close();
+ get('addPlayer').onclick=()=>changePlayer(album.create(input.value.trim()));
+ get('renamePlayer').onclick=()=>changePlayer(album.rename(input.value.trim()))
+})();
+
 </script>
 </body></html>
