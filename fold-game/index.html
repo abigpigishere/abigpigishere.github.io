@@ -311,7 +311,7 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  .rank small{letter-spacing:-.04em}
 }
 /* A stitched-in bookmark. Keep the existing shelves and the new register separate. */
-.albumOpen>:is(#pond-invite,.bar,#gallery,#guide,#browse,#empty){display:none}
+.albumOpen>:is(#pond-invite,.bar,#gallery,#guide,#browse,#empty,#discovery,#discoveryInfo){display:none}
 #albumDock,.albumTitleLine,.albumTools,.albumTools>div,.albumTools label,.playerActions,.entryActions{
  display:flex;align-items:center;gap:10px
 }
@@ -333,13 +333,13 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
 #stampTotal,#themeProgress{color:var(--rust);font-size:14px}
 .albumNote,#albumResult,#themeMessage{font-size:14px;color:var(--soft);margin:10px 0}
 #albumTheme{
- margin:20px 0;padding:18px 24px;background:var(--fibres),linear-gradient(120deg,#fff9e9,#f4eed8 33%,#faf5e8 75%,#f0eed6);
+ margin:10px 0 20px;padding:18px 24px;background:var(--fibres),linear-gradient(120deg,#fff9e9,#f4eed8 33%,#faf5e8 75%,#f0eed6);
  border:1px solid var(--rule);border-left:7px double #a06938aa;
  box-shadow:inset 0 0 0 4px var(--paper),0 4px 0 -2px var(--paper),0 5px 0 -2px var(--rule),0 8px 14px -8px #47381744
 }
 #albumTheme h3{display:flex;align-items:center;gap:10px;font-size:22px}
 #albumTheme h3::before{
- content:"壹";font:700 15px/27px var(--serif);width:24px;text-align:center;
+ content:attr(data-number);font:700 15px/27px var(--serif);width:24px;text-align:center;
  color:var(--paper);background:var(--seal);clip-path:var(--fold)
 }
 #themeItems,#albumList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -354,6 +354,30 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
 .albumSlot button[aria-pressed=true]{color:var(--rust);font-weight:600}
 .albumCover a{border-color:#b77931;box-shadow:inset 0 0 0 3px #f3d49b99}
 #themeMessage{margin-bottom:0}
+.themeHeading{margin:21px 0 9px}
+.themeHeading h3{font:700 19px var(--serif)}
+#themesTotal{font-size:13px;color:var(--soft)}
+#themeTabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+#themeTabs button{
+ display:grid;gap:2px;text-align:center;justify-content:center;align-content:center;padding-block:6px;
+ color:var(--deep);border:1px solid var(--rule);background:var(--fibres),var(--paper);border-radius:4px;transition:none
+}
+#themeTabs .miniCover{display:flex;justify-content:center;align-items:center;gap:3px}
+#themeTabs picture{width:24px;height:19px;overflow:hidden;border-radius:2px}
+#themeTabs b{font:700 16px var(--serif)}
+#themeTabs span{font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+#themeTabs [data-full=true] span{color:var(--rust);font-weight:700}
+#themeTabs [aria-pressed=true]{color:var(--paper);background:var(--jade);border-color:var(--jade);clip-path:var(--fold)}
+#themeTabs [aria-pressed=true] span{color:#ffe2a6}
+#themeTabs [aria-pressed=true]:focus-visible{outline:2px solid var(--paper);outline-offset:-5px}
+#albumTheme .albumTitleLine{justify-content:flex-start;gap:14px}
+#themeProgress{margin-left:auto}
+#earnedSeal{
+ transform:rotate(-5deg);border:3px double var(--seal);border-radius:3px;color:var(--rust);
+ font:700 15px/1.2 var(--serif);padding:2px 5px;letter-spacing:.07em
+}
+#themeItems.quartet{grid-template-columns:repeat(4,minmax(0,1fr))}
+#themeItems.quartet b{font-size:17px;text-align:center}
 .albumArt{position:relative;overflow:hidden;display:block;grid-row:1/-1;aspect-ratio:1.3}
 .albumStamp{
  position:absolute;right:6px;bottom:6px;transform:rotate(-6deg);padding:4px;
@@ -404,8 +428,13 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  #themeItems{gap:10px}
  .albumSlot a{column-gap:9px}
  .albumSlot b{font-size:18px}
+ #themeItems.quartet .albumSlot a{display:flex;flex-direction:column;gap:2px}
+ #themeItems.quartet .albumSlot :is(b,small){align-self:center}
+ #themeItems.quartet .albumArt{width:100%}
 }
 @media(max-width:780px){
+ #themeTabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #themeTabs b{font-size:14px}
  .albumSlot a{display:flex;flex-direction:column;gap:3px}
  .albumSlot :is(b,small){align-self:center}
  .albumSlot b{font-size:16px}
@@ -445,6 +474,76 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  #albumCount{font-size:13px}
  #playersDialog{padding:14px 15px 20px}
  .playerActions button{padding-inline:10px}
+ #themeItems.quartet{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #themeItems.quartet .albumSlot a{display:grid;grid-template-columns:46% 1fr;column-gap:4px;padding:3px}
+ #themeItems.quartet b{font-size:14px;align-self:end}
+ #themeItems.quartet small{align-self:start;justify-self:center}
+ #albumTheme .albumTitleLine{gap:6px;flex-wrap:wrap}
+ #earnedSeal{font-size:12px;letter-spacing:0;padding:2px 3px}
+ #albumTheme h3{gap:6px}
+}
+@media(max-width:359px){
+ #themeTabs b,#themeItems.quartet b{font-size:13px}
+ #albumTheme h3{font-size:17px}
+ #themeProgress{font-size:12px}
+ #earnedSeal{padding:2px}
+ #themeItems.quartet .albumSlot a{display:flex}
+ #themeItems.quartet .albumSlot :is(b,small){align-self:center}
+ #themeItems.quartet .albumSlot .albumArt{aspect-ratio:1.45}
+}
+
+/* Finding a piece and picking it up again share the gallery's own cards. */
+#discovery{
+ display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;
+ margin:14px 0 0;color:var(--deep)
+}
+#discovery .workLookup,#clearSearch{grid-area:1/1}
+.workLookup{
+ display:flex;gap:8px;align-items:center;min-width:0;padding:0 10px;
+ border:1px solid #a98c5e8a;background:#fffdf6bd;border-radius:5px
+}
+.workLookup:focus-within{outline:2px solid var(--jade)}
+#workSearch{
+ min-width:0;width:100%;min-height:40px;color:var(--ink);font:inherit;font-size:16px;
+ border:none;outline:none;background:none;appearance:none
+}
+#workSearch::-webkit-search-cancel-button{display:none}
+.workLookup:has(+#clearSearch:not([hidden])){padding-right:40px}
+#clearSearch{justify-self:end;width:40px;font-size:22px}
+#discovery button,#leaveDiscovery{min-height:42px;gap:7px;border-radius:4px;font-size:15px;font-weight:600;transition:none}
+#discovery #clearSearch{font-size:22px}
+#discovery button:not(#clearSearch),#leaveDiscovery{padding-inline:15px}
+#discovery [aria-pressed=true]{background:var(--jade);color:var(--paper)}
+#discovery svg{flex:none;width:19px;height:19px}
+#discoveryInfo{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 18px}
+#discoveryInfo h2{font:700 22px var(--serif)}
+#discoveryInfo p{color:var(--soft);font-size:14px;margin-top:6px}
+#leaveDiscovery{white-space:nowrap;flex:none;color:var(--deep);border:1px solid var(--rule)}
+.discovering .bar,.discovering .shelf-head{display:none}
+.discovering #gallery section{display:contents}
+.routeStep{
+ grid-area:4/1;font-size:14px;font-weight:600;color:var(--deep);padding:10px var(--inset) 5px;
+ border-top:1px dashed var(--rule)
+}
+@media(hover:hover){
+ #discovery button:hover:not([aria-pressed=true]),#leaveDiscovery:hover,#themeTabs button:hover:not([aria-pressed=true]){background:#deeadd}
+}
+@media(max-width:735px){
+ #discovery{gap:5px;margin-top:10px}
+ #discovery button:not(#clearSearch),#leaveDiscovery{font-size:13px;gap:4px;padding-inline:7px}
+ #discovery svg{width:16px;height:16px}
+ .workLookup{gap:4px;padding-inline:7px}
+ #workSearch::placeholder{font-size:13px}
+ #discoveryInfo h2{font-size:19px}
+ #discoveryInfo p,.routeStep{font-size:13px}
+ .routeStep{padding:8px 4px 4px}
+}
+@media(max-width:399px){
+ #discovery button:not(#clearSearch){padding-inline:6px}
+ #discovery button svg{display:none}
+ #discovery button{justify-content:center}
+ #themeTabs picture{width:19px;height:18px}
+ #themeTabs .miniCover{gap:1px}
 }
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -628,10 +727,12 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
   <div class="albumTitleLine">
    <h2 id="albumTitle">我的折纸册</h2><span id="stampTotal"></span>
   </div>
-  <p class="albumNote">亲手折完就能盖章，使用提示也可以。预览不算完成。记录只保存在此浏览器，清除网站数据后会丢失。</p>
+  <p class="albumNote">亲手折完就盖章，预览不计入收藏。记录从本版开始，只保存在当前浏览器，清除网站数据后会丢失。</p>
+  <div class="albumTitleLine themeHeading"><h3>主题收藏</h3><span id="themesTotal"></span></div>
+  <div id="themeTabs" role="group" aria-label="选择主题"></div>
   <div id="albumTheme">
    <div class="albumTitleLine">
-    <h3>课间玩具</h3><span id="themeProgress"></span>
+    <h3 id="themeTitle"></h3><span id="earnedSeal" hidden></span><span id="themeProgress"></span>
    </div>
    <div id="themeItems"></div>
    <p id="themeMessage" role="status"></p>
@@ -662,6 +763,19 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
    <button type="button" id="addPlayer">新增玩家</button>
   </div>
  </dialog>
+ <div id="discovery">
+  <label class="workLookup">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+   <input type="search" id="workSearch" placeholder="搜作品或主题" aria-label="搜索全部作品或主题" maxlength="40" autocomplete="off" enterkeyhint="search">
+  </label>
+  <button type="button" id="clearSearch" hidden aria-label="清空搜索">×</button>
+  <button type="button" id="startPath" aria-pressed="false">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1C9 0 14 10 20 4v10c-6 6-11-4-15 1"/></svg>新手路线
+  </button>
+  <button type="button" id="recentWorks" aria-pressed="false">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M4 9a9 9 0 1 1 1 9m7-11v6l4 2"/></svg>最近游玩
+  </button>
+ </div>
  <div class="bar">
  <div class="topics" role="group" aria-label="按题材找作品"><button data-category="featured" aria-pressed="true"><svg aria-hidden="true"><use href="#icon-featured"/></svg><span>精选</span></button>
 <button data-category="new" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-new"/></svg><span>新作</span></button>
@@ -676,6 +790,10 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
 <button data-filter="complex" aria-pressed="false">复杂<span>68</span></button></div>
 </div>
 <p id="guide" role="status" aria-live="polite"></p>
+<div id="discoveryInfo" hidden>
+ <div><h2></h2><p></p></div>
+ <button type="button" id="leaveDiscovery">回作品集</button>
+</div>
 <div id="gallery" class="featured"><section class="toys" data-shelf="toys" aria-labelledby="heading-toys">
  <div class="shelf-head"><h2 id="heading-toys">课间玩具</h2><i></i><p>下课了，借我一张纸。</p></div>
  <article class="card" data-level="easy" data-model="fortune" data-featured style="--steps:14">
@@ -2290,88 +2408,24 @@ const sections=[...gallery.querySelectorAll('section')];
 const cards=[...gallery.querySelectorAll('.card')];
 const empty=document.querySelector('#empty'),reset=document.querySelector('#resetLevel');
 let category='all',level='all';
-function choose(group,difficulty){
- const parts=[group,difficulty].filter(key=>key!=='all');
- location.hash=parts.join('/')||'all'
-}
-function filter(){
- if(location.hash==='#album')return;
- // Keep the original #easy and #complex links alongside #animals/easy.
- const parts=location.hash.slice(1).split('/');
- const key=parts[0]==='classic'?'objects':['easy','complex'].includes(parts[0])?'all':parts[0];
- const topic=topics.find(b=>b.dataset.category===key)||topics[0];
- category=topic.dataset.category;
- level=levels.find(b=>parts.includes(b.dataset.filter))?.dataset.filter||'all';
- const byLevel=category==='all'&&level!=='all';
- const featured=category==='featured';
- const special=['featured','new','master'].includes(category);
- document.getElementById('pond-invite').hidden=!featured||level!=='all';
- gallery.classList.toggle('featured',featured);
- gallery.classList.toggle('master',category==='master');
- browse.hidden=!featured;
- const more=level==='all'?cards.length:cards.filter(c=>c.dataset.level===level).length;
- const kind=level==='all'?'':level==='complex'?'复杂':'简单';
- browse.textContent='查看全部 '+more+' 件'+kind+'作品 →';
- gallery.classList.toggle('by-level',byLevel);
- for(const button of topics)button.setAttribute('aria-pressed',String(button===topic));
- const count={all:0,easy:0,complex:0};
- for(const section of sections){
-  const visible=[];
-  for(const card of section.querySelectorAll('.card')){
-   const show=special?card.hasAttribute('data-'+category):category==='all'||category===section.dataset.shelf;
-   if(show){count.all++;count[card.dataset.level]++}
-   card.classList.remove('wide');
-   card.hidden=!show||(level!=='all'&&card.dataset.level!==level);
-   if(card.hidden)continue;
-   visible.push(card);
-   for(const link of card.querySelectorAll('a')){
-    const url=new URL(link.href);
-    for(const [key,value] of [['category',category],['level',level]]){
-     if(value==='all'&&!(key==='category'&&level==='all'))url.searchParams.delete(key);else url.searchParams.set(key,value)
-    }
-    link.href=url.href
-   }
-  }
-  section.hidden=!visible.length;
-  section.dataset.count=visible.length;
-  section.toggleAttribute('data-single',!['all','new','master'].includes(category));
-  if(category==='master'){
-   for(const card of visible)if(card.previousElementSibling?.classList.contains('theme'))card.classList.add('wide')
-  }else if(!byLevel&&!featured&&visible.length%2)visible[0].classList.add('wide')
- }
- if((byLevel||featured)&&count[level]%2){
-  const first=featured?cards.find(c=>!c.hidden):cards.filter(c=>!c.hidden).sort((a,b)=>a.style.getPropertyValue('--steps')-b.style.getPropertyValue('--steps'))[0];
-  first.classList.add('wide')
- }
- for(const button of levels){
-  button.setAttribute('aria-pressed',String(button.dataset.filter===level));
-  button.querySelector('span').textContent=count[button.dataset.filter]
- }
- const name=topic.textContent.trim();
- document.querySelector('#guide').textContent=name+'，共 '+count[level]+' 件作品';
- empty.hidden=!!count[level];
- if(!empty.hidden){
-  empty.querySelector('p').textContent=name+'里还没有'+(level==='easy'?'简单':'复杂')+'折法';
-  reset.textContent='查看全部'+name
- }
-}
-for(const button of topics)button.onclick=()=>{
- const next=button.dataset.category;
- choose(next,next==='master'&&category!==next&&level==='easy'?'all':level)
-};
-browse.onclick=()=>{
- choose('all',level);
- topics.find(b=>b.dataset.category==='all').focus();
- window.scrollTo(0,0)
-};
-for(const button of levels)button.onclick=()=>choose(category,button.dataset.filter);
-reset.onclick=()=>{choose(category,'all');levels[0].focus()};
-addEventListener('hashchange',filter);filter();
 // One entry per player and model. Never write the whole album on a drag.
 // A completion and removal of its draft share a single storage write.
 const PaperAlbum=(()=>{
  const prefix='fold-game.album.1.',indexKey=prefix+'players';
- const theme=['pinwheel','plane','fortune'];
+ // Membership is derived from personal stamps. Changing the catalogue never
+ // requires re-earning an existing stamp or duplicating a saved fold.
+ const themes=[
+  {id:'toys',title:'课间玩具',seal:'下课啦',items:['pinwheel','plane','fortune']},
+  {id:'letter',title:'寄一封信',seal:'见字如面',items:['envelope','heart','heartcard']},
+  {id:'pond',title:'池塘边',seal:'一池春水',items:['duck','sailboat','frog']},
+  {id:'garden',title:'四季花园',seal:'花开四季',items:['rose','peony','magnolia','sunflower']},
+  {id:'jurassic',title:'侏罗纪',seal:'远古足迹',items:['trex','triceratops','pterosaur','stegosaurus']},
+  {id:'festival',title:'中国年',seal:'岁岁平安',items:['lantern','liondance','opera','dragonboat']},
+  {id:'space',title:'星际旅行',seal:'飞向星空',items:['satellite','lander','starship']},
+  {id:'legends',title:'山海经',seal:'山海奇遇',items:['qilin','ninefox','kunpeng']}
+ ];
+ const starter={id:'starter',title:'新手路线',items:['pinwheel','plane','heart']};
+ const themeFor=id=>themes.find(theme=>theme.items.includes(id));
  const initial={active:'me',players:[{id:'me',name:'我'}]};
  const nameOK=name=>typeof name==='string'&&name.trim()&&[...name].length<=12&&!/[\x00-\x1f\x7f]/.test(name);
  const validIndex=x=>Array.isArray(x?.players)&&x.players.every(p=>p&&nameOK(p.name)&&
@@ -2454,7 +2508,7 @@ const PaperAlbum=(()=>{
   // badge, checking a draft or looking up a theme must not advance its copy.
   const editing=new Map();
   function get(id,options){
-   const empty={draft:null,keepsake:null,draftInvalid:false};
+   const empty={draft:null,keepsake:null,draftInvalid:false,lastPlayed:0};
    if(!valid(id))return empty;
    const row=read(base+id,{});
    if(options?.editing)editing.set(id,{draft:row?.draft,keepsake:row?.keepsake});
@@ -2462,7 +2516,10 @@ const PaperAlbum=(()=>{
    const [count,version]=recipes[id],d=row.draft,k=row.keepsake;
    const draft=d&&d.count===count&&d.version===version?pose(id,d,false):null;
    const saved=stamp(k?.firstAt)?pose(id,{...k,step:count},true):null;
-   return {draft,keepsake:saved?{...saved,firstAt:k.firstAt}:null,draftInvalid:!!d&&!draft}
+   const keepsake=saved?{...saved,firstAt:k.firstAt}:null;
+   // Upgrade old records in memory. Merely viewing a display never bumps it.
+   const lastPlayed=stamp(row.lastPlayed)?row.lastPlayed:Math.max(draft?.updatedAt||0,keepsake?.firstAt||0);
+   return {draft,keepsake,draftInvalid:!!d&&!draft,lastPlayed}
   }
   function update(kind,id,p){
    if(!valid(id)||!current())return false;
@@ -2481,6 +2538,7 @@ const PaperAlbum=(()=>{
     const record=pose(id,p,kind!=='save');
     if(!record)return warn('当前折角无法记录，请松手后再试。');
     record.updatedAt=Date.now();
+    if(kind==='save'||kind==='finish')row.lastPlayed=record.updatedAt;
     if(kind==='save')row.draft=record;
     else if(kind==='finish'){
      if(first)row.keepsake={...record,firstAt:record.updatedAt};
@@ -2497,16 +2555,24 @@ const PaperAlbum=(()=>{
    }
    return true
   }
+  // Preserve the original key for players who have already chosen a toy.
+  const coverKey=theme=>base+'page-cover'+(theme===themes[0]?'':'.'+theme.id);
   return {
    player,get,players:()=>directory().players.map(p=>({...p})),
    get error(){return error},
    create:name=>change('create',name),select:id=>change('select',id),rename:name=>change('rename',name),
    save:(id,p)=>update('save',id,p),clear:id=>update('clear',id),
    finish:(id,p)=>update('finish',id,p),display:(id,p)=>update('display',id,p),
-   cover(){const id=read(base+'page-cover',null);return theme.includes(id)&&get(id).keepsake?id:null},
+   cover(themeId='toys'){
+    const theme=themes.find(t=>t.id===themeId);
+    if(!theme)return null;
+    const id=read(coverKey(theme),null);
+    return theme.items.includes(id)&&theme.items.every(x=>get(x).keepsake)?id:null
+   },
    setCover(id){
-    if(!theme.includes(id)||!theme.every(x=>get(x).keepsake))return fail('集齐这一页才能选封面');
-    return current()&&write(base+'page-cover',id)
+    const theme=themeFor(id);
+    if(!theme?.items.every(x=>get(x).keepsake))return fail('集齐这一页才能选封面');
+    return current()&&write(coverKey(theme),id)
    }
   }
  }
@@ -2535,11 +2601,204 @@ const PaperAlbum=(()=>{
   window.addEventListener('storage',e=>{if(e.key===indexKey||e.key===null)refresh()});
   return album
  }
- return {theme,open,browser}
+ return {themes,themeFor,starter,open,browser}
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=PaperAlbum;
 
 const album=PaperAlbum.browser({"airship":[23,"4bd250f3e3ee"],"angelfish":[6,"3beac521b394"],"bamboo":[5,"e640e79d407d"],"bat":[9,"7cebd950525b"],"bear":[7,"439904d484b9"],"bellflower":[7,"d863b5613f04"],"boat":[15,"467a1fab72c3"],"bookmark":[6,"ded4e0a79f83"],"bow":[15,"ebe0cd908ab4"],"bunny":[6,"61d192deff22"],"butterfly-plus":[17,"833c9571f96b"],"butterfly":[16,"28511d8594eb"],"camellia":[8,"d52f9191f170"],"candle":[6,"23bf06cd83b4"],"car":[7,"c5399d18cf34"],"carrot":[6,"a1f2fbea1b2e"],"castle":[22,"07198a22b8f2"],"cat":[24,"fb8ce0f094f9"],"catamaran":[5,"2cfa0e587b13"],"catface":[6,"66e0f9754615"],"chick":[7,"66ce5aad116e"],"cicada":[8,"e26dcc666f8f"],"claw":[12,"b6f8a740d3f1"],"clocktower":[22,"c8b3adb95fca"],"crab":[7,"64a3dd66ceb8"],"crane":[14,"e2437abc2f9b"],"crown":[5,"6c89d7d886d4"],"cup":[8,"aa1dceac38ad"],"daffodil":[13,"9a3c9c03297f"],"dolphin":[8,"8c756dbd8618"],"dove":[7,"4d24eae08a62"],"dragon":[14,"673123dcccc8"],"dragonboat":[23,"c7655911a8aa"],"dragonfly":[20,"d2868b956f99"],"duck":[6,"52bfaa75b4ff"],"eagle":[13,"ed831799fdba"],"egg":[5,"4af91fa1d9c4"],"elephant":[25,"3a3e349b7bd1"],"envelope":[7,"562610fa06cb"],"excavator":[22,"898d8f08cbca"],"fan":[5,"4e944fac8156"],"flamingo":[25,"b54bcd9d51dd"],"flytrap":[23,"68d7fcd7922e"],"fortune":[14,"5272d950fa2f"],"fox":[18,"8e18cdb81f9d"],"frame":[9,"133390d3da7d"],"frog":[25,"4a0a4d583c6c"],"ginkgo":[14,"012ea7b275b4"],"glider":[6,"28e06308eacd"],"goldfish":[9,"1d042428db87"],"hat":[7,"ece2e7dce053"],"heart":[9,"f5a63003a1e0"],"heartcard":[6,"82cfe572403e"],"hedgehog":[7,"3c6be23d5177"],"house":[4,"8eafd91da330"],"hummingbird":[16,"a4719123feda"],"hydrangea":[16,"2c594cd4283a"],"icecream":[7,"999b12645782"],"iris":[7,"40edc1ce01eb"],"kabuto":[10,"ba8a9f9aeef3"],"kimono":[10,"331bf554780b"],"kingfisher":[24,"6eb8226aec9b"],"kite":[7,"d62df06b19fb"],"kunpeng":[21,"6b64f82ad49a"],"lander":[21,"09abf8a9d4c2"],"lantern":[6,"488e7f6e194e"],"leaf":[6,"a21963a86de5"],"lily":[15,"2e80aa690032"],"liondance":[21,"85df315e79eb"],"lionfish":[22,"e8786fc9d1cd"],"lobster":[16,"c159b8c196ed"],"lotus":[24,"583b03f65c60"],"magnolia":[21,"2d555dcea2b7"],"mantis":[16,"592e2a692cd9"],"maple":[5,"14661ad2bd7d"],"monstera":[21,"59a34baf62cd"],"moth":[16,"518da336248c"],"mouse":[8,"ef54bba6eefe"],"mushroom":[7,"4dca6a5413e7"],"nautilus":[27,"c7fffbd23d7d"],"ninefox":[21,"8ed5fd2f3dc0"],"opera":[24,"4fbbbb2abada"],"orchid":[13,"8c0d76a9ea9e"],"owl":[7,"67526de7762e"],"pagoda":[18,"5f8379320370"],"panda":[8,"ec9b8b9f4cb1"],"parrot":[7,"efb1867e6f36"],"peacock":[16,"8b1afa987ac8"],"pelican":[23,"51b49e186f46"],"pencil":[5,"1be43eea07a1"],"penguin":[17,"f04ab565f0a8"],"peony":[25,"63abee7067f2"],"persimmon":[6,"9626d90e8277"],"phoenix":[24,"73d879824d29"],"piano":[7,"6a1190abaa73"],"pig":[6,"260dd684ac0e"],"pine":[12,"e5c5c34bc156"],"pinecone":[22,"1ff84af75288"],"pinwheel":[6,"8d79f5c196a4"],"plane":[6,"689123749abc"],"popper":[5,"d147ab389cb4"],"pterosaur":[21,"01cbca51141b"],"pumpkin":[7,"f55849b2e4a5"],"puppy":[5,"586b8c05912c"],"qilin":[24,"09e01f270a1d"],"racecar":[16,"82d78f6703b2"],"ray":[9,"a97c9e4d3267"],"robot":[14,"53c909207b7a"],"rocket":[6,"5e973f13b6b0"],"rose":[16,"acf38e3c1691"],"sailboat":[10,"6f47f6409abb"],"santahat":[5,"941972549427"],"satellite":[25,"843f4f280905"],"scorpion":[20,"ad0a293954a0"],"seahorse":[23,"177728cb00d2"],"seal":[6,"2c91a6c040cf"],"shark":[5,"56464ba93a6c"],"shirt":[8,"62d791bb9a6e"],"shuttle":[15,"c3dfe785acba"],"snake":[8,"54d87d48966b"],"sparrow":[6,"db89139457c8"],"springstrip":[4,"288ddac6bcc8"],"squid":[15,"6abdb178ab02"],"squirrel":[7,"5bd5176d6956"],"stag":[14,"a81b655c1f5a"],"stagbeetle":[15,"a8638932c0bc"],"star":[12,"aa82afc24be1"],"starbox":[17,"7e269bbfdc09"],"starship":[25,"0273925cf626"],"stegosaurus":[27,"3245bffe63cd"],"stocking":[6,"a208afd4a186"],"stormdragon":[36,"72a9b0c29313"],"strawberry":[5,"d2bc215acc8e"],"submarine":[24,"27d62a9e061a"],"succulent":[15,"5458c6d902d3"],"sunflower":[21,"09645e8beced"],"sunglasses":[8,"6e9ec13465eb"],"swallow":[6,"bf356691a812"],"swan":[11,"f6f315c63846"],"tie":[7,"25391bb81f33"],"tray":[10,"91b69ab2f89e"],"trex":[21,"1642e0159d5f"],"triceratops":[24,"3ecbc439285d"],"tulip":[4,"71a0b23c4379"],"turtle":[14,"80426fe915bf"],"wallet":[7,"ecd0ff6744a5"],"whale":[8,"4cf74b84aedb"],"windmill":[25,"72011e9fa744"],"witchhat":[6,"f738a5c52a08"],"zongzi":[5,"9d2e5562068d"]});
+// Use the existing cards for search, history and the beginner route. Do not
+// render another shelf of thumbnails or put the player's search in a link.
+const discovery=(()=>{
+ const get=id=>document.getElementById(id);
+ const search=get('workSearch'),clear=get('clearSearch'),start=get('startPath'),recent=get('recentWorks');
+ const info=get('discoveryInfo'),root=gallery.closest('main');
+ const key='fold-game.find.'+album.player.id;
+ const aliases={
+  frog:'青蛙 纸蛙',crane:'纸鹤 仙鹤',plane:'纸飞机 飞机 飞行',pinwheel:'风车 大风车',
+  fortune:'算命 占卜 东南西北',star:'星星 五角星',heart:'桃心 红心 心形',claw:'爪子 指套',
+  boat:'小船 纸船 小舟',trex:'暴龙 恐龙',triceratops:'恐龙',pterosaur:'恐龙',stegosaurus:'恐龙',
+  opera:'凤冠 戏曲',ninefox:'九尾狐 狐狸',witchhat:'女巫',catface:'猫咪',cat:'猫咪',
+  bunny:'兔子',puppy:'狗狗',pig:'猪猪',rocket:'火箭',envelope:'信封',duck:'鸭子'
+ };
+ const clean=s=>s.normalize('NFKC').toLowerCase().replace(/[\s·•-]+/g,'');
+ const dictionary=new Map(cards.map(card=>{
+  const id=card.dataset.model;
+  const labels=[card.querySelector('h3').textContent,id,aliases[id],
+   card.closest('section').querySelector('.shelf-head h2').textContent,PaperAlbum.themeFor(id)?.title];
+  return [id,labels.filter(Boolean).map(clean)]
+ }));
+ const matches=(id,term)=>dictionary.get(id).some(label=>label.includes(clean(term)));
+ const path=PaperAlbum.starter.items;
+ const tips=['左右两边分开拖，折好拨一拨。','合拢机翼，向前一划放飞。','翻到背面，收好四个小角。'];
+ let previous='#featured',term='';
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(key));
+  if(typeof saved?.term==='string')term=saved.term.slice(0,40);
+  if(/^#[a-z]+(?:\/(?:easy|complex))?$/.test(saved?.previous))previous=saved.previous
+ }catch{}
+ function remember(){
+  try{sessionStorage.setItem(key,JSON.stringify({term,previous}))}catch{}
+ }
+ function leave(){location.hash=previous}
+ function enter(mode){
+  if(!['#recent','#starter','#find'].includes(location.hash))previous=location.hash||'#featured';
+  remember();
+  if(location.hash==='#'+mode)filter();else location.hash=mode
+ }
+ search.oninput=()=>{
+  term=search.value;
+  if(term.trim())enter('find');
+  else if(location.hash==='#find')leave()
+ };
+ search.onkeydown=e=>{
+  if(e.isComposing)return;
+  if(e.key==='Escape'&&search.value){e.preventDefault();clear.click()}
+  if(e.key==='Enter')search.blur()
+ };
+ clear.onclick=()=>{term='';remember();leave();search.focus()};
+ start.onclick=()=>location.hash==='#starter'?leave():enter('starter');
+ recent.onclick=()=>location.hash==='#recent'?leave():enter('recent');
+ get('leaveDiscovery').onclick=leave;
+ function show(){
+  const mode=location.hash.slice(1),finding=mode==='find'&&!!term.trim();
+  const starter=mode==='starter',history=mode==='recent',active=starter||history||finding;
+  const value=finding?term:'';
+  if(search.value!==value)search.value=value;
+  clear.hidden=!finding;
+  start.setAttribute('aria-pressed',String(starter));
+  recent.setAttribute('aria-pressed',String(history));
+  info.hidden=!active;
+  root.classList.toggle('discovering',active);
+  for(const card of gallery.querySelectorAll('[data-position]')){
+   card.style.removeProperty('order');delete card.dataset.position;
+   card.querySelector('.routeStep')?.remove()
+  }
+  if(!active)return false;
+  category=mode;level='all';
+  for(const button of topics)button.setAttribute('aria-pressed','false');
+  browse.hidden=empty.hidden=get('pond-invite').hidden=true;
+  gallery.classList.remove('featured','master','by-level');
+  let ids,title,hint;
+  if(starter){
+   ids=path;
+   const done=ids.filter(id=>album.get(id).keepsake).length;
+   title='新手路线 · '+done+' / '+ids.length;
+   hint=done===ids.length?'三件都折好了！到折纸册里看看还差哪一件能集齐主题。':'从纸风车开始，也可以挑你喜欢的先折。'
+  }else if(history){
+   ids=cards.map(c=>c.dataset.model).map(id=>({id,time:album.get(id).lastPlayed}))
+    .filter(x=>x.time).sort((a,b)=>b.time-a.time).slice(0,12).map(x=>x.id);
+   title='最近游玩';
+   hint=ids.length?'按上次动手的时间排列，保留最近 12 件。':'你还没有折过作品。试试新手路线，第一折松手就能保存。'
+  }else{
+   ids=cards.map(c=>c.dataset.model).filter(id=>matches(id,term));
+   title='找到 '+ids.length+' 件作品';
+   hint=ids.length?'':'换个词试试，比如「飞机」「恐龙」或「池塘边」。'
+  }
+  info.querySelector('h2').textContent=title;
+  info.querySelector('p').textContent=hint;
+  info.querySelector('p').hidden=!hint;
+  get('guide').textContent=title+' '+hint;
+  for(const section of sections)section.hidden=false;
+  for(const card of cards){
+   const id=card.dataset.model,i=ids.indexOf(id);
+   card.hidden=i===-1;
+   card.classList.toggle('wide',i===0&&!!(ids.length%2));
+   if(card.hidden)continue;
+   card.dataset.position=i;card.style.order=i;
+   if(starter){
+    const tag=document.createElement('span');
+    tag.className='routeStep';
+    tag.textContent='0'+(i+1)+'　'+tips[i];
+    card.prepend(tag)
+   }
+   for(const a of card.querySelectorAll('a')){
+    const url=new URL(a.href);
+    url.searchParams.set('category',mode);url.searchParams.delete('level');a.href=url.href
+   }
+  }
+  return true
+ }
+ return {show,matches}
+})();
+
+function choose(group,difficulty){
+ const parts=[group,difficulty].filter(key=>key!=='all');
+ location.hash=parts.join('/')||'all'
+}
+function filter(){
+ if(location.hash.split('/')[0]==='#album')return;
+ if(discovery.show())return;
+ // Keep the original #easy and #complex links alongside #animals/easy.
+ const parts=location.hash.slice(1).split('/');
+ const key=parts[0]==='classic'?'objects':['easy','complex'].includes(parts[0])?'all':parts[0];
+ const topic=topics.find(b=>b.dataset.category===key)||topics[0];
+ category=topic.dataset.category;
+ level=levels.find(b=>parts.includes(b.dataset.filter))?.dataset.filter||'all';
+ const byLevel=category==='all'&&level!=='all';
+ const featured=category==='featured';
+ const special=['featured','new','master'].includes(category);
+ document.getElementById('pond-invite').hidden=!featured||level!=='all';
+ gallery.classList.toggle('featured',featured);
+ gallery.classList.toggle('master',category==='master');
+ browse.hidden=!featured;
+ const more=level==='all'?cards.length:cards.filter(c=>c.dataset.level===level).length;
+ const kind=level==='all'?'':level==='complex'?'复杂':'简单';
+ browse.textContent='查看全部 '+more+' 件'+kind+'作品 →';
+ gallery.classList.toggle('by-level',byLevel);
+ for(const button of topics)button.setAttribute('aria-pressed',String(button===topic));
+ const count={all:0,easy:0,complex:0};
+ for(const section of sections){
+  const visible=[];
+  for(const card of section.querySelectorAll('.card')){
+   const show=special?card.hasAttribute('data-'+category):category==='all'||category===section.dataset.shelf;
+   if(show){count.all++;count[card.dataset.level]++}
+   card.classList.remove('wide');
+   card.hidden=!show||(level!=='all'&&card.dataset.level!==level);
+   if(card.hidden)continue;
+   visible.push(card);
+   for(const link of card.querySelectorAll('a')){
+    const url=new URL(link.href);
+    for(const [key,value] of [['category',category],['level',level]]){
+     if(value==='all'&&!(key==='category'&&level==='all'))url.searchParams.delete(key);else url.searchParams.set(key,value)
+    }
+    link.href=url.href
+   }
+  }
+  section.hidden=!visible.length;
+  section.dataset.count=visible.length;
+  section.toggleAttribute('data-single',!['all','new','master'].includes(category));
+  if(category==='master'){
+   for(const card of visible)if(card.previousElementSibling?.classList.contains('theme'))card.classList.add('wide')
+  }else if(!byLevel&&!featured&&visible.length%2)visible[0].classList.add('wide')
+ }
+ if((byLevel||featured)&&count[level]%2){
+  const first=featured?cards.find(c=>!c.hidden):cards.filter(c=>!c.hidden).sort((a,b)=>a.style.getPropertyValue('--steps')-b.style.getPropertyValue('--steps'))[0];
+  first.classList.add('wide')
+ }
+ for(const button of levels){
+  button.setAttribute('aria-pressed',String(button.dataset.filter===level));
+  button.querySelector('span').textContent=count[button.dataset.filter]
+ }
+ const name=topic.textContent.trim();
+ document.querySelector('#guide').textContent=name+'，共 '+count[level]+' 件作品';
+ empty.hidden=!!count[level];
+ if(!empty.hidden){
+  empty.querySelector('p').textContent=name+'里还没有'+(level==='easy'?'简单':'复杂')+'折法';
+  reset.textContent='查看全部'+name
+ }
+}
+for(const button of topics)button.onclick=()=>{
+ const next=button.dataset.category;
+ choose(next,next==='master'&&category!==next&&level==='easy'?'all':level)
+};
+browse.onclick=()=>{
+ choose('all',level);
+ topics.find(b=>b.dataset.category==='all').focus();
+ window.scrollTo(0,0)
+};
+for(const button of levels)button.onclick=()=>choose(category,button.dataset.filter);
+reset.onclick=()=>{choose(category,'all');levels[0].focus()};
+addEventListener('hashchange',filter);filter();
 // Read card labels and thumbnails from the existing catalogue. No second image
 // grid or 3D player is created until the player opens their own album.
 (()=>{
@@ -2550,7 +2809,25 @@ const album=PaperAlbum.browser({"airship":[23,"4bd250f3e3ee"],"angelfish":[6,"3b
   steps:card.querySelector('.steps').textContent,card
  }));
  const byId=new Map(catalog.map(item=>[item.id,item]));
- const theme=PaperAlbum.theme.map(id=>byId.get(id));
+ const themes=PaperAlbum.themes;
+ const selection='fold-game.album.page.'+album.player.id;
+ let chapter=themes[0];
+ const buttons=themes.map((theme,i)=>{
+  const button=node('button');
+  button.type='button';
+  button.dataset.themeId=theme.id;
+  button.append(node('b','',theme.title),node('span'));
+  button.onclick=()=>{
+   chapter=theme;
+   try{
+    sessionStorage.setItem(selection,theme.id);
+    history.replaceState(null,'',i?'#album/'+theme.id:'#album')
+   }catch{}
+   drawTheme()
+  };
+  get('themeTabs').append(button);
+  return button
+ });
  const search=get('albumSearch'),filters=[...root.querySelectorAll('[data-page]')];
  const dialog=get('playersDialog'),input=get('playerName');
  let page='',drafts=[],owned=[];
@@ -2598,11 +2875,35 @@ const album=PaperAlbum.browser({"airship":[23,"4bd250f3e3ee"],"angelfish":[6,"3b
  }
 
  function drawTheme(){
+  let earned=0;
+  for(const [i,t] of themes.entries()){
+   const n=t.items.filter(id=>byId.get(id).keepsake).length;
+   const done=n===t.items.length,button=buttons[i];
+   button.setAttribute('aria-pressed',String(t===chapter));
+   button.dataset.full=String(done);
+   const selected=done&&album.cover(t.id);
+   const progress=button.querySelector('span');
+   progress.classList.toggle('miniCover',!!selected);
+   progress.textContent=done?'已集齐':n+' / '+t.items.length;
+   if(selected){
+    const picture=byId.get(selected).card.querySelector('picture').cloneNode(true);
+    picture.querySelector('img').alt='页封 · '+byId.get(selected).name;
+    progress.prepend(picture)
+   }
+   if(done)earned++
+  }
+  get('themesTotal').textContent='已集齐 '+earned+' / '+themes.length+' 套';
+  get('themeTitle').textContent=chapter.title;
+  get('themeTitle').dataset.number='壹贰叁肆伍陆柒捌'[themes.indexOf(chapter)];
+  const theme=chapter.items.map(id=>byId.get(id));
   const full=theme.every(x=>x.keepsake);
-  const cover=full&&album.cover();
+  get('earnedSeal').hidden=!full;
+  get('earnedSeal').textContent=chapter.seal;
+  const cover=full&&album.cover(chapter.id);
   const count=theme.filter(x=>x.keepsake).length;
   get('themeProgress').textContent=(full?'已集齐 ':'已收集 ')+count+' / '+theme.length;
   const group=get('themeItems');
+  group.classList.toggle('quartet',theme.length===4);
   group.replaceChildren();
   for(const item of theme){
    const {id,name,card,keepsake,draft}=item;
@@ -2631,8 +2932,9 @@ const album=PaperAlbum.browser({"airship":[23,"4bd250f3e3ee"],"angelfish":[6,"3b
    group.append(slot)
   }
   get('albumTheme').dataset.full=String(full);
-  get('themeMessage').textContent=full?(cover?'「'+byId.get(cover).name+'」是这一页的封面。':'三枚章都集齐了！选一件做页封。'):
-   count===2?'还差一件「'+theme.find(x=>!x.keepsake).name+'」，就能自选页封。':'折好这三件，就能挑一件做页封。'
+  get('themeMessage').textContent=full?(cover?'「'+byId.get(cover).name+'」是这一页的封面。':'章都集齐了！选一件做页封。'):
+   count===theme.length-1?'还差一件「'+theme.find(x=>!x.keepsake).name+'」，就能自选页封。':
+    '集齐这页，盖上「'+chapter.seal+'」印章，还能自选页封。'
  }
 
  function entry(item){
@@ -2673,14 +2975,14 @@ const album=PaperAlbum.browser({"airship":[23,"4bd250f3e3ee"],"angelfish":[6,"3b
  function drawList(){
   const lists={owned,drafts,all:catalog};
   const term=search.value.trim();
-  const matches=lists[page].filter(x=>x.name.includes(term));
+  const matches=lists[page].filter(x=>discovery.matches(x.id,term));
   for(const button of filters){
    const key=button.dataset.page;
    button.querySelector('span').textContent=lists[key].length;
    button.setAttribute('aria-pressed',String(key===page))
   }
   get('albumResult').textContent=matches.length?'':term?'当前列表里没有找到，试试其他名称。':
-   page==='drafts'?'没有进行中的作品。折到一半松手，下次就能从这里继续。':'还没有亲手折好的作品。从上面的纸风车开始吧。';
+   page==='drafts'?'没有进行中的作品。折到一半松手，下次就能从这里继续。':'还没有亲手折好的作品。选一件喜欢的试试吧。';
   get('albumList').replaceChildren(...matches.map(entry))
  }
  for(const button of filters)button.onclick=()=>{page=button.dataset.page;search.value='';drawList()};
@@ -2710,13 +3012,18 @@ const album=PaperAlbum.browser({"airship":[23,"4bd250f3e3ee"],"angelfish":[6,"3b
   return 0
  }
  function route(restore=false){
-  const open=location.hash==='#album';
+  const [routeName,id]=location.hash.split('/');
+  const open=routeName==='#album';
   const wasOpen=!root.hidden;
   main.classList.toggle('albumOpen',open);
   get('openAlbum').hidden=open;
   get('leaveAlbum').hidden=!open;
   root.hidden=!open;
   if(open){
+   let selected=id;
+   try{selected||=sessionStorage.getItem(selection)}catch{}
+   chapter=themes.find(t=>t.id===selected)||themes[0];
+   try{sessionStorage.setItem(selection,chapter.id)}catch{}
    const y=wasOpen&&!restore?scrollY:readBookmark();
    if(!page)page=owned.length?'owned':drafts.length?'drafts':'all';
    drawTheme();drawList();
@@ -2730,11 +3037,15 @@ const album=PaperAlbum.browser({"airship":[23,"4bd250f3e3ee"],"angelfish":[6,"3b
    }
   }
  }
- function refresh(){collect();route()}
+ function refresh(){
+  collect();route();
+  if(root.hidden&&['#recent','#starter'].includes(location.hash))discovery.show()
+ }
  addEventListener('hashchange',()=>route());
  addEventListener('pageshow',event=>{
   if(!event.persisted)return;
-  collect();route(true)
+  collect();route(true);
+  if(root.hidden)filter()
  });
  let timer;
  addEventListener('storage',()=>{clearTimeout(timer);timer=setTimeout(refresh,250)});

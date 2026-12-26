@@ -787,7 +787,20 @@ const MODEL_GROUPS=[{"id":"toys","title":"课间玩具","members":["fortune","st
 // A completion and removal of its draft share a single storage write.
 const PaperAlbum=(()=>{
  const prefix='fold-game.album.1.',indexKey=prefix+'players';
- const theme=['pinwheel','plane','fortune'];
+ // Membership is derived from personal stamps. Changing the catalogue never
+ // requires re-earning an existing stamp or duplicating a saved fold.
+ const themes=[
+  {id:'toys',title:'课间玩具',seal:'下课啦',items:['pinwheel','plane','fortune']},
+  {id:'letter',title:'寄一封信',seal:'见字如面',items:['envelope','heart','heartcard']},
+  {id:'pond',title:'池塘边',seal:'一池春水',items:['duck','sailboat','frog']},
+  {id:'garden',title:'四季花园',seal:'花开四季',items:['rose','peony','magnolia','sunflower']},
+  {id:'jurassic',title:'侏罗纪',seal:'远古足迹',items:['trex','triceratops','pterosaur','stegosaurus']},
+  {id:'festival',title:'中国年',seal:'岁岁平安',items:['lantern','liondance','opera','dragonboat']},
+  {id:'space',title:'星际旅行',seal:'飞向星空',items:['satellite','lander','starship']},
+  {id:'legends',title:'山海经',seal:'山海奇遇',items:['qilin','ninefox','kunpeng']}
+ ];
+ const starter={id:'starter',title:'新手路线',items:['pinwheel','plane','heart']};
+ const themeFor=id=>themes.find(theme=>theme.items.includes(id));
  const initial={active:'me',players:[{id:'me',name:'我'}]};
  const nameOK=name=>typeof name==='string'&&name.trim()&&[...name].length<=12&&!/[\x00-\x1f\x7f]/.test(name);
  const validIndex=x=>Array.isArray(x?.players)&&x.players.every(p=>p&&nameOK(p.name)&&
@@ -870,7 +883,7 @@ const PaperAlbum=(()=>{
   // badge, checking a draft or looking up a theme must not advance its copy.
   const editing=new Map();
   function get(id,options){
-   const empty={draft:null,keepsake:null,draftInvalid:false};
+   const empty={draft:null,keepsake:null,draftInvalid:false,lastPlayed:0};
    if(!valid(id))return empty;
    const row=read(base+id,{});
    if(options?.editing)editing.set(id,{draft:row?.draft,keepsake:row?.keepsake});
@@ -878,7 +891,10 @@ const PaperAlbum=(()=>{
    const [count,version]=recipes[id],d=row.draft,k=row.keepsake;
    const draft=d&&d.count===count&&d.version===version?pose(id,d,false):null;
    const saved=stamp(k?.firstAt)?pose(id,{...k,step:count},true):null;
-   return {draft,keepsake:saved?{...saved,firstAt:k.firstAt}:null,draftInvalid:!!d&&!draft}
+   const keepsake=saved?{...saved,firstAt:k.firstAt}:null;
+   // Upgrade old records in memory. Merely viewing a display never bumps it.
+   const lastPlayed=stamp(row.lastPlayed)?row.lastPlayed:Math.max(draft?.updatedAt||0,keepsake?.firstAt||0);
+   return {draft,keepsake,draftInvalid:!!d&&!draft,lastPlayed}
   }
   function update(kind,id,p){
    if(!valid(id)||!current())return false;
@@ -897,6 +913,7 @@ const PaperAlbum=(()=>{
     const record=pose(id,p,kind!=='save');
     if(!record)return warn('当前折角无法记录，请松手后再试。');
     record.updatedAt=Date.now();
+    if(kind==='save'||kind==='finish')row.lastPlayed=record.updatedAt;
     if(kind==='save')row.draft=record;
     else if(kind==='finish'){
      if(first)row.keepsake={...record,firstAt:record.updatedAt};
@@ -913,16 +930,24 @@ const PaperAlbum=(()=>{
    }
    return true
   }
+  // Preserve the original key for players who have already chosen a toy.
+  const coverKey=theme=>base+'page-cover'+(theme===themes[0]?'':'.'+theme.id);
   return {
    player,get,players:()=>directory().players.map(p=>({...p})),
    get error(){return error},
    create:name=>change('create',name),select:id=>change('select',id),rename:name=>change('rename',name),
    save:(id,p)=>update('save',id,p),clear:id=>update('clear',id),
    finish:(id,p)=>update('finish',id,p),display:(id,p)=>update('display',id,p),
-   cover(){const id=read(base+'page-cover',null);return theme.includes(id)&&get(id).keepsake?id:null},
+   cover(themeId='toys'){
+    const theme=themes.find(t=>t.id===themeId);
+    if(!theme)return null;
+    const id=read(coverKey(theme),null);
+    return theme.items.includes(id)&&theme.items.every(x=>get(x).keepsake)?id:null
+   },
    setCover(id){
-    if(!theme.includes(id)||!theme.every(x=>get(x).keepsake))return fail('集齐这一页才能选封面');
-    return current()&&write(base+'page-cover',id)
+    const theme=themeFor(id);
+    if(!theme?.items.every(x=>get(x).keepsake))return fail('集齐这一页才能选封面');
+    return current()&&write(coverKey(theme),id)
    }
   }
  }
@@ -951,7 +976,7 @@ const PaperAlbum=(()=>{
   window.addEventListener('storage',e=>{if(e.key===indexKey||e.key===null)refresh()});
   return album
  }
- return {theme,open,browser}
+ return {themes,themeFor,starter,open,browser}
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=PaperAlbum;
 
@@ -4043,7 +4068,10 @@ Object.assign(PrintCollections, {
 // shares the input script but never reads or writes the player's album.
 function createPlayerAlbum(){
  const tools=$('#albumTools'),link=$('#albumLink'),next=$('#nextFold');
- const theme=PaperAlbum.theme,practice=new Set();
+ const practice=new Set();
+ const route=()=>source.get('category')==='starter'&&PaperAlbum.starter.items.includes(model.id)?
+  PaperAlbum.starter:PaperAlbum.themeFor(model.id);
+ const albumHome=link.href;
  let timer=0;
  if(source.get('from')==='album'){
   const home=$('#home');
@@ -4070,10 +4098,13 @@ function createPlayerAlbum(){
   tools.hidden=step!==END||!!preview&&!preview.display||!album.get(model.id).keepsake;
   if(tools.hidden)return;
   if(preview?.display)change('#kicker','我的折纸册　·　亲折收藏');
-  const choice=theme.includes(model.id)&&theme.find(id=>!album.get(id).keepsake);
+  const page=PaperAlbum.themeFor(model.id);
+  link.href=page?albumHome+'/'+page.id:albumHome;
+  const theme=route();
+  const choice=theme?.items.find(id=>!album.get(id).keepsake);
   next.hidden=!choice;
   if(choice){
-   next.href='fold.html?model='+choice+'&from=album';
+   next.href='fold.html?model='+choice+(theme===PaperAlbum.starter?'&category=starter':'&from=album');
    next.textContent='再折'+recipes.get(choice).name
   }
  }
@@ -4088,8 +4119,9 @@ function createPlayerAlbum(){
   const ok=completed(pose());
   controls();
   if(!ok){notice(model.complete||'折好了',1100);return}
-  const count=theme.filter(id=>album.get(id).keepsake).length;
-  notice(model.name+'已入册'+(theme.includes(model.id)?' · 课间玩具 '+count+'/'+theme.length:''),1600)
+  const theme=route();
+  const count=theme?.items.filter(id=>album.get(id).keepsake).length;
+  notice(model.name+'已入册'+(theme?' · '+theme.title+' '+count+'/'+theme.items.length:''),1600)
  }
  function cancel(){clearTimeout(timer);timer=0}
  function save(){
@@ -4098,7 +4130,7 @@ function createPlayerAlbum(){
   const state=pose();
   if(state.step===END){
    // Navigation during the final 150 ms snap must not lose a real finish.
-   if(settle?.advance)completed({...state,toyPose:1});
+   if(settle?.advance)completed({...state,toyPose:model.id==='pinwheel'?0:1});
    return
   }
   if(state.step||state.t||state.u)album.save(model.id,state);
@@ -11262,6 +11294,188 @@ const PaperScenery=(()=>{
  return {paint,kind:id=>kinds.get(id)||'peaks',subjects:kinds}
 })();
 
+// The finished sheet keeps its original faces, UVs and layer order. Apply the
+// rigid motion to the projection axes after axes() has set up the user's view.
+// The next frame starts from that view again, never from an airborne pose.
+function createPaperFlight(){
+ const seconds=()=>performance.now()/1000;
+ const shortAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let hand=null,glide=null,spin=null,lastResult='';
+ const hint=()=>step===END&&(
+  model.id==='plane'?'按住机身划出，松手放飞 · 拖空白旋转':
+  model.id==='pinwheel'?'拨动风叶，点一下停住 · 拖空白旋转':'');
+
+ // Invert the projection of the touched blade's plane, not the flat screen.
+ // This also gives the correct direction when viewed through the back.
+ function dial(p,hit){
+  const z=focus.z+camX.z*(p.x-cx)/S+camY.z*(cy-p.y)/S+camZ.z*hit.z;
+  const hub=proj(V(0,0,z)),x=camX,y=camY,det=camZ.z;
+  return point=>{
+   const a=point.x-hub.x,b=hub.y-point.y;
+   if(Math.hypot(a,b)<10)return null;
+   if(Math.abs(det)<.25)return Math.atan2(b*(Math.sign(det)||1),a);
+   return Math.atan2((x.x*b-y.x*a)/det,(y.y*a-x.y*b)/det)
+  }
+ }
+ function grab(p){
+  if(!hint()||glide)return;
+  const hit=sampleFace(faces,p.x,p.y,.006);
+  if(!hit)return;
+  const a={type:'air',start:p,p,last:p,at:seconds(),speed:0};
+  if(model.id==='pinwheel'){
+   spin=null;
+   a.angle=dial(p,hit);a.from=a.angle(p)
+  }else{
+   if(lastResult&&$('#status').textContent===lastResult)notice('');
+   a.limit=clipped(Math.min(W*.33,focus.height*.38),70,195);
+   a.heading=0;a.length=0
+  }
+  hand=a;return a
+ }
+ function move(a){
+  const p=a.p,now=seconds(),dt=Math.max(.01,now-a.at);
+  if(dist(p,a.last)<.45)return;
+  if(a.angle){
+   const current=a.angle(p);
+   const turn=current===null||a.from===null?0:shortAngle(current-a.from);
+   a.from=current;
+   // A stroke across the axle has no reliable turning direction.
+   if(Math.abs(turn)<2.2){
+    toyPose=shortAngle(toyPose*pi+turn)/pi;
+    a.speed=mix(a.speed,clipped(turn/dt,-24,24),1-Math.exp(-dt*34));
+    paperSound.slide(a,turn*.09)
+   }else a.speed=0
+  }else{
+   const dx=p.x-a.start.x,dy=p.y-a.start.y;
+   a.length=Math.hypot(dx,dy);
+   const angle=Math.atan2(dx,-dy);
+   a.heading=a.length<8?0:a.heading+shortAngle(angle-a.heading);
+   a.speed=mix(a.speed,dist(p,a.last)/dt,1-Math.exp(-dt*38));
+   a.aim=cl((a.length-8)/a.limit);
+   paperSound.slide(a,dist(p,a.last)/a.limit*.48)
+  }
+  a.last=p;a.at=now
+ }
+ // A small glider in still air. Ground speed and climb speed are in m/s.
+ // Drag opposes velocity, lift acts across it. Integrate independently of FPS
+ // and find the exact ground crossing rather than adding an extra frame.
+ function throwPlane(a,speed){
+  const power=.7*a.aim+.3*cl(speed/(a.limit*7))*cl(a.length/46);
+  const dx=Math.sin(a.heading),dy=-Math.cos(a.heading);
+  let v=2.8+5.5*power,w=v*(.06-.1*dy),h=1.4,d=0;
+  const path=[{d,h,v,w}],hz=120;
+  while(h>0&&path.length<4*hz){
+   const air=Math.hypot(v,w);
+   const forward=air*(-.058*v-.242*w);
+   const up=air*(.242*v-.058*w)-9.81;
+   v+=forward/hz;w+=up/hz;
+   const dt=w<0?Math.min(1/hz,h/-w):1/hz;
+   d+=v*dt;h=Math.max(0,h+w*dt);
+   path.push({d,h,v,w})
+  }
+  return {...a,dx,dy,path,hz,start:seconds(),duration:(path.length-1)/hz}
+ }
+ function release(a,commit){
+  hand=null;
+  if(!commit)return;
+  const speed=a.speed*cl(1-(seconds()-a.at-.04)/.13);
+  if(a.angle){
+   if(Math.abs(speed)>.25)spin={start:seconds(),angle:toyPose*pi,speed};
+  }else if(a.length>=13){
+   glide=throwPlane(a,speed);paperSound.unfold()
+  }else notice('从机身向想飞的方向划出',1150)
+ }
+ function wheel(now){
+  if(spin){
+   // Viscous drag plus dry friction at the axle gives a finite stop time.
+   const drag=reduced.matches?3.4:1.8,brake=.75/drag;
+   const speed=Math.abs(spin.speed),stop=Math.log1p(speed/brake)/drag;
+   const dt=clipped(now-spin.start,0,stop);
+   const turn=(speed+brake)*(1-Math.exp(-drag*dt))/drag-brake*dt;
+   toyPose=shortAngle(spin.angle+Math.sign(spin.speed)*turn)/pi;
+   if(dt<stop)request();else spin=null
+  }
+  turnWheel(toyPose*pi)
+ }
+ function turnWheel(angle){
+  const c=Math.cos(angle),s=Math.sin(angle);
+  const rotate=v=>V(c*v.x+s*v.y,c*v.y-s*v.x,v.z);
+  camX=rotate(camX);camY=rotate(camY);camZ=rotate(camZ)
+ }
+ function plane(now){
+  const a=glide||hand;
+  if(!a||!a.aim)return;
+  const dt=glide?Math.max(0,now-a.start):0;
+  let heading=a.heading*ease(cl(a.aim*2.4)),yaw=alpha,pitch=beta;
+  const pull=Math.min(a.length,a.limit)*.2;
+  let x=Math.sin(a.heading)*pull,y=-Math.cos(a.heading)*pull;
+  const size=S,room=Math.max(55,Math.min(W-36,focus.height));
+  const held=mix(size,Math.min(size*.86,room/7.7),ease(cl(a.aim*2.4)));
+  S=held;
+  if(glide){
+   const back=ease(cl((dt-a.duration-.16)/.51));
+   if(back===1){glide=null;S=size;return}
+   const row=a.path[Math.min(a.path.length-1,Math.floor(dt*a.hz))];
+   const airborne=ease(cl(dt/.23)),q=airborne*(1-back);
+   // Perspective along the throw, plus the projected height above ground.
+   // Keep a landing margin at both edges of a narrow phone.
+   const depth=1/(1+.53*row.d),bounds=Math.max(50,focus.height);
+   const reach=.38/Math.max(Math.abs(a.dx)/(W-28),Math.abs(a.dy)/bounds);
+   const range=(1-depth)*reach;
+   x=(a.dx*range+x*depth)*(1-back);
+   y=(a.dy*range+y*depth-(row.h-1.4)*bounds*.063)*(1-back);
+   S=mix(held*depth,size,back);
+   heading=mix(heading,a.heading,airborne)-shortAngle(a.heading)*back;
+   yaw+=shortAngle(Math.round(alpha/pi)*pi+a.dx*.5-alpha)*q;
+   pitch=mix(beta,-.84+Math.atan2(row.w,row.v)*.6,q);
+   if(dt>=a.duration&&!a.landed){
+    a.landed=true;
+    lastResult='滑翔 '+row.d.toFixed(1)+' 米 · 再划一次试试';
+    notice(lastResult,1900)
+   }
+   request()
+  }
+  cx+=x;cy+=y;
+  // The nose is local +Y. Roll the span into the turn, then align the
+  // projected nose with the swipe, including horizontal or downward throws.
+  const c=Math.cos(heading),s=Math.sin(heading);
+  const ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pitch),sb=Math.sin(pitch);
+  camX=V(c*ca-s*sa*sb,s*cb,-c*sa-s*ca*sb);
+  camY=V(-s*ca-c*sa*sb,c*cb,s*sa-c*ca*sb);
+  camZ=V(sa*cb,sb,ca*cb)
+ }
+ function project(now){
+  if(step!==END){
+   // Undo from the actual wheel position, then hand the unturned sheet
+   // back to the ordinary two independent fold handles.
+   if(settle?.rotor)turnWheel(settle.rotor*pi*t);
+   return
+  }
+  if(model.id==='pinwheel')wheel(now/1000);
+  if(model.id==='plane')plane(now/1000)
+ }
+ function guide(){
+  if(!hand||hand.angle||hand.length<13)return;
+  const {start,p,aim}=hand;
+  o.save();o.lineCap='round';o.lineJoin='round';
+  const d=dist(start,p),dx=(p.x-start.x)/d,dy=(p.y-start.y)/d;
+  const at=(n,k=0)=>({x:start.x+n*dx-k*dy,y:start.y+n*dy+k*dx});
+  for(const [ink,width] of [['#fffdf2',6],['#09605b',2.8]]){
+   line(start,at(d+10),ink,width);
+   for(const side of [-1,1])line(at(d,side*6),at(d+10),ink,width)
+  }
+  const n=Math.ceil(aim*4);
+  for(let i=0;i<n;i++)ring(at(i*d/n),3.6,'#f9ca6d','#075951',1.25);
+  o.restore()
+ }
+ function reset(){
+  if(hand||glide)request();
+  hand=glide=spin=null
+ }
+ return {hint,grab,move,release,project,guide,reset}
+}
+
 // The offline bundle contains every recipe. Only the chosen one needs geometry.
 const recipes=new Map(MODEL_SPECS.map(s=>[s.id,s])),models=new Map();
 function loadModel(id){
@@ -11596,6 +11810,8 @@ let END=model.steps.length;
 const touches=new Map(),swatches=$('#paper'),steps=$('#steps');
 let queue=0,settle=null,orbit=null,scene=[],toastTimer,handles=[];
 let toyPose=0,toyTurn=null;
+// The standalone frog player also uses these inputs, without the air toys.
+const paperAir=typeof createPaperFlight==='function'?createPaperFlight():null;
 const playable=()=>step===END&&!!action().play;
 const shape=(i,p,q=p)=>i===END&&model.at(i).play?model.at(i).play(toyPose):model.at(i).frame(p,q);
 // The same two paper creases are loaded both here and on the pond.
@@ -11666,13 +11882,14 @@ function sync(){
   spread.setAttribute('aria-label',model.playLabels?model.name+'姿态':'东南西北开合');
   setOpening(toyPose)
  }
- change('#desc',springy()?'按住蛙背，松手起跳，拖空白处旋转':playable()?model.playHint||'点纸切换方向，左右拖动控制开合':finish?'拖动作品，看看它的每一面':action().hint);
+ change('#desc',springy()?'按住蛙背，松手起跳，拖空白处旋转':playable()?model.playHint||'点纸切换方向，左右拖动控制开合':finish?paperAir?.hint()||'拖动作品，看看它的每一面':action().hint);
  const mouse=matchMedia('(any-pointer: fine)').matches;
  const tip=action().gripTip||({snip:'拖剪刀沿虚线剪开',bind:'拖动线头绕紧',curl:'向外拉出触须'})[action().op]||
   (action().kind==='score'?'沿虚线压折痕':action().op==='mirror'?'两边可分开折':action().independent?'两个纸角可以分开拉':'沿箭头拖纸');
  change('#tips',mouse?(finish?'滚轮缩放':tip+'  ·  松手停住')+'  ·  中键轻点翻面，按住拖动旋转':
   finish?'拖动旋转  ·  双指或滚轮缩放':tip+'  ·  松手停住  ·  拖空白旋转');
  if(playable()||springy())change('#tips',mouse?'拖空白或按中键旋转  ·  滚轮缩放':'拖动空白旋转  ·  双指缩放');
+ if(paperAir?.hint())change('#tips',(model.id==='plane'?'划得越快，飞得越远':'顺着或逆着拨都可以')+(mouse?'  ·  中键旋转  ·  滚轮缩放':'  ·  双指缩放'));
  $('#preview').classList.toggle('back',over);
  change('#preview span',over?'继续折纸':finish?model.practice||'练习末步':'看成品');
  $('#undo').disabled=over||(!step&&!t&&!u);
@@ -11805,8 +12022,10 @@ function draw(now){
  }
  }
  axes(now);
+ paperAir?.project(now);
  scene=jump&&springy()?springPose(now):settle?.opening!==undefined?action().play(settle.opening*t):shape(step,t,u);
  render(scene);guides();indicators();
+ paperAir?.guide();
  if(fly||fit||settle||toyTurn)request()
 }
 function camera(a,b,scale=1){
@@ -11867,6 +12086,9 @@ function grip(p,h){
 }
 function capture(p,id){
  const old=Array.from(touches.values())[0];
+ const gripAir=!old&&paperAir?.grab(p);
+ if(gripAir){touches.set(id,gripAir);return}
+ if(old?.type==='air'){paperSound.release(old);paperAir.release(old,false);old.type='camera'}
  if(springy()&&!jump&&!old&&sampleFace(faces,p.x,p.y,.006)){
   jump={held:true,down:p,p,start:performance.now()};
   touches.set(id,{type:'press',p});return
@@ -11900,7 +12122,7 @@ function resetOrbit(){
  const b=a[1]||a[0];
  orbit={alpha,beta,zoom,x:(a[0].x+b.x)/2,y:(a[0].y+b.y)/2,d:Math.max(4,dist(a[0],b))}
 }
-function resetHands(){paperSound.stop();touches.clear();orbit=null;jump=null}
+function resetHands(){paperSound.stop();touches.clear();orbit=null;jump=null;paperAir?.reset()}
 const point=e=>({x:e.clientX,y:e.clientY});
 stage.onpointerdown=e=>{
  const middle=e.button===1;
@@ -11912,7 +12134,10 @@ stage.onpointerdown=e=>{
  stage.setPointerCapture(e.pointerId);
  if(middle||e.button===2||e.shiftKey){
   const p=point(e);
-  for(const a of touches.values())if(a.type==='press'){a.type='camera';jump=null}
+  for(const a of touches.values()){
+   if(a.type==='press'){a.type='camera';jump=null}
+   if(a.type==='air'){paperSound.release(a);paperAir.release(a,false);a.type='camera'}
+  }
   touches.set(e.pointerId,{type:'camera',p,start:p,middle});resetOrbit()
  }
  else capture(point(e),e.pointerId);
@@ -11925,7 +12150,8 @@ stage.onpointermove=e=>{
   if(dist(a.p,a.start)<4)return;
   a.moved=true
  }
- if(a.type==='press'){jump.p=a.p}
+ if(a.type==='air')paperAir.move(a);
+ else if(a.type==='press'){jump.p=a.p}
  else if(a.type==='toy'){
   if(dist(a.p,a.start)>4)a.moved=true;
   if(a.moved)setOpening(a.from+(a.p.x-a.start.x)/Math.max(76,S*.8))
@@ -11956,8 +12182,11 @@ stage.onpointermove=e=>{
 };
 function end(e){
  const a=touches.get(e.pointerId);if(!a)return;
- if(e.type==='pointerup'&&(a.type==='fold'||a.type==='toy'||a.middle))stage.onpointermove(e);
+ if(e.type==='pointerup'&&(a.type==='fold'||a.type==='toy'||a.type==='air'||a.middle))stage.onpointermove(e);
  paperSound.release(a);touches.delete(e.pointerId);resetOrbit();
+ if(a.type==='air'){
+  paperAir.release(a,e.type==='pointerup');request();return
+ }
  if(a.type==='press'){
   if(e.type==='pointerup'){
    const now=performance.now();
@@ -12008,6 +12237,7 @@ function snapshot(){
 function go(i,p=0,q=p,restore=null){
  resetHands();notice('');step=i;t=p;u=q;settle=fly=null;
  toyTurn=null;if(playable())toyPose=preview&&!model.playLabels?0:1;
+ if(model.id==='pinwheel')toyPose=0;
  fit=focus&&!restore?{from:focus,start:performance.now()}:null;
  if(restore)({alpha,beta,zoom}=restore);
  else camera(...lookAt());
@@ -12025,7 +12255,8 @@ function undo(){
  const replay=playable()&&model.playFold;
  const amount=replay?(toyPose+1)/2:1;
  const opening=playable()&&!replay?toyPose:undefined;
- go(step-1,amount,amount);settle={t:amount,u:amount,to:0,other:0,ms:435,opening,start:performance.now()}
+ const rotor=step===END&&model.id==='pinwheel'?toyPose:0;
+ go(step-1,amount,amount);settle={t:amount,u:amount,to:0,other:0,ms:435,opening,rotor,start:performance.now()}
  }
  journal?.save();
  request()
@@ -12077,7 +12308,7 @@ function nameModel(){
 const source=new URLSearchParams(location.search);
 const journal=typeof createPlayerAlbum==='function'?createPlayerAlbum():null;
 const homeParts=[
- ['all','featured','new','master',...MODEL_GROUPS.map(g=>g.id)].find(id=>id===source.get('category')),
+ ['all','featured','new','master','find','starter','recent',...MODEL_GROUPS.map(g=>g.id)].find(id=>id===source.get('category')),
  ['easy','complex'].find(v=>v===source.get('level'))
 ].filter(Boolean);
 if(homeParts.length&&source.get('from')!=='album')$('#home').href='../../index.html#'+homeParts.join('/');
