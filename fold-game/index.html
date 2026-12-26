@@ -546,6 +546,169 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  #themeTabs .miniCover{gap:1px}
 }
 
+/* Favourite folds sit on a single wooden ledge in the paper album. */
+#showcase{
+ display:block;margin:16px 0 0;position:relative;
+ --shelf-grain:repeating-linear-gradient(178deg,#deb3684a 0 1px,transparent 1px 4px)
+}
+#showcase h3{font:700 19px var(--serif);color:var(--ink)}
+#showcase h3::before{
+ content:"";display:inline-block;width:12px;height:18px;vertical-align:-2px;margin-right:9px;
+ background:linear-gradient(90deg,var(--rust),var(--seal) 45%);clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%)
+}
+.shelfAction,.makeCard{color:var(--jade);font-size:14px;font-weight:600;min-height:42px;justify-content:center}
+.shelfAction{padding-inline:14px;background:#fefaf0;border:1px solid var(--rule);border-radius:4px}
+.shelfEmpty{margin-top:-3px;font-size:13px;color:var(--soft)}
+.shelfRow{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,25px);
+ padding:15px 2% 0;position:relative;isolation:isolate;margin:3px auto 0
+}
+.shelfRow::before,.shelfRow::after{content:"";position:absolute;inset:auto 0 0;z-index:-1;pointer-events:none}
+.shelfRow::before{
+ height:11px;bottom:39px;border-radius:3px;
+ background:var(--shelf-grain),linear-gradient(#efcca1 0 3px,#c08c52 3px,#a5713e);
+ box-shadow:0 5px 9px -2px #6e492449,inset 0 -1px #89592e8c
+}
+.shelfRow::after{
+ bottom:50px;top:0;background:linear-gradient(transparent 48%,#cfab661d 85%,#aa712b24);
+ border-radius:3px
+}
+.shelfPiece{display:grid;grid-template-rows:1fr 43px;min-width:0}
+.shelfOpen{
+ display:grid;grid-template-columns:48% 1fr;align-items:center;gap:11px;min-width:0;white-space:normal;
+ padding:7px;background:var(--fibres),#fffdf6;border:1px solid #a5793938;
+ box-shadow:-3px 5px 10px -5px #613f1e9c,0 1px 2px #7247245e
+}
+.shelfDetail{display:grid;gap:4px;min-width:0;align-content:center;overflow-wrap:anywhere}
+.shelfDetail b{font:700 18px/1.4 var(--serif)}
+.shelfDetail small{
+ color:var(--soft);font-size:13px;white-space:pre-line;
+ display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden
+}
+.shelfRow[data-size="2"]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:960px}
+.shelfRow[data-size="1"]{grid-template-columns:minmax(0,476px);justify-content:center;max-width:624px}
+.shelfRow[data-size="1"] .shelfOpen,.shelfRow[data-size="2"] .shelfOpen{grid-template-columns:min(42%,182px) 1fr}
+.shelfRow .makeCard{padding-top:6px;font-size:13px;gap:7px}
+.shelfRow .makeCard::before{
+ content:"";width:16px;height:12px;border:1.5px solid;border-radius:2px;
+ background:linear-gradient(140deg,transparent 45%,currentColor 47% 52%,transparent 55%) 50% 45%/7px 8px no-repeat;
+ transform:rotate(-7deg);box-shadow:2px 2px var(--paper),3px 3px #bd905a
+}
+.albumPhoto{display:block;width:100%;height:100%;overflow:hidden;background:#e8eee3}
+.shelfOpen .albumPhoto,#shelfPlaces .albumPhoto,#shelfChoices .albumPhoto{height:auto;aspect-ratio:4/3}
+#themeTabs .albumPhoto{width:auto;height:auto;flex:none}
+.albumEntry,.entryDetail,.albumSlot,.albumSlot b{min-width:0}
+.themeNickname{display:block;font:400 13px/1.5 'PingFang SC','Microsoft YaHei',sans-serif;color:var(--soft);text-overflow:ellipsis;overflow:hidden}
+.albumSlot .themeNickname{max-width:100%}
+.entryDetail h3{overflow-wrap:anywhere}
+.entryActions a{padding-inline:7px}
+
+/* Keep the current row, choices and explicit Save in view at the same time. */
+#shelfDialog{
+ color:var(--ink);width:min(580px,96vw);max-height:95vh;max-height:95dvh;padding:16px 22px;
+ border:1px solid var(--rule);border-radius:6px;background:var(--fibres),var(--paper);
+ box-shadow:0 10px 40px #19382c50;overscroll-behavior:contain
+}
+#shelfDialog[open]{display:flex;flex-direction:column;gap:8px}
+#shelfDialog::backdrop{background:#173f3d80}
+#shelfDialog>*{flex-shrink:0}
+#shelfTitle{font-size:22px}
+#shelfCount{color:var(--rust);font-size:14px}
+#shelfPlaces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#shelfPlaces button{
+ display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:5px;padding:6px;min-height:60px;
+ border:1px dashed var(--rule);border-radius:4px;font-size:14px;min-width:0
+}
+#shelfPlaces button:has(.albumPhoto){background:#fffdf8;border-style:solid}
+#shelfPlaces b,.shelfChoiceName b,.shelfChoiceName small{
+ min-width:0;max-width:100%;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}
+#shelfPlaces button[aria-pressed=true]{border:1px solid var(--jade);box-shadow:inset 0 0 0 2px var(--jade);color:var(--deep);background:#e9f3e9}
+#shelfMoves,.shelfDone{display:flex;gap:7px}
+#shelfMoves button,.shelfDone button{
+ min-height:42px;flex:1;color:var(--deep);border:1px solid var(--rule);border-radius:4px;
+ font-size:14px;font-weight:600
+}
+#shelfMoves #shelfRemove{color:var(--rust)}
+#shelfDialog button:disabled{opacity:.38;cursor:default}
+#shelfGuide,#shelfError,#shelfChoices p{font-size:13px;color:var(--soft);min-height:20px}
+#shelfError{color:var(--rust)}
+#shelfError:empty{display:none}
+#shelfSearch{width:100%;font:inherit;font-size:16px;color:var(--ink);min-height:42px;border-radius:4px;border:1px solid var(--rule);background:#fffdf8;padding-inline:10px}
+#shelfSearch:focus-visible{outline:2px solid var(--jade)}
+#shelfChoices{
+ flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;min-height:64px;max-height:32vh;
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:6px;padding:2px
+}
+#shelfChoices button{
+ min-height:56px;display:grid;grid-template-columns:54px 1fr auto;gap:7px;text-align:left;
+ border-radius:4px;padding:5px;font-size:14px;color:var(--deep);background:#fffdf5;border:1px solid var(--rule)
+}
+#shelfChoices button[aria-pressed=true]{background:#e5f0df;border-color:#8bb4a1}
+#shelfChoices .shelfChoiceName{min-width:0}
+#shelfChoices small{font-size:12px;color:var(--soft)}
+#shelfChoices p{grid-column:1/-1}
+#shelfSave{color:var(--paper);background:var(--jade);clip-path:var(--fold);border:none;flex:1.5}
+@media(hover:hover){
+ .shelfOpen:hover,.shelfAction:hover,#shelfDialog button:enabled:not(#shelfSave):hover{background:#ecf3e5}
+ .shelfRow .makeCard:hover{color:var(--rust)}
+}
+@media(max-width:950px){
+ .shelfRow[data-size="3"] .shelfOpen{display:flex;flex-direction:column;padding:5px;text-align:center;gap:5px}
+ .shelfDetail b{font-size:16px}
+ .shelfDetail small{-webkit-line-clamp:2}
+ .shelfRow[data-size="3"] .shelfDetail{width:100%}
+}
+@media(max-width:780px){
+ .albumSlot b{max-width:100%;text-align:center}
+ .themeNickname{font-size:12px}
+}
+@media(max-width:665px){
+ #showcase{margin-top:10px}
+ .shelfAction{padding-inline:10px;font-size:13px}
+ .shelfRow{padding:8px 1% 0;gap:7px}
+ .shelfRow[data-size="2"] .shelfOpen{display:flex;flex-direction:column;text-align:center;gap:6px}
+ .shelfDetail b{font-size:15px}
+ .shelfRow:not([data-size="1"]) .shelfDetail b{
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical
+ }
+ .shelfDetail small{font-size:12px}
+ .shelfRow[data-size="3"] .shelfOpen{padding:4px 3px}
+ .shelfRow[data-size="3"] .shelfDetail b{font-size:14px}
+ .entryActions{gap:1px}
+ .entryActions a{padding-inline:6px}
+}
+@media(max-width:520px){
+ #shelfDialog{padding:14px}
+ #shelfPlaces{gap:5px}
+ #shelfChoices{grid-template-columns:1fr}
+ #shelfChoices button{grid-template-columns:56px minmax(0,1fr) auto}
+}
+@media(max-width:359px){
+ .entryActions a{padding-inline:5px;font-size:12px}
+ .shelfRow .makeCard{font-size:12px}
+}
+@media(max-height:620px){
+ #shelfDialog[open]{padding:10px 12px;gap:5px}
+ #shelfTitle{font-size:18px}
+ #shelfPlaces button{font-size:13px;min-height:39px;padding:5px}
+ #shelfPlaces .albumPhoto{max-width:75px}
+}
+@media(max-height:460px){
+ #shelfPlaces .albumPhoto{display:none}
+}
+@media(max-height:460px) and (min-width:520px){
+ #shelfDialog[open]{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:5px 10px}
+ #shelfDialog .albumTitleLine,#shelfPlaces,#shelfMoves,#shelfGuide,#shelfError,.shelfDone{grid-column:1}
+ #shelfSearch{grid-column:2;grid-row:1/3;min-width:0;align-self:start}
+ #shelfChoices{grid-template-columns:1fr;grid-column:2;grid-row:2/7;max-height:63vh;align-self:start;margin-top:14px}
+ #shelfChoices button{grid-template-columns:44px minmax(0,1fr) auto}
+}
+@media(max-height:460px) and (max-width:519px){
+ #shelfDialog[open]{padding:7px 10px;gap:4px}
+ #shelfDialog:has(#shelfSearch:focus) :is(.albumTitleLine,#shelfMoves,#shelfGuide){display:none}
+}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 [data-music][aria-pressed=true] .slash{display:none}[data-music][aria-pressed=false]{opacity:.68}</style></head>
 <body>
@@ -728,6 +891,7 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
    <h2 id="albumTitle">我的折纸册</h2><span id="stampTotal"></span>
   </div>
   <p class="albumNote">亲手折完就盖章，预览不计入收藏。记录从本版开始，只保存在当前浏览器，清除网站数据后会丢失。</p>
+  <section id="showcase" hidden aria-label="我的陈列架"></section>
   <div class="albumTitleLine themeHeading"><h3>主题收藏</h3><span id="themesTotal"></span></div>
   <div id="themeTabs" role="group" aria-label="选择主题"></div>
   <div id="albumTheme">
@@ -2432,6 +2596,13 @@ const PaperAlbum=(()=>{
   typeof p.id==='string'&&/^[a-z0-9-]+$/.test(p.id))&&x.players.some(p=>p.id===x.active);
  const stamp=v=>Number.isSafeInteger(v)&&v>0&&v<8640000000000000;
  const range=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max;
+ const customText=(value,max)=>typeof value==='string'&&[...value].length<=max&&!/[\u0000-\u001f\u007f]/.test(value);
+ function decoration(value){
+  if(!value||!['dawn','lagoon','night'].includes(value.style)||
+    !customText(value.title,12)||!customText(value.note,36))return null;
+  // Use an allowlist. In particular the one-card signature is never saved.
+  return {style:value.style,title:value.title.trim(),note:value.note.trim()}
+ }
 
  function open(recipes,storage,report=()=>{}){
   let error='',blocked=false;
@@ -2461,12 +2632,27 @@ const PaperAlbum=(()=>{
    try{
     storage.setItem(key,JSON.stringify(value));
     error='';return true
-   }catch{
+   }catch(e){
+    // A cached 2D portrait must never crowd out the actual folding record.
+    if(e.name==='QuotaExceededError'&&dropThumbnails()){
+     try{storage.setItem(key,JSON.stringify(value));error='';return true}catch{}
+    }
     return warn('本次未保存，请检查可用空间和浏览器存储权限。')
    }
   }
   const start=directory(),player={...start.players.find(p=>p.id===start.active)};
   const base=prefix+player.id+'.';
+  const mini=base+'portrait.';
+  function dropThumbnails(){
+   let freed=false;
+   try{
+    for(let i=storage.length-1;i>=0;i--){
+     const key=storage.key(i);
+     if(key?.startsWith(mini)){storage.removeItem(key);freed=true}
+    }
+   }catch{}
+   return freed
+  }
   // Bind a tab to its original player. A tab left open by the previous
   // player must never write into the player selected in another tab.
   function current(){
@@ -2517,6 +2703,8 @@ const PaperAlbum=(()=>{
    const draft=d&&d.count===count&&d.version===version?pose(id,d,false):null;
    const saved=stamp(k?.firstAt)?pose(id,{...k,step:count},true):null;
    const keepsake=saved?{...saved,firstAt:k.firstAt}:null;
+   const custom=decoration(k?.custom);
+   if(keepsake&&custom)keepsake.custom=custom;
    // Upgrade old records in memory. Merely viewing a display never bumps it.
    const lastPlayed=stamp(row.lastPlayed)?row.lastPlayed:Math.max(draft?.updatedAt||0,keepsake?.firstAt||0);
    return {draft,keepsake,draftInvalid:!!d&&!draft,lastPlayed}
@@ -2545,6 +2733,10 @@ const PaperAlbum=(()=>{
      delete row.draft
     }else{
      if(!stamp(row.keepsake?.firstAt))return fail('亲手折好后才能更新陈列');
+     const custom=decoration(p.custom??row.keepsake.custom);
+     if(p.custom&&!custom)return fail('请检查题名、寄语和卡纸。');
+     if(custom)record.custom=custom;
+     record.updatedAt=Math.max(record.updatedAt,(row.keepsake.updatedAt||0)+1);
      row.keepsake={...record,firstAt:row.keepsake.firstAt}
     }
    }
@@ -2557,8 +2749,34 @@ const PaperAlbum=(()=>{
   }
   // Preserve the original key for players who have already chosen a toy.
   const coverKey=theme=>base+'page-cover'+(theme===themes[0]?'':'.'+theme.id);
+  function shelf(){
+   const ids=read(base+'shelf',[]);
+   return Array.isArray(ids)?[...new Set(ids)].filter(id=>typeof id==='string'&&get(id).keepsake).slice(0,3):[]
+  }
+  function setShelf(ids,previous){
+   if(!current())return false;
+   if(!Array.isArray(ids)||ids.length>3||new Set(ids).size!==ids.length||
+     !ids.every(id=>typeof id==='string'&&get(id).keepsake))return fail('请从亲手折好的作品里选一到三件。');
+   if(previous&&JSON.stringify(previous)!==JSON.stringify(shelf()))return fail('另一页更新了陈列架，请重新打开再调整。');
+   return write(base+'shelf',ids)
+  }
+  // The small, disposable WebP/JPEG has its own key. Never load it while
+  // folding, and ignore it when the associated display has been replaced.
+  const smallImage=data=>typeof data==='string'&&data.length<=11000&&/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(data);
+  function thumbnail(id,record){
+   if(!valid(id)||!record?.updatedAt)return '';
+   try{
+    const entry=JSON.parse(storage.getItem(mini+id));
+    if(entry?.at===record.updatedAt&&smallImage(entry.image))return entry.image
+   }catch{}
+   return ''
+  }
+  function storeThumbnail(id,record,image){
+   if(!smallImage(image)||!record?.updatedAt||!current()||get(id).keepsake?.updatedAt!==record.updatedAt)return false;
+   try{storage.setItem(mini+id,JSON.stringify({at:record.updatedAt,image}));return true}catch{return false}
+  }
   return {
-   player,get,players:()=>directory().players.map(p=>({...p})),
+   player,get,shelf,setShelf,thumbnail,storeThumbnail,players:()=>directory().players.map(p=>({...p})),
    get error(){return error},
    create:name=>change('create',name),select:id=>change('select',id),rename:name=>change('rename',name),
    save:(id,p)=>update('save',id,p),clear:id=>update('clear',id),
@@ -2838,11 +3056,50 @@ addEventListener('hashchange',filter);filter();
   if(text)e.textContent=text;
   return e
  }
- function link(item,display=false){
+ function link(item,display=false,card=false){
   const url=new URL(item.card.querySelector('.start').href);
   url.search='?model='+item.id+'&from=album';
   if(display){url.searchParams.set('display','1');url.hash='finish'}
+  if(card)url.searchParams.set('card','1');
   return url.href
+ }
+ const label=item=>item.keepsake?.custom?.title||item.name;
+ const fullLabel=item=>label(item)===item.name?item.name:label(item)+' · '+item.name;
+ const clean=s=>s.normalize('NFKC').trim().toLowerCase();
+ const contains=(item,term)=>discovery.matches(item.id,term)||clean(label(item)).includes(clean(term));
+ function cardLink(item){
+  const a=node('a','makeCard','分享卡');
+  a.href=link(item,true,true);
+  a.dataset.card=item.id;
+  a.setAttribute('aria-label','制作分享卡 · '+fullLabel(item));
+  return a
+ }
+ // Only read a custom image when its card approaches the visible list. The
+ // original WebP is the fallback for old collections or a missing thumbnail.
+ function mountPhoto(frame,item){
+  const src=item.keepsake&&album.thumbnail(item.id,item.keepsake);
+  const fallback=()=>frame.replaceChildren(item.card.querySelector('picture').cloneNode(true));
+  if(!src){fallback();return}
+  const picture=node('picture'),img=node('img');
+  img.alt='';img.decoding='async';img.onerror=fallback;img.src=src;
+  picture.append(img);frame.append(picture)
+ }
+ function lazyPhotos(){
+  if(!('IntersectionObserver' in window))return null;
+  return new IntersectionObserver((entries,observer)=>{
+   for(const e of entries)if(e.isIntersecting){
+    observer.unobserve(e.target);
+    if(e.target.isConnected&&!e.target.hasChildNodes())mountPhoto(e.target,byId.get(e.target.dataset.photo))
+   }
+  },{rootMargin:'180px'})
+ }
+ const listPhotos=lazyPhotos(),pickPhotos=lazyPhotos();
+ function photo(item,observer){
+  const frame=node('span','albumPhoto');
+  if(!item.keepsake)frame.append(item.card.querySelector('picture').cloneNode(true));
+  else if(observer){frame.dataset.photo=item.id;observer.observe(frame)}
+  else mountPhoto(frame,item);
+  return frame
  }
  const progress=d=>'第 '+(d.step+1)+' / '+d.count+' 步';
  function badge(){
@@ -2874,6 +3131,131 @@ addEventListener('hashchange',filter);filter();
   }
  }
 
+ const showcase=get('showcase');
+ function showShelf(){
+  const ids=album.shelf();
+  const head=node('div','albumTitleLine');
+  const title=node('h3','','我的陈列架');
+  const edit=node(owned.length?'button':'a','shelfAction',ids.length?'布置陈列架':owned.length?'挑选作品':'去折第一件 ›');
+  edit.id='shelfEdit';
+  if(owned.length){
+   edit.setAttribute('aria-haspopup','dialog');
+   edit.onclick=()=>arrange(ids)
+  }else edit.href='#starter';
+  head.append(title,edit);
+  showcase.replaceChildren(head);
+  showcase.hidden=false;
+  if(!ids.length){
+   showcase.append(node('p','shelfEmpty',owned.length?'挑一至三件摆在这里。点「分享卡」可为作品起名、写寄语。':'折好第一件作品，就能摆在这里。'));
+   return
+  }
+  const row=node('div','shelfRow');
+  row.dataset.size=ids.length;
+  for(const id of ids){
+   const item=byId.get(id),piece=node('div','shelfPiece');
+   piece.dataset.shelfItem=id;
+   const open=node('a','shelfOpen'),detail=node('span','shelfDetail');
+   open.href=link(item,true);
+   open.setAttribute('aria-label','看收藏 · '+fullLabel(item));
+   detail.append(node('b','',label(item)));
+   const caption=item.keepsake.custom?.note||item.keepsake.paper;
+   if(caption)detail.append(node('small','',caption));
+   open.append(photo(item),detail);
+   piece.append(open,cardLink(item));row.append(piece)
+  }
+  showcase.append(row)
+ }
+
+ // Edit a private draft in a modal. Save checks the original order again, so
+ // a stale tab cannot erase a shelf the player rearranged in a different tab.
+ function arrange(original){
+  const ids=original.slice(),picker=node('dialog');
+  let active=Math.min(ids.length,2);
+  picker.id='shelfDialog';
+  picker.setAttribute('aria-labelledby','shelfTitle');
+  picker.innerHTML=`
+   <div class="albumTitleLine"><h2 id="shelfTitle">布置陈列架</h2><span id="shelfCount"></span></div>
+   <div id="shelfPlaces" role="group" aria-label="选择陈列位置"></div>
+   <div id="shelfMoves">
+    <button id="shelfLeft">← 左移</button><button id="shelfRemove">移下</button><button id="shelfRight">右移 →</button>
+   </div>
+   <p id="shelfGuide" role="status"></p>
+   <input type="search" id="shelfSearch" autocomplete="off" maxlength="40" placeholder="搜索作品名或题名" aria-label="搜索亲折作品名或题名">
+   <div id="shelfChoices" role="group" aria-label="已完成作品"></div>
+   <p id="shelfError" role="alert"></p>
+   <div class="shelfDone"><button id="shelfCancel">取消</button><button id="shelfSave">保存陈列</button></div>`;
+  document.body.append(picker);
+  const places=get('shelfPlaces'),choices=get('shelfChoices'),find=get('shelfSearch');
+  const left=get('shelfLeft'),right=get('shelfRight'),remove=get('shelfRemove');
+  function update(){
+   get('shelfCount').textContent=ids.length+' / 3 件';
+   places.replaceChildren();
+   for(let i=0;i<3;i++){
+    const item=byId.get(ids[i]),btn=node('button');
+    btn.dataset.slot=i;btn.disabled=i>ids.length;
+    btn.setAttribute('aria-pressed',String(active===i));
+    btn.setAttribute('aria-label','第 '+(i+1)+' 位 · '+(item?fullLabel(item):'空位'));
+    if(item)btn.append(photo(item));
+    btn.append(node('b','',item?label(item):i===ids.length?'＋ 添加':'空位'));
+    btn.onclick=()=>{active=i;update();places.children[i].focus({preventScroll:true})};
+    places.append(btn)
+   }
+   const empty=active===ids.length;
+   left.disabled=empty||!active;right.disabled=active>=ids.length-1;remove.disabled=empty;
+   get('shelfGuide').textContent=empty?'选一件作品，放在第 '+(active+1)+' 位。':'选一件作品替换第 '+(active+1)+' 位，或换个位置。';
+   for(const b of choices.querySelectorAll('[data-pick]')){
+    const i=ids.indexOf(b.dataset.pick);
+    b.setAttribute('aria-pressed',String(i!==-1));
+    b.lastChild.textContent=i===-1?'':'第 '+(i+1)+' 位'
+   }
+  }
+  function list(){
+   pickPhotos?.disconnect();
+   choices.replaceChildren();
+   for(const item of owned.filter(x=>contains(x,find.value.trim()))){
+    const btn=node('button'),copy=node('span','shelfChoiceName');
+    btn.dataset.pick=item.id;
+    copy.append(node('b','',label(item)));
+    if(label(item)!==item.name)copy.append(node('small','',item.name));
+    btn.append(photo(item,pickPhotos),copy,node('small'));
+    btn.onclick=()=>{
+     const i=ids.indexOf(item.id);
+     if(i!==-1)active=i;
+     else{
+      const append=active===ids.length;
+      ids[active]=item.id;
+      if(append&&ids.length<3)active=ids.length
+     }
+     update()
+    };
+    choices.append(btn)
+   }
+   if(!choices.childElementCount)choices.append(node('p','','没找到这件亲折作品。'));
+   choices.scrollTop=0;
+   update()
+  }
+  function move(delta){
+   const to=active+delta;
+   [ids[active],ids[to]]=[ids[to],ids[active]];
+   active=to;update()
+  }
+  left.onclick=()=>move(-1);right.onclick=()=>move(1);
+  remove.onclick=()=>{ids.splice(active,1);update()};
+  find.oninput=list;
+  get('shelfCancel').onclick=()=>picker.close();
+  get('shelfSave').onclick=()=>{
+   if(!album.setShelf(ids,original)){get('shelfError').textContent=album.error;return}
+   picker.close();showShelf()
+  };
+  picker.onclose=()=>{
+   pickPhotos?.disconnect();
+   picker.remove();
+   get('shelfEdit')?.focus({preventScroll:true})
+  };
+  list();
+  picker.showModal()
+ }
+
  function drawTheme(){
   let earned=0;
   for(const [i,t] of themes.entries()){
@@ -2886,8 +3268,8 @@ addEventListener('hashchange',filter);filter();
    progress.classList.toggle('miniCover',!!selected);
    progress.textContent=done?'已集齐':n+' / '+t.items.length;
    if(selected){
-    const picture=byId.get(selected).card.querySelector('picture').cloneNode(true);
-    picture.querySelector('img').alt='页封 · '+byId.get(selected).name;
+    const picture=photo(byId.get(selected));
+    picture.querySelector('img').alt='页封 · '+fullLabel(byId.get(selected));
     progress.prepend(picture)
    }
    if(done)earned++
@@ -2906,16 +3288,18 @@ addEventListener('hashchange',filter);filter();
   group.classList.toggle('quartet',theme.length===4);
   group.replaceChildren();
   for(const item of theme){
-   const {id,name,card,keepsake,draft}=item;
+   const {id,name,keepsake,draft}=item;
    const slot=node('div',id===cover?'albumSlot albumCover':'albumSlot');
    const a=node('a');
    a.href=link(item,!!keepsake);
    const art=node('div','albumArt');
-   art.append(card.querySelector('picture').cloneNode(true));
+   art.append(photo(item));
    if(keepsake)art.append(badge());
    if(id===cover)art.append(node('span','albumRibbon','页封'));
    const status=keepsake?'看收藏':draft?'继续折':'开始折';
-   a.append(art,node('b','',name),node('small','',status+' ›'));
+   const caption=node('b','',name);
+   if(label(item)!==name)caption.append(node('span','themeNickname',label(item)));
+   a.append(art,caption,node('small','',status+' ›'));
    slot.append(a);
    if(full){
     const pick=node('button','',id===cover?'已设为页封':'设为页封');
@@ -2938,17 +3322,19 @@ addEventListener('hashchange',filter);filter();
  }
 
  function entry(item){
-  const {id,card,name,draft,keepsake,draftInvalid}=item;
+  const {id,name,draft,keepsake,draftInvalid}=item;
   const row=node('div','albumEntry');
   row.dataset.item=id;
   const display=!!keepsake&&(page==='owned'||!draft);
   const shot=node('a','albumArt');
   shot.href=link(item,display);
   shot.setAttribute('aria-label',(display?'查看收藏':draft?'继续折':'开始折')+' · '+name);
-  shot.append(card.querySelector('picture').cloneNode(true));
+  if(display)shot.append(photo(item,listPhotos));
+  else shot.append(item.card.querySelector('picture').cloneNode(true));
   if(keepsake)shot.append(badge());
   const detail=node('div','entryDetail');
-  detail.append(node('h3','',name));
+  detail.append(node('h3','',display?label(item):name));
+  if(display&&label(item)!==name)detail.append(node('small','',name));
   if(display){
    const date=new Date(keepsake.firstAt).toLocaleDateString('zh-CN');
    detail.append(node('small','',date+' 初折'));
@@ -2967,7 +3353,8 @@ addEventListener('hashchange',filter);filter();
    const show=node('a','','看收藏');
    show.href=link(item,true);
    show.dataset.show=id;
-   if(display)actions.prepend(show);else actions.append(show)
+   if(display)actions.prepend(show);else actions.append(show);
+   actions.append(cardLink(item))
   }
   detail.append(actions);row.append(shot,detail);
   return row
@@ -2975,7 +3362,7 @@ addEventListener('hashchange',filter);filter();
  function drawList(){
   const lists={owned,drafts,all:catalog};
   const term=search.value.trim();
-  const matches=lists[page].filter(x=>discovery.matches(x.id,term));
+  const matches=lists[page].filter(x=>contains(x,term));
   for(const button of filters){
    const key=button.dataset.page;
    button.querySelector('span').textContent=lists[key].length;
@@ -2983,6 +3370,7 @@ addEventListener('hashchange',filter);filter();
   }
   get('albumResult').textContent=matches.length?'':term?'当前列表里没有找到，试试其他名称。':
    page==='drafts'?'没有进行中的作品。折到一半松手，下次就能从这里继续。':'还没有亲手折好的作品。选一件喜欢的试试吧。';
+  listPhotos?.disconnect();
   get('albumList').replaceChildren(...matches.map(entry))
  }
  for(const button of filters)button.onclick=()=>{page=button.dataset.page;search.value='';drawList()};
@@ -3026,11 +3414,14 @@ addEventListener('hashchange',filter);filter();
    try{sessionStorage.setItem(selection,chapter.id)}catch{}
    const y=wasOpen&&!restore?scrollY:readBookmark();
    if(!page)page=owned.length?'owned':drafts.length?'drafts':'all';
-   drawTheme();drawList();
+   showShelf();drawTheme();drawList();
    window.scrollTo(0,y)
   }else{
    get('leaveAlbum').href=location.hash||'#featured';
    if(wasOpen){
+    get('shelfDialog')?.close();
+    listPhotos?.disconnect();
+    showcase.replaceChildren();
     get('albumList').replaceChildren();
     get('themeItems').replaceChildren();
     window.scrollTo(0,0)
