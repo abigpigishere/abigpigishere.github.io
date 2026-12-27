@@ -406,8 +406,36 @@ function inspect(list){
  }
  return inspectSheet(list)
 }
+// Find only material points in the edge's UV rectangle. Dense pleats put
+// many layers at the same world position, but they keep distinct coordinates
+// on the original sheet. Exact collinearity and seam checks still follow.
+function edgeIndex(nodes){
+ let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
+ for(const p of nodes.values()){
+  l=Math.min(l,p.u);r=Math.max(r,p.u);b=Math.min(b,p.v);t=Math.max(t,p.v)
+ }
+ const n=Math.ceil(Math.sqrt(nodes.size/4)),grid=Array.from({length:n*n},()=>[]);
+ const dx=n/(r-l||1),dy=n/(t-b||1);
+ const col=u=>Math.max(0,Math.min(n-1,Math.floor((u-l)*dx)));
+ const row=v=>Math.max(0,Math.min(n-1,Math.floor((v-b)*dy)));
+ for(const p of nodes.values())grid[row(p.v)*n+col(p.u)].push(p);
+ // Include neighbouring cells at the grid line, even for a T-junction
+ // just inside the perpendicular tolerance (1e-9 in sheet coordinates).
+ const pad=1e-8+8*Number.EPSILON*Math.max(1,Math.abs(l),Math.abs(r),Math.abs(b),Math.abs(t));
+ const near=[];
+ return (a,b)=>{
+  const x0=col(Math.min(a.u,b.u)-pad),x1=col(Math.max(a.u,b.u)+pad);
+  const y0=row(Math.min(a.v,b.v)-pad),y1=row(Math.max(a.v,b.v)+pad);
+  near.length=0;
+  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
+   for(const p of grid[j*n+i])near.push(p)
+  }
+  return near
+ }
+}
 function inspectSheet(list){
  const {nodes,maxGap}=weld(list);
+ const candidates=nodes.size>50?edgeIndex(nodes):null;
  let area=0,surface=0,seam=maxGap,stretch=0;
  for(const {ps} of list){
  area+=Math.abs(uvArea(ps));
@@ -420,7 +448,7 @@ function inspectSheet(list){
  const a=ps[j],b=ps[(j+1)%ps.length],du=b.u-a.u,dv=b.v-a.v,len=Math.hypot(du,dv);
  if(len<1e-7)continue;
  stretch=Math.max(stretch,Math.abs(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)/len-1));
- for(const p of nodes.values()){
+ for(const p of candidates?candidates(a,b):nodes.values()){
  const u=p.u-a.u,v=p.v-a.v;
  if(Math.abs(u*dv-v*du)>len*1e-9)continue;
  const k=(u*du+v*dv)/(len*len);
@@ -441,7 +469,7 @@ function areaRoot(a,b,p,d,twiceArea){
  if(A<1e-14||B*B-A*C< -1e-9)throw RangeError('Infeasible triangle area');
  return (Math.sqrt(Math.max(0,B*B-A*C))-B)/A
 }
-function create({eligible=()=>true,onFold=()=>{}}={}){
+function create({eligible=()=>true,onFold=()=>{},chain=false}={}){
 function lerpPoint(a,b,t){
  return {x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),z:mix(a.z,b.z,t),u:mix(a.u,b.u,t),v:mix(a.v,b.v,t),dx:mix(a.dx||0,b.dx||0,t),dy:mix(a.dy||0,b.dy||0,t)}
 }
@@ -462,41 +490,106 @@ function rank(list){
  return {...q,ps:area<0?[...q.ps].reverse():q.ps,layer:vals.indexOf(q.layer)-(vals.length-1)/2}
  })
 }
+// Two creases turn the tip twice and the middle strip once. Separate whole
+// stacks before contact instead of sorting coincident faces after the fold.
+// The returned ordering keeps the solver's panel and vertex order untouched.
+function pleatLayers(base,band,side){
+ const stride=2+2*Math.max(...base.map(q=>Math.abs(q.layer)));
+ const bands=base.map(band);
+ const levels=rank(base.map((q,i)=>{
+  const k=bands[i];
+  return {...q,layer:k*side*stride+(k===1?-q.layer:q.layer)}
+ })).map(q=>q.layer);
+ const pivot=bands.indexOf(1),start=base[pivot].layer,end=levels[pivot];
+ const winding=base.map((q,i)=>bands[i]===1?Math.sign(q.ps.reduce((a,p,i,ps)=>{
+  const n=ps[(i+1)%ps.length];return a+p.x*n.y-p.y*n.x
+ },0)):0);
+ return (mesh,t)=>{
+  if(t===0)return mesh;
+  const f=t*t*(3-2*t),mix=(a,b)=>a+(b-a)*f;
+  return mesh.map((q,i)=>{
+   const layer=mix(q.layer,levels[i]);
+   if(!winding[i]||t===1)return {...q,layer};
+   // Use the actual projected winding to reverse all plies at the same
+   // instant, including when the player orbits while paused halfway.
+   const ply=winding[i]*mix(q.layer-start,end-levels[i]);
+   return {...q,layer,turnPly:{base:mix(start,end),ply}}
+  })
+ }
+}
 function reflect(p,T){
  const d=2*(T.h-p.x*T.n.x-p.y*T.n.y);
  return {...p,x:p.x+T.n.x*d,y:p.y+T.n.y*d,z:0}
 }
 // Only free edges can move. Find the actual shared boundaries in the original
 // sheet, including T junctions created by earlier, off-centre creases.
+// Ordinary drags keep the same panels. Chained hinges instead produce new
+// arrays for every frame. Reuse their material edge intervals only if every
+// face still has the same material coordinates, piece and selection.
 const seamCache=new WeakMap();
+let previous=null;
+function layout(list,i){
+ const size=list.reduce((n,q)=>n+1+2*q.ps.length,0);
+ const uv=new Float64Array(size),pieces=[];
+ let k=0;
+ for(const q of list){
+  pieces.push(q.piece);
+  uv[k++]=eligible(q,i)?q.ps.length:-q.ps.length;
+  for(const p of q.ps){uv[k++]=p.u;uv[k++]=p.v}
+ }
+ return {uv,pieces}
+}
+function sameLayout(list,i,{uv,pieces}){
+ if(list.length!==pieces.length)return false;
+ let k=0;
+ for(let j=0;j<list.length;j++){
+  const q=list[j];
+  if(q.piece!==pieces[j]||uv[k++]!==(eligible(q,i)?q.ps.length:-q.ps.length))return false;
+  for(const p of q.ps)if(uv[k++]!==p.u||uv[k++]!==p.v)return false
+ }
+ return true
+}
+function boundaries(list,i){
+ const seams=[],loose=[],fixed=[];
+ for(let f=0;f<list.length;f++){
+  const q=list[f],set=eligible(q,i)?loose:fixed;
+  q.ps.forEach((a,j)=>set.push([a,q.ps[(j+1)%q.ps.length],q.piece,f,j]))
+ }
+ for(const [a,b,piece,f,j] of loose){
+  const dx=b.u-a.u,dy=b.v-a.v,ll=dx*dx+dy*dy;
+  if(ll<1e-12)continue;
+  const tolerance=1e-8*Math.sqrt(ll);
+  const axis=p=>((p.u-a.u)*dx+(p.v-a.v)*dy)/ll;
+  const cross=p=>(p.u-a.u)*dy-(p.v-a.v)*dx;
+  for(const [c,d,other] of fixed){
+   if(piece!==other||Math.abs(cross(c))>tolerance||Math.abs(cross(d))>tolerance)continue;
+   const lo=Math.max(0,Math.min(axis(c),axis(d))),hi=Math.min(1,Math.max(axis(c),axis(d)));
+   if(hi-lo>1e-7)seams.push({f,j,lo,hi})
+  }
+ }
+ return seams
+}
 function seamLimit(list,T,i){
  if(list.every(q=>eligible(q,i)))return Infinity;
- let record=seamCache.get(list);
- if(!record||record.step!==i){
- const seams=[],loose=[],fixed=[];
- for(const q of list){
- const set=eligible(q,i)?loose:fixed;
- q.ps.forEach((a,j)=>set.push([a,q.ps[(j+1)%q.ps.length],q.piece]))
+ let record=chain?previous:seamCache.get(list);
+ if(!record||record.step!==i||chain&&!sameLayout(list,i,record)){
+  record={step:i,seams:boundaries(list,i)};
+  if(chain)previous=Object.assign(record,layout(list,i));
+  else seamCache.set(list,record)
  }
- for(const [a,b,piece] of loose){
- const dx=b.u-a.u,dy=b.v-a.v,ll=dx*dx+dy*dy;
- if(ll<1e-12)continue;
- const axis=p=>((p.u-a.u)*dx+(p.v-a.v)*dy)/ll;
- const cross=p=>(p.u-a.u)*dy-(p.v-a.v)*dx;
- for(const [c,d,other] of fixed){
- if(piece!==other)continue;
- if(Math.max(Math.abs(cross(c)),Math.abs(cross(d)))>1e-8*Math.sqrt(ll))continue;
- const lo=Math.max(0,Math.min(axis(c),axis(d))),hi=Math.min(1,Math.max(axis(c),axis(d)));
- if(hi-lo>1e-7)seams.push(lerpPoint(a,b,lo),lerpPoint(a,b,hi))
- }}
- record={step:i,seams};seamCache.set(list,record)
- }
+ // Re-evaluate the limit in the current pose, not the cached pose.
  let cap=Infinity;
- for(let p of record.seams)cap=Math.min(cap,p.x*T.n.x+p.y*T.n.y);
+ for(const {f,j,lo,hi} of record.seams){
+  const ps=list[f].ps,a=ps[j],b=ps[(j+1)%ps.length];
+  const project=t=>mix(a.x,b.x,t)*T.n.x+mix(a.y,b.y,t)*T.n.y;
+  cap=Math.min(cap,project(lo),project(hi))
+ }
  return cap
 }
-function applyFold(list,T,i){
- const baseDepth=Math.max(0,...list.map(q=>Math.abs(q.layer)));
+// For simultaneous folds, keep the original stack numbers until all
+// participating panels are together. Ranking the halves independently
+// gives two different sheets of paper the same depth in the overlap.
+function foldPanels(list,T,i,stride){
  T={...T,h:Math.min(T.h,seamLimit(list,T,i))};
  const out=[];
  for(const q of list){
@@ -504,11 +597,15 @@ function applyFold(list,T,i){
  const [m,b]=cut(q.ps,p=>p.x*T.n.x+p.y*T.n.y-T.h);
  if(b)out.push({...q,ps:b});
  if(m){
- let r={...q,ps:m.map(p=>reflect(p,T)),layer:T.sign*(2*baseDepth+1)-q.layer};
+ let r={...q,ps:m.map(p=>reflect(p,T)),layer:T.sign*stride-q.layer};
  onFold(r,i,T);
  out.push(r)
  }}
- return rank(out)
+ return out
+}
+function applyFold(list,T,i){
+ const baseDepth=Math.max(0,...list.map(q=>Math.abs(q.layer)));
+ return rank(foldPanels(list,T,i,2*baseDepth+1))
 }
 // A rolling crease tracks the bisector of the two contact points. Adjacent strips share their vertices.
 function bend(T,baseList,stepIdx){
@@ -549,7 +646,7 @@ function hinge(list,T,angle,i){
  }
  return out
 }
-return {lerpPoint,cut,rank,reflect,seamLimit,applyFold,bend,hinge}
+return {lerpPoint,cut,rank,pleatLayers,reflect,seamLimit,foldPanels,applyFold,bend,hinge}
 }
 function locate(list,{u,v,piece}){
  for(const {ps,piece:id} of list)if(!piece||!id||id===piece)for(let i=2;i<ps.length;i++){
@@ -568,11 +665,15 @@ return {rectangle,create,uvArea,fromDrag,front,weld,inspect,areaRoot,locate}
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Origami;
 
-
 // Small WebGL renderer. Screen-space positions are shared with the CPU picker.
 function sheetGPU(canvas){
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:true});
  if(!gl)return null;
+ // A 4096-wide strip needs enough distinct UV values near its far end.
+ // Older mobile WebGL implementations can lack fragment highp.
+ const wide=gl.getParameter(gl.MAX_TEXTURE_SIZE)>=4096&&
+  gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision>=13;
+ const uvPrecision=wide?'highp':'mediump';
  const program=gl.createProgram();
  function compile(type,src){
  const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);
@@ -584,14 +685,14 @@ function sheetGPU(canvas){
  attribute vec2 uv;
  attribute vec2 shade;
  attribute vec3 edges;
- varying vec2 vUV;
+ varying ${uvPrecision} vec2 vUV;
  varying vec2 vTone;
  varying vec3 vEdges;
  void main(){gl_Position=vec4(position,1.);vUV=uv;vTone=shade;vEdges=edges;}
  `);
  compile(gl.FRAGMENT_SHADER,`
  precision mediump float;
- varying vec2 vUV;
+ varying ${uvPrecision} vec2 vUV;
  varying vec2 vTone;
  varying vec3 vEdges;
  uniform sampler2D face;
@@ -622,7 +723,7 @@ function sheetGPU(canvas){
  gl.vertexAttribPointer(k,n,gl.FLOAT,false,40,offset*4)
  }
  let verts=new Float32Array(4096),prev=[];
- return function draw(faces,w,h,front,back,tw=800,th=1200,depthRange=8){
+ function draw(faces,w,h,front,back,tw=800,th=1200,depthRange=8){
  if(gl.isContextLost())return false;
  gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  [front,back].forEach((data,i)=>{
@@ -649,6 +750,8 @@ function sheetGPU(canvas){
  gl.drawArrays(gl.TRIANGLES,0,j/10);
  return true
  }
+ draw.wideStock=wide;
+ return draw
 }
 function sampleFace(faces,x,y,margin=0){
  let best=-Infinity,hit=null;
@@ -941,7 +1044,42 @@ function fanSwivel(base,s,matches){
  const next=paper.create().rank(pose(1));
  return {next,frame:t=>t===0?base:t===1?next:pose(t),linear:true}
 }
-return {pocket,hullFrame,hull,airframe,swivel,fanSwivel}
+// Score the flat stack once. A deep accordion fold can swing back across
+// the next crease in projection. Each strip must stay on the hinges assigned
+// to it on the original flat sheet, even after it has crossed that line.
+function pleats(base,bends){
+ let strips=base.map(q=>({q,chain:[]}));
+ for(const [i,{T:{n,h},eligible}] of bends.entries()){
+  const next=[];
+  for(const {q,chain} of strips){
+   if(!eligible(q)){next.push({q,chain});continue}
+   const [out,inside]=cut(q.ps,p=>p.x*n.x+p.y*n.y-h);
+   if(out&&inside&&chain.length)throw Error('扇褶请从外往内排列，折线不能相交');
+   if(out)next.push({q:{...q,ps:out},chain:[...chain,i]});
+   if(inside)next.push({q:{...q,ps:inside},chain})
+  }
+  strips=next
+ }
+ return (opening,t,u=t)=>{
+  const axes=bends.map(({T:{n,h},channel,closed,open})=>{
+   const a=channel?u:t,angle=opening?closed+(open-closed)*a:closed*a;
+   return {n,h,c:Math.cos(angle),s:Math.sin(angle)}
+  });
+  return strips.map(({q,chain})=>{
+   if(!chain.length)return q;
+   const ps=q.ps.map(p=>{
+    let {x,y,z}=p;
+    for(const i of chain){
+     const {n,h,c,s}=axes[i],d=h-x*n.x-y*n.y,move=d*(1-c)+z*s;
+     x+=n.x*move;y+=n.y*move;z=d*s+z*c
+    }
+    return {...p,x,y,z}
+   });
+   return {...q,ps}
+  })
+ }
+}
+return {pocket,hullFrame,hull,airframe,swivel,fanSwivel,pleats}
 })();
 if(typeof module!=='undefined')module.exports=FoldSpace;
 

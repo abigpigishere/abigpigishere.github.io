@@ -494,7 +494,7 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
 
 /* Finding a piece and picking it up again share the gallery's own cards. */
 #discovery{
- display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;
+ display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:12px;
  margin:14px 0 0;color:var(--deep)
 }
 #discovery .workLookup,#clearSearch{grid-area:1/1}
@@ -514,6 +514,7 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
 #discovery #clearSearch{font-size:22px}
 #discovery button:not(#clearSearch),#leaveDiscovery{padding-inline:15px}
 #discovery [aria-pressed=true]{background:var(--jade);color:var(--paper)}
+#atelierWorks[aria-pressed=false]{color:var(--jade);box-shadow:inset 0 0 0 1px #1e71644d}
 #discovery svg{flex:none;width:19px;height:19px}
 #discoveryInfo{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 18px}
 #discoveryInfo h2{font:700 22px var(--serif)}
@@ -521,6 +522,39 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
 #leaveDiscovery{white-space:nowrap;flex:none;color:var(--deep);border:1px solid var(--rule)}
 .discovering .bar,.discovering .shelf-head{display:none}
 .discovering #gallery section{display:contents}
+#gallery.atelier{counter-reset:theme;reading-flow:grid-rows}
+#gallery.atelier .atelierHeading{display:flex;align-items:center;grid-column:1/-1;gap:12px;counter-increment:theme}
+#gallery.atelier .atelierHeading:not(:first-child){margin-top:12px}
+@media(min-width:736px){
+ #gallery.atelier{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.35vw,16px)}
+}
+/* On a short landscape screen the first row should show actual folds. */
+@media(min-width:526px) and (max-height:480px){
+ main.atelierView:not(.albumOpen){padding-top:5px}
+ .atelierView:not(.albumOpen) h1{font-size:24px;gap:6px}
+ .atelierView:not(.albumOpen) .crane{width:36px}
+ .atelierView:not(.albumOpen) .seal{width:18px;height:18px}
+ .atelierView:not(.albumOpen) #albumDock{margin-top:4px}
+ .atelierView:not(.albumOpen) #discovery{margin-top:6px}
+ .atelierView:not(.albumOpen) #discoveryInfo{margin:5px 0}
+ .atelierView:not(.albumOpen) #discoveryInfo>div{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:center}
+ .atelierView:not(.albumOpen) #discoveryInfo h2{font-size:17px}
+ .atelierView:not(.albumOpen) #discoveryInfo p{font-size:13px;margin:0}
+ #gallery.atelier{row-gap:8px}
+ #gallery.atelier .atelierHeading{font-size:18px}
+}
+@media(min-width:526px) and (max-width:735px) and (max-height:480px){
+ .atelierView:not(.albumOpen) #albumDock{flex-wrap:nowrap;padding-inline:4px;gap:5px}
+ .atelierView:not(.albumOpen) #openAlbum{flex-shrink:0;font-size:16px}
+ .atelierView:not(.albumOpen) #managePlayers{max-width:24%;flex-shrink:0}
+ .atelierView:not(.albumOpen) #resumeFold:not([hidden]){
+  display:block;order:0;width:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
+  border-top:0;white-space:nowrap;font-size:13px;line-height:44px
+ }
+ #gallery.atelier .wide{--split:min(40%,205px)}
+ #gallery.atelier .wide .art{aspect-ratio:1.45}
+}
+
 .routeStep{
  grid-area:4/1;font-size:14px;font-weight:600;color:var(--deep);padding:10px var(--inset) 5px;
  border-top:1px dashed var(--rule)
@@ -538,12 +572,20 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  #discoveryInfo p,.routeStep{font-size:13px}
  .routeStep{padding:8px 4px 4px}
 }
-@media(max-width:399px){
+@media(max-width:525px){
+ #discovery button:not(#atelierWorks) .suffix{display:none}
+ #discovery button:not(#clearSearch){min-width:44px;justify-content:center}
+}
+@media(max-width:415px){
  #discovery button:not(#clearSearch){padding-inline:6px}
  #discovery button svg{display:none}
- #discovery button{justify-content:center}
+}
+@media(max-width:399px){
  #themeTabs picture{width:19px;height:18px}
  #themeTabs .miniCover{gap:1px}
+}
+@media(max-width:354px){
+ #discovery #atelierWorks .suffix{display:none}
 }
 
 /* Favourite folds sit on a single wooden ledge in the paper album. */
@@ -933,11 +975,14 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
    <input type="search" id="workSearch" placeholder="搜作品或主题" aria-label="搜索全部作品或主题" maxlength="40" autocomplete="off" enterkeyhint="search">
   </label>
   <button type="button" id="clearSearch" hidden aria-label="清空搜索">×</button>
-  <button type="button" id="startPath" aria-pressed="false">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1C9 0 14 10 20 4v10c-6 6-11-4-15 1"/></svg>新手路线
+  <button type="button" id="startPath" aria-pressed="false" aria-label="新手路线">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1C9 0 14 10 20 4v10c-6 6-11-4-15 1"/></svg><span>新手<span class="suffix">路线</span></span>
   </button>
-  <button type="button" id="recentWorks" aria-pressed="false">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M4 9a9 9 0 1 1 1 9m7-11v6l4 2"/></svg>最近游玩
+  <button type="button" id="atelierWorks" aria-pressed="false" aria-label="立体精选">
+   <svg aria-hidden="true"><use href="#cube"/></svg><span>立体<span class="suffix">精选</span> 25</span>
+  </button>
+  <button type="button" id="recentWorks" aria-pressed="false" aria-label="最近游玩">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M4 9a9 9 0 1 1 1 9m7-11v6l4 2"/></svg><span>最近<span class="suffix">游玩</span></span>
   </button>
  </div>
  <div class="bar">
@@ -950,8 +995,8 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
 <button data-category="flowers" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-flowers"/></svg><span>花卉</span></button>
 <button data-category="objects" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-objects"/></svg><span>物件</span></button></div>
  <div class="filter" role="group" aria-label="筛选折纸难度"><button data-filter="all" aria-pressed="true">全部难度<span>150</span></button>
-<button data-filter="easy" aria-pressed="false">简单<span>82</span></button>
-<button data-filter="complex" aria-pressed="false">复杂<span>68</span></button></div>
+<button data-filter="easy" aria-pressed="false">简单<span>67</span></button>
+<button data-filter="complex" aria-pressed="false">复杂<span>83</span></button></div>
 </div>
 <p id="guide" role="status" aria-live="polite"></p>
 <div id="discoveryInfo" hidden>
@@ -996,11 +1041,11 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>一口气吹过去，四片叶子迎着风。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=pinwheel#finish" aria-label="查看纸风车成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="rocket" hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=rocket" aria-label="开始折纸火箭，简单，共 6 步">
+<article class="card" data-level="easy" data-model="rocket" hidden style="--steps:7">
+ <a class="start" href="engine-v2/outputs/fold.html?model=rocket" aria-label="开始折纸火箭，简单，共 7 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/rocket-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/rocket-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 课间玩具</small></span>
-  <div class="info"><h3>纸火箭</h3><span class="steps">6 步</span></div>
+  <div class="info"><h3>纸火箭</h3><span class="steps">7 步</span></div>
  </a>
  <p>倒数三声，从文具盒出发。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=rocket#finish" aria-label="查看纸火箭成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -1014,11 +1059,11 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>捏紧两个角，还记得课间那一声响吗？</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=popper#finish" aria-label="查看纸响炮成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="glider" hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=glider" aria-label="开始折滑翔机，简单，共 6 步">
+<article class="card" data-level="easy" data-model="glider" hidden style="--steps:7">
+ <a class="start" href="engine-v2/outputs/fold.html?model=glider" aria-label="开始折滑翔机，简单，共 7 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/glider-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/glider-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 课间玩具</small></span>
-  <div class="info"><h3>滑翔机</h3><span class="steps">6 步</span></div>
+  <div class="info"><h3>滑翔机</h3><span class="steps">7 步</span></div>
  </a>
  <p>抬起宽宽的机翼，瞄准最后一排。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=glider#finish" aria-label="查看滑翔机成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -1041,22 +1086,22 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>一层正一层反，拉开一串小台阶。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=springstrip#finish" aria-label="查看纸弹簧成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="witchhat" data-new hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=witchhat" aria-label="开始折巫师帽，简单，共 6 步">
+<article class="card" data-level="complex" data-model="witchhat" data-new hidden style="--steps:16">
+ <a class="start" href="engine-v2/outputs/fold.html?model=witchhat" aria-label="开始折巫师帽，复杂，共 16 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/witchhat-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/witchhat-cover.png" alt=""></picture></div>
-  <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 课间玩具</small></span>
-  <div class="info"><h3>巫师帽</h3><span class="steps">6 步</span></div>
+  <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 课间玩具</small></span>
+  <div class="info"><h3>巫师帽</h3><span class="steps">16 步</span></div>
  </a>
- <p>帽尖一歪，魔法课开场。</p>
+ <p>卷起宽帽檐，去上第一节魔法课。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=witchhat#finish" aria-label="查看巫师帽成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="sunglasses" data-new hidden style="--steps:8">
- <a class="start" href="engine-v2/outputs/fold.html?model=sunglasses" aria-label="开始折太阳镜，简单，共 8 步">
+<article class="card" data-level="easy" data-model="sunglasses" data-new hidden style="--steps:11">
+ <a class="start" href="engine-v2/outputs/fold.html?model=sunglasses" aria-label="开始折太阳镜，简单，共 11 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/sunglasses-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/sunglasses-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 课间玩具</small></span>
-  <div class="info"><h3>太阳镜</h3><span class="steps">8 步</span></div>
+  <div class="info"><h3>太阳镜</h3><span class="steps">11 步</span></div>
  </a>
- <p>戴上墨镜，假装去海边度假。</p>
+ <p>镜腿一弯，把落日戴在眼前。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=sunglasses#finish" aria-label="查看太阳镜成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
 <article class="card" data-level="easy" data-model="kite" data-new hidden style="--steps:7">
@@ -1068,38 +1113,38 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>放开手里的线，让它去追云。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=kite#finish" aria-label="查看纸鸢成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="racecar" data-new hidden style="--steps:16">
- <a class="start" href="engine-v2/outputs/fold.html?model=racecar" aria-label="开始折方程赛车，复杂，共 16 步">
+<article class="card" data-level="complex" data-model="racecar" data-new hidden style="--steps:24">
+ <a class="start" href="engine-v2/outputs/fold.html?model=racecar" aria-label="开始折方程赛车，复杂，共 24 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/racecar-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/racecar-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 课间玩具</small></span>
-  <div class="info"><h3>方程赛车</h3><span class="steps">16 步</span></div>
+  <div class="info"><h3>方程赛车</h3><span class="steps">24 步</span></div>
  </a>
  <p>调好两侧翼片，冲过终点线。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=racecar#finish" aria-label="查看方程赛车成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="robot" data-new hidden style="--steps:14">
- <a class="start" href="engine-v2/outputs/fold.html?model=robot" aria-label="开始折纸甲机兵，复杂，共 14 步">
+<article class="card" data-level="complex" data-model="robot" data-new hidden style="--steps:20">
+ <a class="start" href="engine-v2/outputs/fold.html?model=robot" aria-label="开始折纸甲机兵，复杂，共 20 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/robot-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/robot-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 课间玩具</small></span>
-  <div class="info"><h3>纸甲机兵</h3><span class="steps">14 步</span></div>
+  <div class="info"><h3>纸甲机兵</h3><span class="steps">20 步</span></div>
  </a>
- <p>折起护肩，举臂出发。</p>
+ <p>捏齐两只靴子，迈步出拳。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=robot#finish" aria-label="查看纸甲机兵成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="shuttle" data-new hidden style="--steps:15">
- <a class="start" href="engine-v2/outputs/fold.html?model=shuttle" aria-label="开始折航天飞机，复杂，共 15 步">
+<article class="card" data-level="complex" data-model="shuttle" data-new hidden style="--steps:16">
+ <a class="start" href="engine-v2/outputs/fold.html?model=shuttle" aria-label="开始折航天飞机，复杂，共 16 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/shuttle-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/shuttle-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 课间玩具</small></span>
-  <div class="info"><h3>航天飞机</h3><span class="steps">15 步</span></div>
+  <div class="info"><h3>航天飞机</h3><span class="steps">16 步</span></div>
  </a>
  <p>翻起垂尾，张开三角翼返航。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=shuttle#finish" aria-label="查看航天飞机成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<h2 class="theme">星际探索</h2><article class="card" data-level="complex" data-model="satellite" data-master data-new hidden style="--steps:25">
- <a class="start" href="engine-v2/outputs/fold.html?model=satellite" aria-label="开始折人造卫星，复杂，共 25 步">
+<h2 class="theme">星际探索</h2><article class="card" data-level="complex" data-model="satellite" data-master data-new hidden style="--steps:21">
+ <a class="start" href="engine-v2/outputs/fold.html?model=satellite" aria-label="开始折人造卫星，复杂，共 21 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/satellite-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/satellite-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 课间玩具</small></span>
-  <div class="info"><h3>人造卫星</h3><span class="steps">25 步</span></div>
+  <div class="info"><h3>人造卫星</h3><span class="steps">21 步</span></div>
  </a>
  <p>展开太阳翼，接住第一缕阳光。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=satellite#finish" aria-label="查看人造卫星成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -1113,11 +1158,11 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>放下支架，稳稳着陆。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=lander#finish" aria-label="查看登月舱成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="starship" data-master data-new hidden style="--steps:25">
- <a class="start" href="engine-v2/outputs/fold.html?model=starship" aria-label="开始折星际飞船，复杂，共 25 步">
+<article class="card" data-level="complex" data-model="starship" data-master data-new hidden style="--steps:21">
+ <a class="start" href="engine-v2/outputs/fold.html?model=starship" aria-label="开始折星际飞船，复杂，共 21 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/starship-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/starship-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 课间玩具</small></span>
-  <div class="info"><h3>星际飞船</h3><span class="steps">25 步</span></div>
+  <div class="info"><h3>星际飞船</h3><span class="steps">21 步</span></div>
  </a>
  <p>掠过行星环，打开巡航翼。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=starship#finish" aria-label="查看星际飞船成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -1140,11 +1185,11 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>摆好潜舵，向海底出发。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=submarine#finish" aria-label="查看潜水艇成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="airship" data-master data-new hidden style="--steps:23">
- <a class="start" href="engine-v2/outputs/fold.html?model=airship" aria-label="开始折飞艇，复杂，共 23 步">
+<article class="card" data-level="complex" data-model="airship" data-master data-new hidden style="--steps:22">
+ <a class="start" href="engine-v2/outputs/fold.html?model=airship" aria-label="开始折飞艇，复杂，共 22 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/airship-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/airship-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 课间玩具</small></span>
-  <div class="info"><h3>飞艇</h3><span class="steps">23 步</span></div>
+  <div class="info"><h3>飞艇</h3><span class="steps">22 步</span></div>
  </a>
  <p>调节尾翼，越过云层。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=airship#finish" aria-label="查看飞艇成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -1278,56 +1323,56 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>拉开双翼，飞过作业本上的山。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=dragon#finish" aria-label="查看飞龙成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="puppy" hidden style="--steps:5">
- <a class="start" href="engine-v2/outputs/fold.html?model=puppy" aria-label="开始折垂耳小狗，简单，共 5 步">
+<article class="card" data-level="easy" data-model="puppy" hidden style="--steps:10">
+ <a class="start" href="engine-v2/outputs/fold.html?model=puppy" aria-label="开始折垂耳小狗，简单，共 10 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/puppy-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/puppy-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>垂耳小狗</h3><span class="steps">5 步</span></div>
+  <div class="info"><h3>垂耳小狗</h3><span class="steps">10 步</span></div>
  </a>
  <p>一对垂耳朵，趴在课本上听故事。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=puppy#finish" aria-label="查看垂耳小狗成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="bunny" hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=bunny" aria-label="开始折长耳兔，简单，共 6 步">
+<article class="card" data-level="easy" data-model="bunny" hidden style="--steps:8">
+ <a class="start" href="engine-v2/outputs/fold.html?model=bunny" aria-label="开始折长耳兔，简单，共 8 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/bunny-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/bunny-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>长耳兔</h3><span class="steps">6 步</span></div>
+  <div class="info"><h3>长耳兔</h3><span class="steps">8 步</span></div>
  </a>
  <p>折出长耳朵，听听草丛里的声音。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=bunny#finish" aria-label="查看长耳兔成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="angelfish" hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=angelfish" aria-label="开始折热带鱼，简单，共 6 步">
+<article class="card" data-level="easy" data-model="angelfish" hidden style="--steps:7">
+ <a class="start" href="engine-v2/outputs/fold.html?model=angelfish" aria-label="开始折热带鱼，简单，共 7 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/angelfish-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/angelfish-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>热带鱼</h3><span class="steps">6 步</span></div>
+  <div class="info"><h3>热带鱼</h3><span class="steps">7 步</span></div>
  </a>
  <p>两片小尾巴，游过蓝格子。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=angelfish#finish" aria-label="查看热带鱼成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="whale" hidden style="--steps:8">
- <a class="start" href="engine-v2/outputs/fold.html?model=whale" aria-label="开始折小鲸鱼，简单，共 8 步">
+<article class="card" data-level="complex" data-model="whale" hidden style="--steps:17">
+ <a class="start" href="engine-v2/outputs/fold.html?model=whale" aria-label="开始折小鲸鱼，复杂，共 17 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/whale-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/whale-cover.png" alt=""></picture></div>
-  <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>小鲸鱼</h3><span class="steps">8 步</span></div>
+  <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
+  <div class="info"><h3>小鲸鱼</h3><span class="steps">17 步</span></div>
  </a>
  <p>翘起尾巴，潜入课本里的大海。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=whale#finish" aria-label="查看小鲸鱼成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="crab" hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=crab" aria-label="开始折小螃蟹，简单，共 7 步">
+<article class="card" data-level="complex" data-model="crab" hidden style="--steps:12">
+ <a class="start" href="engine-v2/outputs/fold.html?model=crab" aria-label="开始折小螃蟹，复杂，共 12 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/crab-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/crab-cover.png" alt=""></picture></div>
-  <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>小螃蟹</h3><span class="steps">7 步</span></div>
+  <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
+  <div class="info"><h3>小螃蟹</h3><span class="steps">12 步</span></div>
  </a>
- <p>举起两只大钳子，横着走过沙滩。</p>
+ <p>拱起蟹壳，举着双钳走过沙滩。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=crab#finish" aria-label="查看小螃蟹成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="duck" hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=duck" aria-label="开始折小鸭子，简单，共 6 步">
+<article class="card" data-level="easy" data-model="duck" hidden style="--steps:8">
+ <a class="start" href="engine-v2/outputs/fold.html?model=duck" aria-label="开始折小鸭子，简单，共 8 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/duck-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/duck-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>小鸭子</h3><span class="steps">6 步</span></div>
+  <div class="info"><h3>小鸭子</h3><span class="steps">8 步</span></div>
  </a>
  <p>弯下小嘴，去找水里的小虾。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=duck#finish" aria-label="查看小鸭子成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -1341,218 +1386,218 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>两对小鳍，慢慢划过浅滩。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=turtle#finish" aria-label="查看小海龟成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="bat" hidden style="--steps:9">
- <a class="start" href="engine-v2/outputs/fold.html?model=bat" aria-label="开始折蝙蝠，简单，共 9 步">
+<article class="card" data-level="easy" data-model="bat" hidden style="--steps:10">
+ <a class="start" href="engine-v2/outputs/fold.html?model=bat" aria-label="开始折蝙蝠，简单，共 10 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/bat-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/bat-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>蝙蝠</h3><span class="steps">9 步</span></div>
+  <div class="info"><h3>蝙蝠</h3><span class="steps">10 步</span></div>
  </a>
  <p>天一黑，屋檐下就有了翅膀。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=bat#finish" aria-label="查看蝙蝠成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="ray" hidden style="--steps:9">
- <a class="start" href="engine-v2/outputs/fold.html?model=ray" aria-label="开始折鳐鱼，简单，共 9 步">
+<article class="card" data-level="easy" data-model="ray" hidden style="--steps:11">
+ <a class="start" href="engine-v2/outputs/fold.html?model=ray" aria-label="开始折鳐鱼，简单，共 11 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/ray-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/ray-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>鳐鱼</h3><span class="steps">9 步</span></div>
+  <div class="info"><h3>鳐鱼</h3><span class="steps">11 步</span></div>
  </a>
  <p>像小风筝，拖着长尾游过海底。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=ray#finish" aria-label="查看鳐鱼成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="cicada" hidden style="--steps:8">
- <a class="start" href="engine-v2/outputs/fold.html?model=cicada" aria-label="开始折知了，简单，共 8 步">
+<article class="card" data-level="complex" data-model="cicada" hidden style="--steps:14">
+ <a class="start" href="engine-v2/outputs/fold.html?model=cicada" aria-label="开始折知了，复杂，共 14 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/cicada-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/cicada-cover.png" alt=""></picture></div>
-  <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>知了</h3><span class="steps">8 步</span></div>
+  <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
+  <div class="info"><h3>知了</h3><span class="steps">14 步</span></div>
  </a>
- <p>夏天的声音藏在树梢。</p>
+ <p>轻轻分开薄翼，树上就有了蝉声。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=cicada#finish" aria-label="查看知了成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="catface" data-new hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=catface" aria-label="开始折小猫脸，简单，共 6 步">
+<article class="card" data-level="easy" data-model="catface" data-new hidden style="--steps:10">
+ <a class="start" href="engine-v2/outputs/fold.html?model=catface" aria-label="开始折小猫脸，简单，共 10 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/catface-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/catface-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>小猫脸</h3><span class="steps">6 步</span></div>
+  <div class="info"><h3>小猫脸</h3><span class="steps">10 步</span></div>
  </a>
  <p>两只三角耳，探出窗台看麻雀。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=catface#finish" aria-label="查看小猫脸成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="owl" data-new hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=owl" aria-label="开始折小猫头鹰，简单，共 7 步">
+<article class="card" data-level="easy" data-model="owl" data-new hidden style="--steps:9">
+ <a class="start" href="engine-v2/outputs/fold.html?model=owl" aria-label="开始折小猫头鹰，简单，共 9 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/owl-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/owl-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>小猫头鹰</h3><span class="steps">7 步</span></div>
+  <div class="info"><h3>小猫头鹰</h3><span class="steps">9 步</span></div>
  </a>
  <p>把翅膀收好，守着深夜的台灯。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=owl#finish" aria-label="查看小猫头鹰成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="pig" data-new hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=pig" aria-label="开始折小猪，简单，共 6 步">
+<article class="card" data-level="easy" data-model="pig" data-new hidden style="--steps:9">
+ <a class="start" href="engine-v2/outputs/fold.html?model=pig" aria-label="开始折小猪，简单，共 9 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/pig-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/pig-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>小猪</h3><span class="steps">6 步</span></div>
+  <div class="info"><h3>小猪</h3><span class="steps">9 步</span></div>
  </a>
- <p>翻起圆鼻头，闻闻午饭的香味。</p>
+ <p>翻下两只耳朵，探出方方的小鼻头。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=pig#finish" aria-label="查看小猪成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="mouse" data-new hidden style="--steps:8">
- <a class="start" href="engine-v2/outputs/fold.html?model=mouse" aria-label="开始折小老鼠，简单，共 8 步">
+<article class="card" data-level="complex" data-model="mouse" data-new hidden style="--steps:20">
+ <a class="start" href="engine-v2/outputs/fold.html?model=mouse" aria-label="开始折小老鼠，复杂，共 20 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/mouse-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/mouse-cover.png" alt=""></picture></div>
-  <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>小老鼠</h3><span class="steps">8 步</span></div>
+  <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
+  <div class="info"><h3>小老鼠</h3><span class="steps">20 步</span></div>
  </a>
- <p>尖鼻子凑近一小块奶酪。</p>
+ <p>卷起尾巴，竖起两只耳朵听动静。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=mouse#finish" aria-label="查看小老鼠成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="bear" data-new hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=bear" aria-label="开始折小熊，简单，共 7 步">
+<article class="card" data-level="easy" data-model="bear" data-new hidden style="--steps:11">
+ <a class="start" href="engine-v2/outputs/fold.html?model=bear" aria-label="开始折小熊，简单，共 11 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/bear-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/bear-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>小熊</h3><span class="steps">7 步</span></div>
+  <div class="info"><h3>小熊</h3><span class="steps">11 步</span></div>
  </a>
  <p>折一对小耳朵，听蜂巢里嗡嗡响。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=bear#finish" aria-label="查看小熊成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="panda" data-new hidden style="--steps:8">
- <a class="start" href="engine-v2/outputs/fold.html?model=panda" aria-label="开始折熊猫，简单，共 8 步">
+<article class="card" data-level="easy" data-model="panda" data-new hidden style="--steps:17">
+ <a class="start" href="engine-v2/outputs/fold.html?model=panda" aria-label="开始折熊猫，简单，共 17 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/panda-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/panda-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>熊猫</h3><span class="steps">8 步</span></div>
+  <div class="info"><h3>熊猫</h3><span class="steps">17 步</span></div>
  </a>
  <p>把黑眼圈藏进竹林里。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=panda#finish" aria-label="查看熊猫成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="hedgehog" data-new hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=hedgehog" aria-label="开始折刺猬，简单，共 7 步">
+<article class="card" data-level="easy" data-model="hedgehog" data-new hidden style="--steps:14">
+ <a class="start" href="engine-v2/outputs/fold.html?model=hedgehog" aria-label="开始折刺猬，简单，共 14 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/hedgehog-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/hedgehog-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>刺猬</h3><span class="steps">7 步</span></div>
+  <div class="info"><h3>刺猬</h3><span class="steps">14 步</span></div>
  </a>
  <p>背上驮着秋天，去树洞里过冬。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=hedgehog#finish" aria-label="查看刺猬成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="snake" data-new hidden style="--steps:8">
- <a class="start" href="engine-v2/outputs/fold.html?model=snake" aria-label="开始折小蛇，简单，共 8 步">
+<article class="card" data-level="easy" data-model="snake" data-new hidden style="--steps:17">
+ <a class="start" href="engine-v2/outputs/fold.html?model=snake" aria-label="开始折小蛇，简单，共 17 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/snake-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/snake-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>小蛇</h3><span class="steps">8 步</span></div>
+  <div class="info"><h3>小蛇</h3><span class="steps">17 步</span></div>
  </a>
  <p>弯过一道又一道，穿出草丛。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=snake#finish" aria-label="查看小蛇成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="squirrel" data-new hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=squirrel" aria-label="开始折松鼠，简单，共 7 步">
+<article class="card" data-level="easy" data-model="squirrel" data-new hidden style="--steps:15">
+ <a class="start" href="engine-v2/outputs/fold.html?model=squirrel" aria-label="开始折松鼠，简单，共 15 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/squirrel-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/squirrel-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>松鼠</h3><span class="steps">7 步</span></div>
+  <div class="info"><h3>松鼠</h3><span class="steps">15 步</span></div>
  </a>
  <p>翘起大尾巴，抱紧最后一颗松果。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=squirrel#finish" aria-label="查看松鼠成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="goldfish" data-new hidden style="--steps:9">
- <a class="start" href="engine-v2/outputs/fold.html?model=goldfish" aria-label="开始折金鱼，简单，共 9 步">
+<article class="card" data-level="easy" data-model="goldfish" data-new hidden style="--steps:11">
+ <a class="start" href="engine-v2/outputs/fold.html?model=goldfish" aria-label="开始折金鱼，简单，共 11 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/goldfish-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/goldfish-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>金鱼</h3><span class="steps">9 步</span></div>
+  <div class="info"><h3>金鱼</h3><span class="steps">11 步</span></div>
  </a>
  <p>一摆尾，水面散开一圈圈涟漪。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=goldfish#finish" aria-label="查看金鱼成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="dolphin" data-new hidden style="--steps:8">
- <a class="start" href="engine-v2/outputs/fold.html?model=dolphin" aria-label="开始折海豚，简单，共 8 步">
+<article class="card" data-level="complex" data-model="dolphin" data-new hidden style="--steps:21">
+ <a class="start" href="engine-v2/outputs/fold.html?model=dolphin" aria-label="开始折海豚，复杂，共 21 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/dolphin-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/dolphin-cover.png" alt=""></picture></div>
-  <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>海豚</h3><span class="steps">8 步</span></div>
+  <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
+  <div class="info"><h3>海豚</h3><span class="steps">21 步</span></div>
  </a>
  <p>跃出浪尖，和小船打个招呼。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=dolphin#finish" aria-label="查看海豚成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="seal" data-new hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=seal" aria-label="开始折小海豹，简单，共 6 步">
+<article class="card" data-level="complex" data-model="seal" data-new hidden style="--steps:15">
+ <a class="start" href="engine-v2/outputs/fold.html?model=seal" aria-label="开始折小海豹，复杂，共 15 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/seal-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/seal-cover.png" alt=""></picture></div>
-  <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>小海豹</h3><span class="steps">6 步</span></div>
+  <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
+  <div class="info"><h3>小海豹</h3><span class="steps">15 步</span></div>
  </a>
- <p>用前鳍拍两下，给自己鼓鼓掌。</p>
+ <p>仰起小脑袋，向岸边挥挥鳍。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=seal#finish" aria-label="查看小海豹成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="shark" data-new hidden style="--steps:5">
- <a class="start" href="engine-v2/outputs/fold.html?model=shark" aria-label="开始折小鲨鱼，简单，共 5 步">
+<article class="card" data-level="complex" data-model="shark" data-new hidden style="--steps:21">
+ <a class="start" href="engine-v2/outputs/fold.html?model=shark" aria-label="开始折小鲨鱼，复杂，共 21 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/shark-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/shark-cover.png" alt=""></picture></div>
-  <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>小鲨鱼</h3><span class="steps">5 步</span></div>
+  <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
+  <div class="info"><h3>小鲨鱼</h3><span class="steps">21 步</span></div>
  </a>
  <p>一片三角鳍，划开蓝色的海面。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=shark#finish" aria-label="查看小鲨鱼成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="dove" data-new hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=dove" aria-label="开始折白鸽，简单，共 7 步">
+<article class="card" data-level="easy" data-model="dove" data-new hidden style="--steps:12">
+ <a class="start" href="engine-v2/outputs/fold.html?model=dove" aria-label="开始折白鸽，简单，共 12 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/dove-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/dove-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>白鸽</h3><span class="steps">7 步</span></div>
+  <div class="info"><h3>白鸽</h3><span class="steps">12 步</span></div>
  </a>
  <p>展开翅膀，送一封远方的信。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=dove#finish" aria-label="查看白鸽成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="sparrow" data-new hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=sparrow" aria-label="开始折麻雀，简单，共 6 步">
+<article class="card" data-level="easy" data-model="sparrow" data-new hidden style="--steps:12">
+ <a class="start" href="engine-v2/outputs/fold.html?model=sparrow" aria-label="开始折麻雀，简单，共 12 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/sparrow-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/sparrow-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>麻雀</h3><span class="steps">6 步</span></div>
+  <div class="info"><h3>麻雀</h3><span class="steps">12 步</span></div>
  </a>
  <p>落在晒谷场，低头啄几粒米。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=sparrow#finish" aria-label="查看麻雀成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="parrot" data-new hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=parrot" aria-label="开始折鹦鹉，简单，共 7 步">
+<article class="card" data-level="complex" data-model="parrot" data-new hidden style="--steps:15">
+ <a class="start" href="engine-v2/outputs/fold.html?model=parrot" aria-label="开始折鹦鹉，复杂，共 15 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/parrot-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/parrot-cover.png" alt=""></picture></div>
-  <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>鹦鹉</h3><span class="steps">7 步</span></div>
+  <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
+  <div class="info"><h3>鹦鹉</h3><span class="steps">15 步</span></div>
  </a>
  <p>弯弯的嘴巴，学你说早安。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=parrot#finish" aria-label="查看鹦鹉成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="chick" data-new hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=chick" aria-label="开始折小鸡，简单，共 7 步">
+<article class="card" data-level="easy" data-model="chick" data-new hidden style="--steps:11">
+ <a class="start" href="engine-v2/outputs/fold.html?model=chick" aria-label="开始折小鸡，简单，共 11 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/chick-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/chick-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>小鸡</h3><span class="steps">7 步</span></div>
+  <div class="info"><h3>小鸡</h3><span class="steps">11 步</span></div>
  </a>
  <p>毛茸茸的一团，跟在妈妈身后。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=chick#finish" aria-label="查看小鸡成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="swallow" data-new hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=swallow" aria-label="开始折燕子，简单，共 6 步">
+<article class="card" data-level="easy" data-model="swallow" data-new hidden style="--steps:14">
+ <a class="start" href="engine-v2/outputs/fold.html?model=swallow" aria-label="开始折燕子，简单，共 14 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/swallow-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/swallow-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 动物</small></span>
-  <div class="info"><h3>燕子</h3><span class="steps">6 步</span></div>
+  <div class="info"><h3>燕子</h3><span class="steps">14 步</span></div>
  </a>
  <p>剪刀尾掠过屋檐，春雨就来了。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=swallow#finish" aria-label="查看燕子成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="stagbeetle" data-new hidden style="--steps:15">
- <a class="start" href="engine-v2/outputs/fold.html?model=stagbeetle" aria-label="开始折锹形虫，复杂，共 15 步">
+<article class="card" data-level="complex" data-model="stagbeetle" data-new hidden style="--steps:16">
+ <a class="start" href="engine-v2/outputs/fold.html?model=stagbeetle" aria-label="开始折锹形虫，复杂，共 16 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/stagbeetle-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/stagbeetle-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
-  <div class="info"><h3>锹形虫</h3><span class="steps">15 步</span></div>
+  <div class="info"><h3>锹形虫</h3><span class="steps">16 步</span></div>
  </a>
  <p>竖起一对大颚，守住树梢。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=stagbeetle#finish" aria-label="查看锹形虫成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="scorpion" data-new hidden style="--steps:20">
- <a class="start" href="engine-v2/outputs/fold.html?model=scorpion" aria-label="开始折沙漠蝎，复杂，共 20 步">
+<article class="card" data-level="complex" data-model="scorpion" data-new hidden style="--steps:19">
+ <a class="start" href="engine-v2/outputs/fold.html?model=scorpion" aria-label="开始折沙漠蝎，复杂，共 19 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/scorpion-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/scorpion-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
-  <div class="info"><h3>沙漠蝎</h3><span class="steps">20 步</span></div>
+  <div class="info"><h3>沙漠蝎</h3><span class="steps">19 步</span></div>
  </a>
  <p>双钳向前探，尾钩向上卷。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=scorpion#finish" aria-label="查看沙漠蝎成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="mantis" data-new hidden style="--steps:16">
- <a class="start" href="engine-v2/outputs/fold.html?model=mantis" aria-label="开始折螳螂，复杂，共 16 步">
+<article class="card" data-level="complex" data-model="mantis" data-new hidden style="--steps:19">
+ <a class="start" href="engine-v2/outputs/fold.html?model=mantis" aria-label="开始折螳螂，复杂，共 19 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/mantis-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/mantis-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
-  <div class="info"><h3>螳螂</h3><span class="steps">16 步</span></div>
+  <div class="info"><h3>螳螂</h3><span class="steps">19 步</span></div>
  </a>
  <p>枝叶之间，抬起一双镰刀臂。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=mantis#finish" aria-label="查看螳螂成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -1566,49 +1611,49 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>一对长尾翼，轻轻扫过月光。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=moth#finish" aria-label="查看月神蛾成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="stag" data-new hidden style="--steps:14">
- <a class="start" href="engine-v2/outputs/fold.html?model=stag" aria-label="开始折梅花鹿，复杂，共 14 步">
+<article class="card" data-level="complex" data-model="stag" data-new hidden style="--steps:18">
+ <a class="start" href="engine-v2/outputs/fold.html?model=stag" aria-label="开始折梅花鹿，复杂，共 18 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/stag-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/stag-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
-  <div class="info"><h3>梅花鹿</h3><span class="steps">14 步</span></div>
+  <div class="info"><h3>梅花鹿</h3><span class="steps">18 步</span></div>
  </a>
  <p>拨开树枝般的鹿角，听见林间脚步。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=stag#finish" aria-label="查看梅花鹿成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="eagle" data-new hidden style="--steps:13">
- <a class="start" href="engine-v2/outputs/fold.html?model=eagle" aria-label="开始折金雕，复杂，共 13 步">
+<article class="card" data-level="complex" data-model="eagle" data-new hidden style="--steps:16">
+ <a class="start" href="engine-v2/outputs/fold.html?model=eagle" aria-label="开始折金雕，复杂，共 16 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/eagle-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/eagle-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
-  <div class="info"><h3>金雕</h3><span class="steps">13 步</span></div>
+  <div class="info"><h3>金雕</h3><span class="steps">16 步</span></div>
  </a>
  <p>张开宽翼，乘风越过山谷。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=eagle#finish" aria-label="查看金雕成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="hummingbird" data-new hidden style="--steps:16">
- <a class="start" href="engine-v2/outputs/fold.html?model=hummingbird" aria-label="开始折蜂鸟，复杂，共 16 步">
+<article class="card" data-level="complex" data-model="hummingbird" data-new hidden style="--steps:20">
+ <a class="start" href="engine-v2/outputs/fold.html?model=hummingbird" aria-label="开始折蜂鸟，复杂，共 20 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/hummingbird-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/hummingbird-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
-  <div class="info"><h3>蜂鸟</h3><span class="steps">16 步</span></div>
+  <div class="info"><h3>蜂鸟</h3><span class="steps">20 步</span></div>
  </a>
  <p>悬在花前，长喙刚好够到花蜜。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=hummingbird#finish" aria-label="查看蜂鸟成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="peacock" data-new hidden style="--steps:16">
- <a class="start" href="engine-v2/outputs/fold.html?model=peacock" aria-label="开始折孔雀，复杂，共 16 步">
+<article class="card" data-level="complex" data-model="peacock" data-new hidden style="--steps:14">
+ <a class="start" href="engine-v2/outputs/fold.html?model=peacock" aria-label="开始折孔雀，复杂，共 14 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/peacock-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/peacock-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
-  <div class="info"><h3>孔雀</h3><span class="steps">16 步</span></div>
+  <div class="info"><h3>孔雀</h3><span class="steps">14 步</span></div>
  </a>
  <p>把层叠的尾屏一齐展开。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=peacock#finish" aria-label="查看孔雀成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="lobster" data-new hidden style="--steps:16">
- <a class="start" href="engine-v2/outputs/fold.html?model=lobster" aria-label="开始折龙虾，复杂，共 16 步">
+<article class="card" data-level="complex" data-model="lobster" data-new hidden style="--steps:20">
+ <a class="start" href="engine-v2/outputs/fold.html?model=lobster" aria-label="开始折龙虾，复杂，共 20 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/lobster-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/lobster-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
-  <div class="info"><h3>龙虾</h3><span class="steps">16 步</span></div>
+  <div class="info"><h3>龙虾</h3><span class="steps">20 步</span></div>
  </a>
- <p>抬高双螯，退回珊瑚丛。</p>
+ <p>卷起扇尾，举起双螯守住珊瑚丛。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=lobster#finish" aria-label="查看龙虾成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
 <article class="card" data-level="complex" data-model="squid" data-new hidden style="--steps:15">
@@ -1620,29 +1665,29 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>收拢长腕，向深蓝滑去。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=squid#finish" aria-label="查看飞乌贼成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<h2 class="theme">山海异兽</h2><article class="card" data-level="complex" data-model="qilin" data-master data-new hidden style="--steps:24">
- <a class="start" href="engine-v2/outputs/fold.html?model=qilin" aria-label="开始折麒麟，复杂，共 24 步">
+<h2 class="theme">山海异兽</h2><article class="card" data-level="complex" data-model="qilin" data-master data-new hidden style="--steps:25">
+ <a class="start" href="engine-v2/outputs/fold.html?model=qilin" aria-label="开始折麒麟，复杂，共 25 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/qilin-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/qilin-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
-  <div class="info"><h3>麒麟</h3><span class="steps">24 步</span></div>
+  <div class="info"><h3>麒麟</h3><span class="steps">25 步</span></div>
  </a>
  <p>拨开祥云，扬起一对瑞角。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=qilin#finish" aria-label="查看麒麟成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="ninefox" data-master data-new hidden style="--steps:21">
- <a class="start" href="engine-v2/outputs/fold.html?model=ninefox" aria-label="开始折九尾灵狐，复杂，共 21 步">
+<article class="card" data-level="complex" data-model="ninefox" data-master data-new hidden style="--steps:35">
+ <a class="start" href="engine-v2/outputs/fold.html?model=ninefox" aria-label="开始折九尾灵狐，复杂，共 35 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/ninefox-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/ninefox-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
-  <div class="info"><h3>九尾灵狐</h3><span class="steps">21 步</span></div>
+  <div class="info"><h3>九尾灵狐</h3><span class="steps">35 步</span></div>
  </a>
  <p>蓬松的尾扇从身后展开。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=ninefox#finish" aria-label="查看九尾灵狐成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="kunpeng" data-master data-new hidden style="--steps:21">
- <a class="start" href="engine-v2/outputs/fold.html?model=kunpeng" aria-label="开始折鲲鹏，复杂，共 21 步">
+<article class="card" data-level="complex" data-model="kunpeng" data-master data-new hidden style="--steps:22">
+ <a class="start" href="engine-v2/outputs/fold.html?model=kunpeng" aria-label="开始折鲲鹏，复杂，共 22 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/kunpeng-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/kunpeng-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
-  <div class="info"><h3>鲲鹏</h3><span class="steps">21 步</span></div>
+  <div class="info"><h3>鲲鹏</h3><span class="steps">22 步</span></div>
  </a>
  <p>两翼掀起海上的风。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=kunpeng#finish" aria-label="查看鲲鹏成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -1692,20 +1737,20 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>两条细腕从螺壳口探出来。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=nautilus#finish" aria-label="查看鹦鹉螺成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="lionfish" data-master data-new hidden style="--steps:22">
- <a class="start" href="engine-v2/outputs/fold.html?model=lionfish" aria-label="开始折狮子鱼，复杂，共 22 步">
+<article class="card" data-level="complex" data-model="lionfish" data-master data-new hidden style="--steps:39">
+ <a class="start" href="engine-v2/outputs/fold.html?model=lionfish" aria-label="开始折狮子鱼，复杂，共 39 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/lionfish-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/lionfish-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
-  <div class="info"><h3>狮子鱼</h3><span class="steps">22 步</span></div>
+  <div class="info"><h3>狮子鱼</h3><span class="steps">39 步</span></div>
  </a>
  <p>撑开条纹胸鳍，在珊瑚间游弋。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=lionfish#finish" aria-label="查看狮子鱼成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<h2 class="theme">湿地飞羽</h2><article class="card" data-level="complex" data-model="kingfisher" data-master data-new hidden style="--steps:24">
- <a class="start" href="engine-v2/outputs/fold.html?model=kingfisher" aria-label="开始折翠鸟，复杂，共 24 步">
+<h2 class="theme">湿地飞羽</h2><article class="card" data-level="complex" data-model="kingfisher" data-master data-new hidden style="--steps:23">
+ <a class="start" href="engine-v2/outputs/fold.html?model=kingfisher" aria-label="开始折翠鸟，复杂，共 23 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/kingfisher-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/kingfisher-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 动物</small></span>
-  <div class="info"><h3>翠鸟</h3><span class="steps">24 步</span></div>
+  <div class="info"><h3>翠鸟</h3><span class="steps">23 步</span></div>
  </a>
  <p>收起双翼，俯身入水。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=kingfisher#finish" aria-label="查看翠鸟成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -1758,137 +1803,137 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>从纸背翻出花瓣，十二片，慢慢来。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=lotus#finish" aria-label="查看莲花成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="tulip" hidden style="--steps:4">
- <a class="start" href="engine-v2/outputs/fold.html?model=tulip" aria-label="开始折郁金香，简单，共 4 步">
+<article class="card" data-level="easy" data-model="tulip" hidden style="--steps:6">
+ <a class="start" href="engine-v2/outputs/fold.html?model=tulip" aria-label="开始折郁金香，简单，共 6 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/tulip-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/tulip-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 花卉</small></span>
-  <div class="info"><h3>郁金香</h3><span class="steps">4 步</span></div>
+  <div class="info"><h3>郁金香</h3><span class="steps">6 步</span></div>
  </a>
  <p>把春天折成三瓣，送给同桌。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=tulip#finish" aria-label="查看郁金香成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="pine" hidden style="--steps:12">
- <a class="start" href="engine-v2/outputs/fold.html?model=pine" aria-label="开始折小松树，简单，共 12 步">
+<article class="card" data-level="easy" data-model="pine" hidden style="--steps:13">
+ <a class="start" href="engine-v2/outputs/fold.html?model=pine" aria-label="开始折小松树，简单，共 13 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/pine-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/pine-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 花卉</small></span>
-  <div class="info"><h3>小松树</h3><span class="steps">12 步</span></div>
+  <div class="info"><h3>小松树</h3><span class="steps">13 步</span></div>
  </a>
  <p>一层层树枝，留给冬天的雪。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=pine#finish" aria-label="查看小松树成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="leaf" hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=leaf" aria-label="开始折折扇叶，简单，共 6 步">
+<article class="card" data-level="easy" data-model="leaf" hidden style="--steps:7">
+ <a class="start" href="engine-v2/outputs/fold.html?model=leaf" aria-label="开始折折扇叶，简单，共 7 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/leaf-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/leaf-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 花卉</small></span>
-  <div class="info"><h3>折扇叶</h3><span class="steps">6 步</span></div>
+  <div class="info"><h3>折扇叶</h3><span class="steps">7 步</span></div>
  </a>
  <p>折进一片秋天，夹在日记里。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=leaf#finish" aria-label="查看折扇叶成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="mushroom" hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=mushroom" aria-label="开始折小蘑菇，简单，共 7 步">
+<article class="card" data-level="complex" data-model="mushroom" hidden style="--steps:17">
+ <a class="start" href="engine-v2/outputs/fold.html?model=mushroom" aria-label="开始折小蘑菇，复杂，共 17 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/mushroom-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/mushroom-cover.png" alt=""></picture></div>
-  <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 花卉</small></span>
-  <div class="info"><h3>小蘑菇</h3><span class="steps">7 步</span></div>
+  <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 花卉</small></span>
+  <div class="info"><h3>小蘑菇</h3><span class="steps">17 步</span></div>
  </a>
- <p>下过雨，草丛里长出了小伞。</p>
+ <p>捏细伞柄，撑开一顶朱红小伞。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=mushroom#finish" aria-label="查看小蘑菇成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="camellia" data-new hidden style="--steps:8">
- <a class="start" href="engine-v2/outputs/fold.html?model=camellia" aria-label="开始折山茶花，简单，共 8 步">
+<article class="card" data-level="easy" data-model="camellia" data-new hidden style="--steps:10">
+ <a class="start" href="engine-v2/outputs/fold.html?model=camellia" aria-label="开始折山茶花，简单，共 10 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/camellia-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/camellia-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 花卉</small></span>
-  <div class="info"><h3>山茶花</h3><span class="steps">8 步</span></div>
+  <div class="info"><h3>山茶花</h3><span class="steps">10 步</span></div>
  </a>
  <p>一瓣搭一瓣，开在院墙边。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=camellia#finish" aria-label="查看山茶花成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="bellflower" data-new hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=bellflower" aria-label="开始折风铃草，简单，共 7 步">
+<article class="card" data-level="easy" data-model="bellflower" data-new hidden style="--steps:16">
+ <a class="start" href="engine-v2/outputs/fold.html?model=bellflower" aria-label="开始折风铃草，简单，共 16 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/bellflower-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/bellflower-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 花卉</small></span>
-  <div class="info"><h3>风铃草</h3><span class="steps">7 步</span></div>
+  <div class="info"><h3>风铃草</h3><span class="steps">16 步</span></div>
  </a>
  <p>花口朝下，等风来摇铃。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=bellflower#finish" aria-label="查看风铃草成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="iris" data-new hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=iris" aria-label="开始折鸢尾花，简单，共 7 步">
+<article class="card" data-level="easy" data-model="iris" data-new hidden style="--steps:16">
+ <a class="start" href="engine-v2/outputs/fold.html?model=iris" aria-label="开始折鸢尾花，简单，共 16 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/iris-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/iris-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 花卉</small></span>
-  <div class="info"><h3>鸢尾花</h3><span class="steps">7 步</span></div>
+  <div class="info"><h3>鸢尾花</h3><span class="steps">16 步</span></div>
  </a>
  <p>蓝紫花瓣，像停在池边的蝴蝶。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=iris#finish" aria-label="查看鸢尾花成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="maple" data-new hidden style="--steps:5">
- <a class="start" href="engine-v2/outputs/fold.html?model=maple" aria-label="开始折枫叶，简单，共 5 步">
+<article class="card" data-level="easy" data-model="maple" data-new hidden style="--steps:13">
+ <a class="start" href="engine-v2/outputs/fold.html?model=maple" aria-label="开始折枫叶，简单，共 13 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/maple-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/maple-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 花卉</small></span>
-  <div class="info"><h3>枫叶</h3><span class="steps">5 步</span></div>
+  <div class="info"><h3>枫叶</h3><span class="steps">13 步</span></div>
  </a>
  <p>一抹红，夹进秋游的相册。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=maple#finish" aria-label="查看枫叶成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="persimmon" data-new hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=persimmon" aria-label="开始折柿子，简单，共 6 步">
+<article class="card" data-level="easy" data-model="persimmon" data-new hidden style="--steps:12">
+ <a class="start" href="engine-v2/outputs/fold.html?model=persimmon" aria-label="开始折柿子，简单，共 12 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/persimmon-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/persimmon-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 花卉</small></span>
-  <div class="info"><h3>柿子</h3><span class="steps">6 步</span></div>
+  <div class="info"><h3>柿子</h3><span class="steps">12 步</span></div>
  </a>
  <p>枝头的小灯笼，霜降后最甜。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=persimmon#finish" aria-label="查看柿子成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="pumpkin" data-new hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=pumpkin" aria-label="开始折南瓜，简单，共 7 步">
+<article class="card" data-level="complex" data-model="pumpkin" data-new hidden style="--steps:12">
+ <a class="start" href="engine-v2/outputs/fold.html?model=pumpkin" aria-label="开始折南瓜，复杂，共 12 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/pumpkin-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/pumpkin-cover.png" alt=""></picture></div>
-  <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 花卉</small></span>
-  <div class="info"><h3>南瓜</h3><span class="steps">7 步</span></div>
+  <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 花卉</small></span>
+  <div class="info"><h3>南瓜</h3><span class="steps">12 步</span></div>
  </a>
- <p>把秋收的金黄抱回家。</p>
+ <p>沿着瓜棱，把一瓣瓣金黄拢成团。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=pumpkin#finish" aria-label="查看南瓜成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="carrot" data-new hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=carrot" aria-label="开始折胡萝卜，简单，共 6 步">
+<article class="card" data-level="complex" data-model="carrot" data-new hidden style="--steps:15">
+ <a class="start" href="engine-v2/outputs/fold.html?model=carrot" aria-label="开始折胡萝卜，复杂，共 15 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/carrot-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/carrot-cover.png" alt=""></picture></div>
-  <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 花卉</small></span>
-  <div class="info"><h3>胡萝卜</h3><span class="steps">6 步</span></div>
+  <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 花卉</small></span>
+  <div class="info"><h3>胡萝卜</h3><span class="steps">15 步</span></div>
  </a>
- <p>绿叶底下，藏着小兔的点心。</p>
+ <p>捧起一簇嫩叶，给小兔留点心。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=carrot#finish" aria-label="查看胡萝卜成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="strawberry" data-new hidden style="--steps:5">
- <a class="start" href="engine-v2/outputs/fold.html?model=strawberry" aria-label="开始折草莓，简单，共 5 步">
+<article class="card" data-level="complex" data-model="strawberry" data-new hidden style="--steps:12">
+ <a class="start" href="engine-v2/outputs/fold.html?model=strawberry" aria-label="开始折草莓，复杂，共 12 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/strawberry-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/strawberry-cover.png" alt=""></picture></div>
-  <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 花卉</small></span>
-  <div class="info"><h3>草莓</h3><span class="steps">5 步</span></div>
+  <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 花卉</small></span>
+  <div class="info"><h3>草莓</h3><span class="steps">12 步</span></div>
  </a>
- <p>数一数，红果子上有几粒小籽？</p>
+ <p>折起小小的萼尖，把八瓣果肉合成一颗。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=strawberry#finish" aria-label="查看草莓成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="bamboo" data-new hidden style="--steps:5">
- <a class="start" href="engine-v2/outputs/fold.html?model=bamboo" aria-label="开始折竹笋，简单，共 5 步">
+<article class="card" data-level="complex" data-model="bamboo" data-new hidden style="--steps:13">
+ <a class="start" href="engine-v2/outputs/fold.html?model=bamboo" aria-label="开始折竹笋，复杂，共 13 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/bamboo-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/bamboo-cover.png" alt=""></picture></div>
-  <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 花卉</small></span>
-  <div class="info"><h3>竹笋</h3><span class="steps">5 步</span></div>
+  <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 花卉</small></span>
+  <div class="info"><h3>竹笋</h3><span class="steps">13 步</span></div>
  </a>
- <p>脱下一层笋衣，悄悄长高一截。</p>
+ <p>笋壳一层层裹好，嫩芽探出头。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=bamboo#finish" aria-label="查看竹笋成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="orchid" data-new hidden style="--steps:13">
- <a class="start" href="engine-v2/outputs/fold.html?model=orchid" aria-label="开始折蝴蝶兰，复杂，共 13 步">
+<article class="card" data-level="complex" data-model="orchid" data-new hidden style="--steps:17">
+ <a class="start" href="engine-v2/outputs/fold.html?model=orchid" aria-label="开始折蝴蝶兰，复杂，共 17 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/orchid-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/orchid-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 花卉</small></span>
-  <div class="info"><h3>蝴蝶兰</h3><span class="steps">13 步</span></div>
+  <div class="info"><h3>蝴蝶兰</h3><span class="steps">17 步</span></div>
  </a>
  <p>舒展两侧的花瓣，露出花心。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=orchid#finish" aria-label="查看蝴蝶兰成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="hydrangea" data-new hidden style="--steps:16">
- <a class="start" href="engine-v2/outputs/fold.html?model=hydrangea" aria-label="开始折绣球花，复杂，共 16 步">
+<article class="card" data-level="complex" data-model="hydrangea" data-new hidden style="--steps:35">
+ <a class="start" href="engine-v2/outputs/fold.html?model=hydrangea" aria-label="开始折绣球花，复杂，共 35 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/hydrangea-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/hydrangea-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 花卉</small></span>
-  <div class="info"><h3>绣球花</h3><span class="steps">16 步</span></div>
+  <div class="info"><h3>绣球花</h3><span class="steps">35 步</span></div>
  </a>
  <p>簇簇小花，接住初夏的雨。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=hydrangea#finish" aria-label="查看绣球花成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -1902,11 +1947,11 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>围起一盏小金杯，迎接新春。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=daffodil#finish" aria-label="查看水仙成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="succulent" data-new hidden style="--steps:15">
- <a class="start" href="engine-v2/outputs/fold.html?model=succulent" aria-label="开始折石莲花，复杂，共 15 步">
+<article class="card" data-level="complex" data-model="succulent" data-new hidden style="--steps:19">
+ <a class="start" href="engine-v2/outputs/fold.html?model=succulent" aria-label="开始折石莲花，复杂，共 19 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/succulent-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/succulent-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 花卉</small></span>
-  <div class="info"><h3>石莲花</h3><span class="steps">15 步</span></div>
+  <div class="info"><h3>石莲花</h3><span class="steps">19 步</span></div>
  </a>
  <p>一层尖叶抱着一层嫩芽。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=succulent#finish" aria-label="查看石莲花成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -1920,11 +1965,11 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>沿叶脉摊开一把金色小扇。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=ginkgo#finish" aria-label="查看银杏扇叶成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<h2 class="theme">四时花信</h2><article class="card" data-level="complex" data-model="peony" data-master data-new hidden style="--steps:25">
- <a class="start" href="engine-v2/outputs/fold.html?model=peony" aria-label="开始折牡丹，复杂，共 25 步">
+<h2 class="theme">四时花信</h2><article class="card" data-level="complex" data-model="peony" data-master data-new hidden style="--steps:42">
+ <a class="start" href="engine-v2/outputs/fold.html?model=peony" aria-label="开始折牡丹，复杂，共 42 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/peony-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/peony-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 花卉</small></span>
-  <div class="info"><h3>牡丹</h3><span class="steps">25 步</span></div>
+  <div class="info"><h3>牡丹</h3><span class="steps">42 步</span></div>
  </a>
  <p>外瓣轻翻，露出重重花心。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=peony#finish" aria-label="查看牡丹成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -1938,20 +1983,20 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>打开白玉般的花苞。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=magnolia#finish" aria-label="查看玉兰成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="sunflower" data-master data-new hidden style="--steps:21">
- <a class="start" href="engine-v2/outputs/fold.html?model=sunflower" aria-label="开始折向日葵，复杂，共 21 步">
+<article class="card" data-level="complex" data-model="sunflower" data-master data-new hidden style="--steps:39">
+ <a class="start" href="engine-v2/outputs/fold.html?model=sunflower" aria-label="开始折向日葵，复杂，共 39 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/sunflower-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/sunflower-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 花卉</small></span>
-  <div class="info"><h3>向日葵</h3><span class="steps">21 步</span></div>
+  <div class="info"><h3>向日葵</h3><span class="steps">39 步</span></div>
  </a>
  <p>迎着太阳舒展金色花瓣。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=sunflower#finish" aria-label="查看向日葵成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<h2 class="theme">奇叶与松果</h2><article class="card" data-level="complex" data-model="flytrap" data-master data-new hidden style="--steps:23">
- <a class="start" href="engine-v2/outputs/fold.html?model=flytrap" aria-label="开始折捕蝇草，复杂，共 23 步">
+<h2 class="theme">奇叶与松果</h2><article class="card" data-level="complex" data-model="flytrap" data-master data-new hidden style="--steps:25">
+ <a class="start" href="engine-v2/outputs/fold.html?model=flytrap" aria-label="开始折捕蝇草，复杂，共 25 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/flytrap-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/flytrap-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 花卉</small></span>
-  <div class="info"><h3>捕蝇草</h3><span class="steps">23 步</span></div>
+  <div class="info"><h3>捕蝇草</h3><span class="steps">25 步</span></div>
  </a>
  <p>碰一下叶缘，两片夹叶就合拢。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=flytrap#finish" aria-label="查看捕蝇草成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -1965,11 +2010,11 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>顺着叶脉展开一把绿伞。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=monstera#finish" aria-label="查看龟背竹成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="pinecone" data-master data-new hidden style="--steps:22">
- <a class="start" href="engine-v2/outputs/fold.html?model=pinecone" aria-label="开始折松果，复杂，共 22 步">
+<article class="card" data-level="complex" data-model="pinecone" data-master data-new hidden style="--steps:25">
+ <a class="start" href="engine-v2/outputs/fold.html?model=pinecone" aria-label="开始折松果，复杂，共 25 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/pinecone-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/pinecone-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 花卉</small></span>
-  <div class="info"><h3>松果</h3><span class="steps">22 步</span></div>
+  <div class="info"><h3>松果</h3><span class="steps">25 步</span></div>
  </a>
  <p>向外翻开一层层鳞片。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=pinecone#finish" aria-label="查看松果成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -2013,20 +2058,20 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>把没好意思说的话，折进小纸条。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=heart#finish" aria-label="查看立体爱心成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="hat" hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=hat" aria-label="开始折纸帽子，简单，共 7 步">
+<article class="card" data-level="easy" data-model="hat" hidden style="--steps:9">
+ <a class="start" href="engine-v2/outputs/fold.html?model=hat" aria-label="开始折纸帽子，简单，共 9 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/hat-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/hat-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>纸帽子</h3><span class="steps">7 步</span></div>
+  <div class="info"><h3>纸帽子</h3><span class="steps">9 步</span></div>
  </a>
  <p>一张旧报纸，戴上就当船长。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=hat#finish" aria-label="查看纸帽子成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="envelope" hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=envelope" aria-label="开始折小信封，简单，共 7 步">
+<article class="card" data-level="easy" data-model="envelope" hidden style="--steps:8">
+ <a class="start" href="engine-v2/outputs/fold.html?model=envelope" aria-label="开始折小信封，简单，共 8 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/envelope-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/envelope-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>小信封</h3><span class="steps">7 步</span></div>
+  <div class="info"><h3>小信封</h3><span class="steps">8 步</span></div>
  </a>
  <p>写给同桌的话，藏在小小的三角下。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=envelope#finish" aria-label="查看小信封成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -2058,92 +2103,92 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>两面小帆，等一阵顺风。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=sailboat#finish" aria-label="查看小帆船成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="kabuto" hidden style="--steps:10">
- <a class="start" href="engine-v2/outputs/fold.html?model=kabuto" aria-label="开始折武士帽，简单，共 10 步">
+<article class="card" data-level="easy" data-model="kabuto" hidden style="--steps:11">
+ <a class="start" href="engine-v2/outputs/fold.html?model=kabuto" aria-label="开始折武士帽，简单，共 11 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/kabuto-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/kabuto-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>武士帽</h3><span class="steps">10 步</span></div>
+  <div class="info"><h3>武士帽</h3><span class="steps">11 步</span></div>
  </a>
  <p>翘起两只盔角，戴在指尖上。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=kabuto#finish" aria-label="查看武士帽成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="house" hidden style="--steps:4">
- <a class="start" href="engine-v2/outputs/fold.html?model=house" aria-label="开始折小房子，简单，共 4 步">
+<article class="card" data-level="easy" data-model="house" hidden style="--steps:6">
+ <a class="start" href="engine-v2/outputs/fold.html?model=house" aria-label="开始折小房子，简单，共 6 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/house-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/house-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>小房子</h3><span class="steps">4 步</span></div>
+  <div class="info"><h3>小房子</h3><span class="steps">6 步</span></div>
  </a>
  <p>推开两扇小门，放学就到家。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=house#finish" aria-label="查看小房子成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="piano" hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=piano" aria-label="开始折小钢琴，简单，共 7 步">
+<article class="card" data-level="easy" data-model="piano" hidden style="--steps:10">
+ <a class="start" href="engine-v2/outputs/fold.html?model=piano" aria-label="开始折小钢琴，简单，共 10 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/piano-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/piano-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>小钢琴</h3><span class="steps">7 步</span></div>
+  <div class="info"><h3>小钢琴</h3><span class="steps">10 步</span></div>
  </a>
- <p>翻下琴键，弹一首小星星。</p>
+ <p>合拢琴板，再把月下的琴键轻轻放下。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=piano#finish" aria-label="查看小钢琴成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="icecream" hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=icecream" aria-label="开始折冰淇淋，简单，共 7 步">
+<article class="card" data-level="easy" data-model="icecream" hidden style="--steps:8">
+ <a class="start" href="engine-v2/outputs/fold.html?model=icecream" aria-label="开始折冰淇淋，简单，共 8 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/icecream-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/icecream-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>冰淇淋</h3><span class="steps">7 步</span></div>
+  <div class="info"><h3>冰淇淋</h3><span class="steps">8 步</span></div>
  </a>
  <p>把草莓味的夏天装进脆筒里。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=icecream#finish" aria-label="查看冰淇淋成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="pencil" hidden style="--steps:5">
- <a class="start" href="engine-v2/outputs/fold.html?model=pencil" aria-label="开始折小铅笔，简单，共 5 步">
+<article class="card" data-level="easy" data-model="pencil" hidden style="--steps:6">
+ <a class="start" href="engine-v2/outputs/fold.html?model=pencil" aria-label="开始折小铅笔，简单，共 6 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/pencil-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/pencil-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>小铅笔</h3><span class="steps">5 步</span></div>
+  <div class="info"><h3>小铅笔</h3><span class="steps">6 步</span></div>
  </a>
  <p>新学期，削好第一支铅笔。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=pencil#finish" aria-label="查看小铅笔成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="shirt" hidden style="--steps:8">
- <a class="start" href="engine-v2/outputs/fold.html?model=shirt" aria-label="开始折小衬衫，简单，共 8 步">
+<article class="card" data-level="easy" data-model="shirt" hidden style="--steps:9">
+ <a class="start" href="engine-v2/outputs/fold.html?model=shirt" aria-label="开始折小衬衫，简单，共 9 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/shirt-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/shirt-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>小衬衫</h3><span class="steps">8 步</span></div>
+  <div class="info"><h3>小衬衫</h3><span class="steps">9 步</span></div>
  </a>
  <p>折好小衣领，明天升旗穿。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=shirt#finish" aria-label="查看小衬衫成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="tie" hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=tie" aria-label="开始折小领带，简单，共 7 步">
+<article class="card" data-level="easy" data-model="tie" hidden style="--steps:8">
+ <a class="start" href="engine-v2/outputs/fold.html?model=tie" aria-label="开始折小领带，简单，共 8 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/tie-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/tie-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>小领带</h3><span class="steps">7 步</span></div>
+  <div class="info"><h3>小领带</h3><span class="steps">8 步</span></div>
  </a>
  <p>打个领结，给爸爸的礼物就做好了。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=tie#finish" aria-label="查看小领带成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="zongzi" hidden style="--steps:5">
- <a class="start" href="engine-v2/outputs/fold.html?model=zongzi" aria-label="开始折纸粽子，简单，共 5 步">
+<article class="card" data-level="easy" data-model="zongzi" hidden style="--steps:7">
+ <a class="start" href="engine-v2/outputs/fold.html?model=zongzi" aria-label="开始折纸粽子，简单，共 7 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/zongzi-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/zongzi-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>纸粽子</h3><span class="steps">5 步</span></div>
+  <div class="info"><h3>纸粽子</h3><span class="steps">7 步</span></div>
  </a>
  <p>端午节，用纸条包一颗小粽子。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=zongzi#finish" aria-label="查看纸粽子成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="wallet" hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=wallet" aria-label="开始折纸钱包，简单，共 7 步">
+<article class="card" data-level="easy" data-model="wallet" hidden style="--steps:12">
+ <a class="start" href="engine-v2/outputs/fold.html?model=wallet" aria-label="开始折纸钱包，简单，共 12 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/wallet-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/wallet-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>纸钱包</h3><span class="steps">7 步</span></div>
+  <div class="info"><h3>纸钱包</h3><span class="steps">12 步</span></div>
  </a>
- <p>零钱和小纸条，装进口袋。</p>
+ <p>左右两只竹纹卡袋，合起来带走。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=wallet#finish" aria-label="查看纸钱包成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="bookmark" hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=bookmark" aria-label="开始折书角书签，简单，共 6 步">
+<article class="card" data-level="easy" data-model="bookmark" hidden style="--steps:7">
+ <a class="start" href="engine-v2/outputs/fold.html?model=bookmark" aria-label="开始折书角书签，简单，共 7 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/bookmark-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/bookmark-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>书角书签</h3><span class="steps">6 步</span></div>
+  <div class="info"><h3>书角书签</h3><span class="steps">7 步</span></div>
  </a>
  <p>夹住这一页，明天接着读。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=bookmark#finish" aria-label="查看书角书签成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -2157,31 +2202,31 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>撑开四面，收好橡皮和回形针。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=tray#finish" aria-label="查看方纸盒成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="kimono" hidden style="--steps:10">
- <a class="start" href="engine-v2/outputs/fold.html?model=kimono" aria-label="开始折小和服，简单，共 10 步">
+<article class="card" data-level="easy" data-model="kimono" hidden style="--steps:11">
+ <a class="start" href="engine-v2/outputs/fold.html?model=kimono" aria-label="开始折小和服，简单，共 11 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/kimono-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/kimono-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>小和服</h3><span class="steps">10 步</span></div>
+  <div class="info"><h3>小和服</h3><span class="steps">11 步</span></div>
  </a>
  <p>交叠衣襟，理好两只宽袖。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=kimono#finish" aria-label="查看小和服成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="frame" hidden style="--steps:9">
- <a class="start" href="engine-v2/outputs/fold.html?model=frame" aria-label="开始折纸相框，简单，共 9 步">
+<article class="card" data-level="easy" data-model="frame" hidden style="--steps:7">
+ <a class="start" href="engine-v2/outputs/fold.html?model=frame" aria-label="开始折纸相框，简单，共 7 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/frame-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/frame-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>纸相框</h3><span class="steps">9 步</span></div>
+  <div class="info"><h3>纸相框</h3><span class="steps">7 步</span></div>
  </a>
- <p>把毕业照放在书桌上。</p>
+ <p>四边拢起，框住一叶归舟。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=frame#finish" aria-label="查看纸相框成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="car" hidden style="--steps:7">
- <a class="start" href="engine-v2/outputs/fold.html?model=car" aria-label="开始折小汽车，简单，共 7 步">
+<article class="card" data-level="complex" data-model="car" hidden style="--steps:15">
+ <a class="start" href="engine-v2/outputs/fold.html?model=car" aria-label="开始折小汽车，复杂，共 15 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/car-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/car-cover.png" alt=""></picture></div>
-  <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>小汽车</h3><span class="steps">7 步</span></div>
+  <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 物件</small></span>
+  <div class="info"><h3>小汽车</h3><span class="steps">15 步</span></div>
  </a>
- <p>用手指在课桌上画一条公路。</p>
+ <p>撑开车顶，沿课桌边的小路出发。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=car#finish" aria-label="查看小汽车成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
 <article class="card" data-level="easy" data-model="catamaran" hidden style="--steps:5">
@@ -2193,65 +2238,65 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>把两只小船并在一起，去池塘里探险。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=catamaran#finish" aria-label="查看双体船成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="santahat" data-new hidden style="--steps:5">
- <a class="start" href="engine-v2/outputs/fold.html?model=santahat" aria-label="开始折圣诞帽，简单，共 5 步">
+<article class="card" data-level="easy" data-model="santahat" data-new hidden style="--steps:13">
+ <a class="start" href="engine-v2/outputs/fold.html?model=santahat" aria-label="开始折圣诞帽，简单，共 13 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/santahat-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/santahat-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>圣诞帽</h3><span class="steps">5 步</span></div>
+  <div class="info"><h3>圣诞帽</h3><span class="steps">13 步</span></div>
  </a>
  <p>红帽沿上，落了一圈雪。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=santahat#finish" aria-label="查看圣诞帽成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="stocking" data-new hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=stocking" aria-label="开始折圣诞袜，简单，共 6 步">
+<article class="card" data-level="easy" data-model="stocking" data-new hidden style="--steps:7">
+ <a class="start" href="engine-v2/outputs/fold.html?model=stocking" aria-label="开始折圣诞袜，简单，共 7 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/stocking-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/stocking-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>圣诞袜</h3><span class="steps">6 步</span></div>
+  <div class="info"><h3>圣诞袜</h3><span class="steps">7 步</span></div>
  </a>
  <p>挂在床头，等一份神秘礼物。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=stocking#finish" aria-label="查看圣诞袜成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="candle" data-new hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=candle" aria-label="开始折蜡烛，简单，共 6 步">
+<article class="card" data-level="easy" data-model="candle" data-new hidden style="--steps:13">
+ <a class="start" href="engine-v2/outputs/fold.html?model=candle" aria-label="开始折蜡烛，简单，共 13 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/candle-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/candle-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>蜡烛</h3><span class="steps">6 步</span></div>
+  <div class="info"><h3>蜡烛</h3><span class="steps">13 步</span></div>
  </a>
- <p>闭上眼，许一个生日愿望。</p>
+ <p>金焰轻轻一偏，映出烛台上的团花。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=candle#finish" aria-label="查看蜡烛成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="lantern" data-new hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=lantern" aria-label="开始折灯笼，简单，共 6 步">
+<article class="card" data-level="easy" data-model="lantern" data-new hidden style="--steps:8">
+ <a class="start" href="engine-v2/outputs/fold.html?model=lantern" aria-label="开始折灯笼，简单，共 8 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/lantern-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/lantern-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>灯笼</h3><span class="steps">6 步</span></div>
+  <div class="info"><h3>灯笼</h3><span class="steps">8 步</span></div>
  </a>
  <p>一盏暖光，挂在团圆的窗前。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=lantern#finish" aria-label="查看灯笼成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="heartcard" data-new hidden style="--steps:6">
- <a class="start" href="engine-v2/outputs/fold.html?model=heartcard" aria-label="开始折爱心贺卡，简单，共 6 步">
+<article class="card" data-level="easy" data-model="heartcard" data-new hidden style="--steps:9">
+ <a class="start" href="engine-v2/outputs/fold.html?model=heartcard" aria-label="开始折爱心贺卡，简单，共 9 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/heartcard-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/heartcard-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>爱心贺卡</h3><span class="steps">6 步</span></div>
+  <div class="info"><h3>爱心贺卡</h3><span class="steps">9 步</span></div>
  </a>
  <p>把祝福写在爱心背面。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=heartcard#finish" aria-label="查看爱心贺卡成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="easy" data-model="egg" data-new hidden style="--steps:5">
- <a class="start" href="engine-v2/outputs/fold.html?model=egg" aria-label="开始折彩蛋，简单，共 5 步">
+<article class="card" data-level="easy" data-model="egg" data-new hidden style="--steps:9">
+ <a class="start" href="engine-v2/outputs/fold.html?model=egg" aria-label="开始折彩蛋，简单，共 9 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/egg-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/egg-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-easy"/></svg>简单<small> · 物件</small></span>
-  <div class="info"><h3>彩蛋</h3><span class="steps">5 步</span></div>
+  <div class="info"><h3>彩蛋</h3><span class="steps">9 步</span></div>
  </a>
  <p>春天的花纹，藏在草地深处。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=egg#finish" aria-label="查看彩蛋成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="pagoda" data-new hidden style="--steps:18">
- <a class="start" href="engine-v2/outputs/fold.html?model=pagoda" aria-label="开始折飞檐塔，复杂，共 18 步">
+<article class="card" data-level="complex" data-model="pagoda" data-new hidden style="--steps:19">
+ <a class="start" href="engine-v2/outputs/fold.html?model=pagoda" aria-label="开始折飞檐塔，复杂，共 19 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/pagoda-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/pagoda-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 物件</small></span>
-  <div class="info"><h3>飞檐塔</h3><span class="steps">18 步</span></div>
+  <div class="info"><h3>飞檐塔</h3><span class="steps">19 步</span></div>
  </a>
  <p>把叠起的屋檐一层层挑起。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=pagoda#finish" aria-label="查看飞檐塔成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -2265,11 +2310,11 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>捏紧中结，拉开两侧的缎带。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=bow#finish" aria-label="查看蝴蝶结成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<h2 class="theme">节庆戏台</h2><article class="card" data-level="complex" data-model="liondance" data-master data-new hidden style="--steps:21">
- <a class="start" href="engine-v2/outputs/fold.html?model=liondance" aria-label="开始折醒狮，复杂，共 21 步">
+<h2 class="theme">节庆戏台</h2><article class="card" data-level="complex" data-model="liondance" data-master data-new hidden style="--steps:22">
+ <a class="start" href="engine-v2/outputs/fold.html?model=liondance" aria-label="开始折醒狮，复杂，共 22 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/liondance-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/liondance-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 物件</small></span>
-  <div class="info"><h3>醒狮</h3><span class="steps">21 步</span></div>
+  <div class="info"><h3>醒狮</h3><span class="steps">22 步</span></div>
  </a>
  <p>抖起鬃毛，迎着锣鼓点头。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=liondance#finish" aria-label="查看醒狮成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -2283,11 +2328,11 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>展开两侧的金翅，珠光轻颤。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=opera#finish" aria-label="查看戏曲凤冠成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="dragonboat" data-master data-new hidden style="--steps:23">
- <a class="start" href="engine-v2/outputs/fold.html?model=dragonboat" aria-label="开始折龙舟，复杂，共 23 步">
+<article class="card" data-level="complex" data-model="dragonboat" data-master data-new hidden style="--steps:21">
+ <a class="start" href="engine-v2/outputs/fold.html?model=dragonboat" aria-label="开始折龙舟，复杂，共 21 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/dragonboat-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/dragonboat-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 物件</small></span>
-  <div class="info"><h3>龙舟</h3><span class="steps">23 步</span></div>
+  <div class="info"><h3>龙舟</h3><span class="steps">21 步</span></div>
  </a>
  <p>船头扬起，浪花向两边散开。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=dragonboat#finish" aria-label="查看龙舟成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -2310,11 +2355,11 @@ h3{font-size:var(--label);line-height:1.35;letter-spacing:.03em}
  <p>放下吊桥，穿过城门。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=castle#finish" aria-label="查看城堡成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
 </article>
-<article class="card" data-level="complex" data-model="clocktower" data-master data-new hidden style="--steps:22">
- <a class="start" href="engine-v2/outputs/fold.html?model=clocktower" aria-label="开始折布谷钟，复杂，共 22 步">
+<article class="card" data-level="complex" data-model="clocktower" data-master data-new hidden style="--steps:26">
+ <a class="start" href="engine-v2/outputs/fold.html?model=clocktower" aria-label="开始折布谷钟，复杂，共 26 步">
   <div class="art"><picture><source type="image/webp" srcset="engine-v2/previews/clocktower-cover.webp"><img loading="lazy" decoding="async" src="engine-v2/previews/clocktower-cover.png" alt=""></picture></div>
   <span class="rank"><svg aria-hidden="true"><use href="#pleat-complex"/></svg>复杂<small> · 物件</small></span>
-  <div class="info"><h3>布谷钟</h3><span class="steps">22 步</span></div>
+  <div class="info"><h3>布谷钟</h3><span class="steps">26 步</span></div>
  </a>
  <p>推开小门，等布谷鸟报时。</p>
  <a class="more" href="engine-v2/outputs/fold.html?model=clocktower#finish" aria-label="查看布谷钟成品"><svg aria-hidden="true"><use href="#cube"/></svg>看成品</a>
@@ -2572,9 +2617,28 @@ const sections=[...gallery.querySelectorAll('section')];
 const cards=[...gallery.querySelectorAll('.card')];
 const empty=document.querySelector('#empty'),reset=document.querySelector('#resetLevel');
 let category='all',level='all';
+const atelierGroups={"潮汐之间":["whale","shark","dolphin","seal","lobster"],"林梢振翅":["stagbeetle","mantis","cicada","eagle","parrot"],"巧手造物":["shuttle","airship","robot","car","witchhat"],"山野时鲜":["mushroom","pumpkin","bamboo","carrot","strawberry"],"远古与溪畔":["triceratops","pterosaur","kingfisher","crab","mouse"]};
 // One entry per player and model. Never write the whole album on a drag.
 // A completion and removal of its draft share a single storage write.
 const PaperAlbum=(()=>{
+ // Archived 2.4 player (9ae92e7). These pieces had no pose control, so
+ // their unused slider value was 0. In the new fold, 0 means half open.
+ // Match both the exact work and the saved release, only while reading.
+ const still24={
+  house:'8eafd91da330', zongzi:'9d2e5562068d', popper:'d147ab389cb4',
+  bookmark:'ded4e0a79f83', bunny:'61d192deff22', duck:'52bfaa75b4ff',
+  angelfish:'3beac521b394', bat:'7cebd950525b', ray:'a97c9e4d3267',
+  tulip:'71a0b23c4379', rocket:'5e973f13b6b0', glider:'28e06308eacd',
+  pine:'e5c5c34bc156', leaf:'a21963a86de5', crown:'6c89d7d886d4',
+  hat:'ece2e7dce053', kabuto:'ba8a9f9aeef3', kimono:'331bf554780b',
+  shirt:'62d791bb9a6e', tie:'25391bb81f33', pencil:'1be43eea07a1',
+  icecream:'999b12645782', stocking:'a208afd4a186', envelope:'562610fa06cb',
+  tray:'91b69ab2f89e', cup:'aa1dceac38ad', fan:'4e944fac8156',
+  catamaran:'2cfa0e587b13', sailboat:'6f47f6409abb', star:'aa82afc24be1',
+  springstrip:'288ddac6bcc8', crane:'e2437abc2f9b', 'butterfly-plus':'833c9571f96b',
+  fox:'8e18cdb81f9d', dragon:'673123dcccc8', rose:'acf38e3c1691',
+  lotus:'583b03f65c60', boat:'467a1fab72c3', heart:'f5a63003a1e0'
+ };
  const prefix='fold-game.album.1.',indexKey=prefix+'players';
  // Membership is derived from personal stamps. Changing the catalogue never
  // requires re-earning an existing stamp or duplicating a saved fold.
@@ -2680,11 +2744,11 @@ const PaperAlbum=(()=>{
    return write(indexKey,{active,players})
   }
   function pose(id,p,finished){
-   const [count,version]=recipes[id];
+   const [count,version,lastSkin=4]=recipes[id];
    if(!p||!Number.isInteger(p.step)||!range(p.step,0,count)||finished!==(p.step===count))return null;
    const {step,t,u,alpha,beta,zoom,skin}=p;
    if(!range(t,0,1)||!range(u,0,1)||!range(alpha,-1e5,1e5)||!range(beta,-10,10)||
-      !range(zoom,.5,2.7)||!Number.isInteger(skin)||!range(skin,0,4))return null;
+      !range(zoom,.5,2.7)||!Number.isInteger(skin)||!range(skin,0,lastSkin))return null;
    return {step,t,u,alpha,beta,zoom,skin,count,version,shown:p.shown!==false,
     toyPose:range(p.toyPose,-1,1)?p.toyPose:0,paper:typeof p.paper==='string'?p.paper.slice(0,48):'',
     updatedAt:stamp(p.updatedAt)?p.updatedAt:0}
@@ -2699,10 +2763,12 @@ const PaperAlbum=(()=>{
    const row=read(base+id,{});
    if(options?.editing)editing.set(id,{draft:row?.draft,keepsake:row?.keepsake});
    if(!row)return empty;
-   const [count,version]=recipes[id],d=row.draft,k=row.keepsake;
-   const draft=d&&d.count===count&&d.version===version?pose(id,d,false):null;
+   const [count,version,,prior]=recipes[id],d=row.draft,k=row.keepsake;
+   const compatible=d&&(d.version===version||(typeof prior==='string'&&d.version===prior));
+   const draft=compatible&&d.count===count?pose(id,d,false):null;
    const saved=stamp(k?.firstAt)?pose(id,{...k,step:count},true):null;
    const keepsake=saved?{...saved,firstAt:k.firstAt}:null;
+   if(keepsake&&Object.hasOwn(still24,id)&&k.version===still24[id])keepsake.toyPose=1;
    const custom=decoration(k?.custom);
    if(keepsake&&custom)keepsake.custom=custom;
    // Upgrade old records in memory. Merely viewing a display never bumps it.
@@ -2823,12 +2889,14 @@ const PaperAlbum=(()=>{
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=PaperAlbum;
 
-const album=PaperAlbum.browser({"airship":[23,"4bd250f3e3ee"],"angelfish":[6,"3beac521b394"],"bamboo":[5,"e640e79d407d"],"bat":[9,"7cebd950525b"],"bear":[7,"439904d484b9"],"bellflower":[7,"d863b5613f04"],"boat":[15,"467a1fab72c3"],"bookmark":[6,"ded4e0a79f83"],"bow":[15,"ebe0cd908ab4"],"bunny":[6,"61d192deff22"],"butterfly-plus":[17,"833c9571f96b"],"butterfly":[16,"28511d8594eb"],"camellia":[8,"d52f9191f170"],"candle":[6,"23bf06cd83b4"],"car":[7,"c5399d18cf34"],"carrot":[6,"a1f2fbea1b2e"],"castle":[22,"07198a22b8f2"],"cat":[24,"fb8ce0f094f9"],"catamaran":[5,"2cfa0e587b13"],"catface":[6,"66e0f9754615"],"chick":[7,"66ce5aad116e"],"cicada":[8,"e26dcc666f8f"],"claw":[12,"b6f8a740d3f1"],"clocktower":[22,"c8b3adb95fca"],"crab":[7,"64a3dd66ceb8"],"crane":[14,"e2437abc2f9b"],"crown":[5,"6c89d7d886d4"],"cup":[8,"aa1dceac38ad"],"daffodil":[13,"9a3c9c03297f"],"dolphin":[8,"8c756dbd8618"],"dove":[7,"4d24eae08a62"],"dragon":[14,"673123dcccc8"],"dragonboat":[23,"c7655911a8aa"],"dragonfly":[20,"d2868b956f99"],"duck":[6,"52bfaa75b4ff"],"eagle":[13,"ed831799fdba"],"egg":[5,"4af91fa1d9c4"],"elephant":[25,"3a3e349b7bd1"],"envelope":[7,"562610fa06cb"],"excavator":[22,"898d8f08cbca"],"fan":[5,"4e944fac8156"],"flamingo":[25,"b54bcd9d51dd"],"flytrap":[23,"68d7fcd7922e"],"fortune":[14,"5272d950fa2f"],"fox":[18,"8e18cdb81f9d"],"frame":[9,"133390d3da7d"],"frog":[25,"4a0a4d583c6c"],"ginkgo":[14,"012ea7b275b4"],"glider":[6,"28e06308eacd"],"goldfish":[9,"1d042428db87"],"hat":[7,"ece2e7dce053"],"heart":[9,"f5a63003a1e0"],"heartcard":[6,"82cfe572403e"],"hedgehog":[7,"3c6be23d5177"],"house":[4,"8eafd91da330"],"hummingbird":[16,"a4719123feda"],"hydrangea":[16,"2c594cd4283a"],"icecream":[7,"999b12645782"],"iris":[7,"40edc1ce01eb"],"kabuto":[10,"ba8a9f9aeef3"],"kimono":[10,"331bf554780b"],"kingfisher":[24,"6eb8226aec9b"],"kite":[7,"d62df06b19fb"],"kunpeng":[21,"6b64f82ad49a"],"lander":[21,"09abf8a9d4c2"],"lantern":[6,"488e7f6e194e"],"leaf":[6,"a21963a86de5"],"lily":[15,"2e80aa690032"],"liondance":[21,"85df315e79eb"],"lionfish":[22,"e8786fc9d1cd"],"lobster":[16,"c159b8c196ed"],"lotus":[24,"583b03f65c60"],"magnolia":[21,"2d555dcea2b7"],"mantis":[16,"592e2a692cd9"],"maple":[5,"14661ad2bd7d"],"monstera":[21,"59a34baf62cd"],"moth":[16,"518da336248c"],"mouse":[8,"ef54bba6eefe"],"mushroom":[7,"4dca6a5413e7"],"nautilus":[27,"c7fffbd23d7d"],"ninefox":[21,"8ed5fd2f3dc0"],"opera":[24,"4fbbbb2abada"],"orchid":[13,"8c0d76a9ea9e"],"owl":[7,"67526de7762e"],"pagoda":[18,"5f8379320370"],"panda":[8,"ec9b8b9f4cb1"],"parrot":[7,"efb1867e6f36"],"peacock":[16,"8b1afa987ac8"],"pelican":[23,"51b49e186f46"],"pencil":[5,"1be43eea07a1"],"penguin":[17,"f04ab565f0a8"],"peony":[25,"63abee7067f2"],"persimmon":[6,"9626d90e8277"],"phoenix":[24,"73d879824d29"],"piano":[7,"6a1190abaa73"],"pig":[6,"260dd684ac0e"],"pine":[12,"e5c5c34bc156"],"pinecone":[22,"1ff84af75288"],"pinwheel":[6,"8d79f5c196a4"],"plane":[6,"689123749abc"],"popper":[5,"d147ab389cb4"],"pterosaur":[21,"01cbca51141b"],"pumpkin":[7,"f55849b2e4a5"],"puppy":[5,"586b8c05912c"],"qilin":[24,"09e01f270a1d"],"racecar":[16,"82d78f6703b2"],"ray":[9,"a97c9e4d3267"],"robot":[14,"53c909207b7a"],"rocket":[6,"5e973f13b6b0"],"rose":[16,"acf38e3c1691"],"sailboat":[10,"6f47f6409abb"],"santahat":[5,"941972549427"],"satellite":[25,"843f4f280905"],"scorpion":[20,"ad0a293954a0"],"seahorse":[23,"177728cb00d2"],"seal":[6,"2c91a6c040cf"],"shark":[5,"56464ba93a6c"],"shirt":[8,"62d791bb9a6e"],"shuttle":[15,"c3dfe785acba"],"snake":[8,"54d87d48966b"],"sparrow":[6,"db89139457c8"],"springstrip":[4,"288ddac6bcc8"],"squid":[15,"6abdb178ab02"],"squirrel":[7,"5bd5176d6956"],"stag":[14,"a81b655c1f5a"],"stagbeetle":[15,"a8638932c0bc"],"star":[12,"aa82afc24be1"],"starbox":[17,"7e269bbfdc09"],"starship":[25,"0273925cf626"],"stegosaurus":[27,"3245bffe63cd"],"stocking":[6,"a208afd4a186"],"stormdragon":[36,"72a9b0c29313"],"strawberry":[5,"d2bc215acc8e"],"submarine":[24,"27d62a9e061a"],"succulent":[15,"5458c6d902d3"],"sunflower":[21,"09645e8beced"],"sunglasses":[8,"6e9ec13465eb"],"swallow":[6,"bf356691a812"],"swan":[11,"f6f315c63846"],"tie":[7,"25391bb81f33"],"tray":[10,"91b69ab2f89e"],"trex":[21,"1642e0159d5f"],"triceratops":[24,"3ecbc439285d"],"tulip":[4,"71a0b23c4379"],"turtle":[14,"80426fe915bf"],"wallet":[7,"ecd0ff6744a5"],"whale":[8,"4cf74b84aedb"],"windmill":[25,"72011e9fa744"],"witchhat":[6,"f738a5c52a08"],"zongzi":[5,"9d2e5562068d"]});
-// Use the existing cards for search, history and the beginner route. Do not
+const album=PaperAlbum.browser({"airship":[22,"f9e066d46aa4"],"angelfish":[7,"0f0d7c1de00a"],"bamboo":[13,"42e97ef30e0b"],"bat":[10,"3c22e6307812"],"bear":[11,"749005968d71"],"bellflower":[16,"d2af6ab5c290"],"boat":[15,"f68a995f5fd7",6,"467a1fab72c3"],"bookmark":[7,"fc4df176c952"],"bow":[15,"be05ddcccbb2"],"bunny":[8,"2352968c8e6d"],"butterfly-plus":[17,"800bd8b2ba61",6,"833c9571f96b"],"butterfly":[16,"11a7fecc6f4b",6],"camellia":[10,"e0b1b6924519"],"candle":[13,"fe7c18bf68a5"],"car":[15,"6e4d764bd68d"],"carrot":[15,"35ce1299c0d4"],"castle":[22,"53412ab6a4b3"],"cat":[24,"791c2fcfde0f",6],"catamaran":[5,"7a1b024c5c7e",4,"2cfa0e587b13"],"catface":[10,"aee8dde5a02b"],"chick":[11,"44fdf58bda39"],"cicada":[14,"b89ccae200c5"],"claw":[12,"640202390130",6],"clocktower":[26,"60c18248178b"],"crab":[12,"54494494b376"],"crane":[14,"293b312b17f1",6,"e2437abc2f9b"],"crown":[5,"325c80a630df"],"cup":[8,"631643a4c71c"],"daffodil":[13,"0a9e2070b0a0"],"dolphin":[21,"814663c8a65d"],"dove":[12,"5274dc670626"],"dragon":[14,"96f48312fb0e",6,"673123dcccc8"],"dragonboat":[21,"dd872da521e3"],"dragonfly":[20,"851622a344da",6],"duck":[8,"ca34b80380dd"],"eagle":[16,"19ac42fb9f37"],"egg":[9,"01010eab69b7"],"elephant":[25,"d3f00c8d6b9e",6],"envelope":[8,"decf64e0bd3a"],"excavator":[22,"765a59e02e41"],"fan":[5,"758d4e17f91f",4,"4e944fac8156"],"flamingo":[25,"ec95f48dbd39"],"flytrap":[25,"c88d04f7e956"],"fortune":[14,"ccfbfcb9860d",6,"5272d950fa2f"],"fox":[18,"18bd7169f4c4",6,"8e18cdb81f9d"],"frame":[7,"1081c4e5603e"],"frog":[25,"2436725d1a36",6,"71dae9562be4"],"ginkgo":[14,"a2bf2af31d13"],"glider":[7,"2e07071ecb4a"],"goldfish":[11,"ed2b5009be61"],"hat":[9,"8034ea64f3e0"],"heart":[9,"aa21a7d9cb30",6,"2f1a38c5b581"],"heartcard":[9,"c136b8323ba3"],"hedgehog":[14,"d9f2f98002fc"],"house":[6,"94871869e270"],"hummingbird":[20,"4b688d1bfe00"],"hydrangea":[35,"30a342060a26"],"icecream":[8,"a71dda6bd218"],"iris":[16,"cde6a81febf4"],"kabuto":[11,"10398ff85983"],"kimono":[11,"c2d195776701"],"kingfisher":[23,"0f8f132a5b94"],"kite":[7,"9de176e6564d"],"kunpeng":[22,"74adc4cb86ae"],"lander":[21,"033148ed6a18"],"lantern":[8,"bb7f1538bf11"],"leaf":[7,"a30c50a861c8"],"lily":[15,"211d52ac680c",6],"liondance":[22,"554b83b7a5bd"],"lionfish":[39,"751e1ff91545"],"lobster":[20,"50857494f9ae"],"lotus":[24,"352a6e647067",6,"583b03f65c60"],"magnolia":[21,"026098c37305"],"mantis":[19,"6a5f92c1f23f"],"maple":[13,"4b18e030af62"],"monstera":[21,"32c639bf2e67"],"moth":[16,"e3524d82de3e"],"mouse":[20,"a04e17b001ca"],"mushroom":[17,"f1bff8102d3a"],"nautilus":[27,"c7dbe3432d9d"],"ninefox":[35,"e5c8dc320dff"],"opera":[24,"5148b433f430"],"orchid":[17,"2aad937ee615"],"owl":[9,"fa9d075a0426"],"pagoda":[19,"5973e0ee47ab"],"panda":[17,"1f8d7d405470"],"parrot":[15,"281efe37c677"],"peacock":[14,"3b945969ccf5"],"pelican":[23,"3a4c19e50531"],"pencil":[6,"d7208b139a2f"],"penguin":[17,"1928575c0b87",6],"peony":[42,"32605af70872"],"persimmon":[12,"aedefa2e58a7"],"phoenix":[24,"02f03fd71643",6,"73d879824d29"],"piano":[10,"c839aebd2d8c"],"pig":[9,"d28cd4e3c20c"],"pine":[13,"f916370cff76"],"pinecone":[25,"58a9dbab1c91"],"pinwheel":[6,"b08cfd9d21b2",4,"8d79f5c196a4"],"plane":[6,"9d720d4d5c50",6,"689123749abc"],"popper":[5,"6c66d64f4c9f"],"pterosaur":[21,"21cfbadc4811"],"pumpkin":[12,"b2e4fae8fb3b"],"puppy":[10,"9ec58434dd4e"],"qilin":[25,"672dc83d965a"],"racecar":[24,"6b54a404bf21"],"ray":[11,"282214d39ed8"],"robot":[20,"02dc7aee6998"],"rocket":[7,"b7e0e17797bd"],"rose":[16,"0334c052cb15",6,"acf38e3c1691"],"sailboat":[10,"c0de96b95759",4,"6f47f6409abb"],"santahat":[13,"c51611db8724"],"satellite":[21,"15db22e79a4d"],"scorpion":[19,"483c879e0166"],"seahorse":[23,"dcb3337320cf"],"seal":[15,"24ba99716d4c"],"shark":[21,"4559489f144b"],"shirt":[9,"fb0b3993d143"],"shuttle":[16,"d5f99e27bbd3"],"snake":[17,"f2b358b1ea8a"],"sparrow":[12,"fa621e76f4b6"],"springstrip":[4,"fd83afd27b83",4,"288ddac6bcc8"],"squid":[15,"3f749c702542"],"squirrel":[15,"15897ce43999"],"stag":[18,"67782265021a"],"stagbeetle":[16,"c925524c1752"],"star":[12,"87fe8c0f9c3c",6,"aa82afc24be1"],"starbox":[17,"51927a36ccaa",6,"7e269bbfdc09"],"starship":[21,"e06ede0cc9c6"],"stegosaurus":[27,"fa6d0e00b70d"],"stocking":[7,"4ad52f548b51"],"stormdragon":[36,"263a4c1785ec",6],"strawberry":[12,"08d57538f586"],"submarine":[24,"fa6c933cd56b"],"succulent":[19,"f4a7228199bd"],"sunflower":[39,"e5f402b7ab49"],"sunglasses":[11,"de065ec0409d"],"swallow":[14,"306310ed2f9f"],"swan":[11,"5e331d71cf2f",6],"tie":[8,"e0d0e248213e"],"tray":[10,"c9b93f5fb826"],"trex":[21,"e5f80e765fe8",6],"triceratops":[24,"475fa07af41d"],"tulip":[6,"35bbe1701c62"],"turtle":[14,"7dc3d2dbc80a"],"wallet":[12,"0d9dd03333ac"],"whale":[17,"062db35791e7"],"windmill":[25,"dd0799c833d1"],"witchhat":[16,"f38276db47b3"],"zongzi":[7,"f5091cc901dd"]});
+// Use the existing cards for search, history and the curated routes. Do not
 // render another shelf of thumbnails or put the player's search in a link.
 const discovery=(()=>{
  const get=id=>document.getElementById(id);
  const search=get('workSearch'),clear=get('clearSearch'),start=get('startPath'),recent=get('recentWorks');
+ const atelier=get('atelierWorks'),selection=Object.values(atelierGroups).flat();
+ const themes=new Map(Object.entries(atelierGroups).flatMap(([name,ids])=>ids.map(id=>[id,name])));
  const info=get('discoveryInfo'),root=gallery.closest('main');
  const key='fold-game.find.'+album.player.id;
  const aliases={
@@ -2842,7 +2910,8 @@ const discovery=(()=>{
  const dictionary=new Map(cards.map(card=>{
   const id=card.dataset.model;
   const labels=[card.querySelector('h3').textContent,id,aliases[id],
-   card.closest('section').querySelector('.shelf-head h2').textContent,PaperAlbum.themeFor(id)?.title];
+   card.closest('section').querySelector('.shelf-head h2').textContent,PaperAlbum.themeFor(id)?.title,
+   themes.get(id),themes.has(id)&&'立体精选'];
   return [id,labels.filter(Boolean).map(clean)]
  }));
  const matches=(id,term)=>dictionary.get(id).some(label=>label.includes(clean(term)));
@@ -2859,7 +2928,7 @@ const discovery=(()=>{
  }
  function leave(){location.hash=previous}
  function enter(mode){
-  if(!['#recent','#starter','#find'].includes(location.hash))previous=location.hash||'#featured';
+  if(!['#recent','#starter','#find','#atelier'].includes(location.hash))previous=location.hash||'#featured';
   remember();
   if(location.hash==='#'+mode)filter();else location.hash=mode
  }
@@ -2875,16 +2944,22 @@ const discovery=(()=>{
  };
  clear.onclick=()=>{term='';remember();leave();search.focus()};
  start.onclick=()=>location.hash==='#starter'?leave():enter('starter');
+ atelier.onclick=()=>location.hash==='#atelier'?leave():enter('atelier');
  recent.onclick=()=>location.hash==='#recent'?leave():enter('recent');
  get('leaveDiscovery').onclick=leave;
  function show(){
   const mode=location.hash.slice(1),finding=mode==='find'&&!!term.trim();
-  const starter=mode==='starter',history=mode==='recent',active=starter||history||finding;
+  const starter=mode==='starter',history=mode==='recent',curated=mode==='atelier';
+  const active=starter||history||finding||curated;
   const value=finding?term:'';
   if(search.value!==value)search.value=value;
   clear.hidden=!finding;
   start.setAttribute('aria-pressed',String(starter));
   recent.setAttribute('aria-pressed',String(history));
+  atelier.setAttribute('aria-pressed',String(curated));
+  gallery.classList.toggle('atelier',curated);
+  root.classList.toggle('atelierView',curated);
+  for(const heading of gallery.querySelectorAll('.atelierHeading'))heading.remove();
   info.hidden=!active;
   root.classList.toggle('discovering',active);
   for(const card of gallery.querySelectorAll('[data-position]')){
@@ -2902,6 +2977,17 @@ const discovery=(()=>{
    const done=ids.filter(id=>album.get(id).keepsake).length;
    title='新手路线 · '+done+' / '+ids.length;
    hint=done===ids.length?'三件都折好了！到折纸册里看看还差哪一件能集齐主题。':'从纸风车开始，也可以挑你喜欢的先折。'
+  }else if(curated){
+   ids=selection;
+   title='立体精选 · '+ids.length+' 件';
+   hint='转到侧面，试着合拢果瓣、撑开颈盾。';
+   for(const [name,group] of Object.entries(atelierGroups)){
+    const heading=document.createElement('h2');
+    heading.className='theme atelierHeading';
+    heading.textContent=name;
+    heading.style.order=ids.indexOf(group[0]);
+    gallery.insertBefore(heading,sections[0])
+   }
   }else if(history){
    ids=cards.map(c=>c.dataset.model).map(id=>({id,time:album.get(id).lastPlayed}))
     .filter(x=>x.time).sort((a,b)=>b.time-a.time).slice(0,12).map(x=>x.id);
@@ -2920,7 +3006,7 @@ const discovery=(()=>{
   for(const card of cards){
    const id=card.dataset.model,i=ids.indexOf(id);
    card.hidden=i===-1;
-   card.classList.toggle('wide',i===0&&!!(ids.length%2));
+   card.classList.toggle('wide',curated?i>=0&&atelierGroups[themes.get(id)][0]===id:i===0&&!!(ids.length%2));
    if(card.hidden)continue;
    card.dataset.position=i;card.style.order=i;
    if(starter){
